@@ -11,6 +11,11 @@ var CONFIG = {
   parallel: 6,        // pages fetched at the same time
   maxDepth: 6,        // how many folders deep to look
   timeoutMs: 8000,
+  // Links of every server (Dhaka Movie, Taltola FTP and auto-found BDIX servers), made by dhaka-addon.js.
+  // Only servers that answer on the network you are on right now are shown.
+  linksBase: 'https://majed6222.github.io/isp-nuvio/links/',
+  reachMs: 2500,          // how long to wait for a server to answer
+  reachCacheMs: 180000,   // remember the answer for 3 minutes
   debug: true         // when nothing is found, show "ISP DEBUG" sources that say why
 };
 
@@ -338,7 +343,83 @@ function crawl(server, info, mediaType, season, episode, extraPaths) {
   return step();
 }
 
+// ---------- links from every server, filtered by what answers on this network ----------
+var REACH = {};
+function withTimeout(p, ms, fallback) {
+  if (typeof setTimeout !== 'function') return p;
+  return Promise.race([p, new Promise(function (resolve) { setTimeout(function () { resolve(fallback); }, ms); })]);
+}
+function originOf(u) { var m = String(u).match(/^(https?:\/\/[^\/]+)/i); return m ? m[1].toLowerCase() : ''; }
+function reachable(origin, testUrl) {
+  var c = REACH[origin], now = Date.now();
+  if (c && now - c.t < CONFIG.reachCacheMs) return Promise.resolve(c.ok);
+  var p = fetch(testUrl, { method: 'HEAD', headers: { 'User-Agent': 'Mozilla/5.0' } })
+    .then(function (r) { return r.status < 500 && r.status !== 404; })
+    .catch(function () { return false; });
+  return withTimeout(p, CONFIG.reachMs, false).then(function (ok) { REACH[origin] = { ok: ok, t: Date.now() }; return ok; });
+}
+function resolveTid(rawId, mediaType) {
+  var raw = String(rawId), kind = mediaType === 'tv' ? 'tv' : 'movie';
+  var im = raw.match(/tt\d+/i);
+  if (!im) return Promise.resolve((raw.match(/\d+/) || [''])[0]);
+  var key = (typeof TMDB_API_KEY !== 'undefined' && TMDB_API_KEY) || CONFIG.tmdbApiKey;
+  return fetch('https://api.themoviedb.org/3/find/' + im[0] + '?api_key=' + key + '&external_source=imdb_id')
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      j = j || {};
+      var list = kind === 'tv' ? (j.tv_results || []).concat(j.tv_episode_results || []) : (j.movie_results || []);
+      return list[0] ? String(list[0].show_id || list[0].id) : '';
+    })
+    .catch(function () { return ''; });
+}
+function loadLinks(tid, mediaType) {
+  if (!tid || !CONFIG.linksBase) return Promise.resolve(null);
+  var url = CONFIG.linksBase + (mediaType === 'tv' ? 'tv/' : 'movie/') + tid + '.json';
+  var p = fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  return withTimeout(p, 8000, null);
+}
+function fromLinks(list) {
+  var firstUrl = {};
+  list.forEach(function (st) { var o = originOf(st.url); if (o && !firstUrl[o]) firstUrl[o] = st.url; });
+  var origins = Object.keys(firstUrl);
+  return Promise.all(origins.map(function (o) { return reachable(o, firstUrl[o]); })).then(function (oks) {
+    var ok = {};
+    origins.forEach(function (o, i) { ok[o] = oks[i]; });
+    var seen = {}, out = [];
+    list.forEach(function (st) {
+      if (!ok[originOf(st.url)]) return;
+      var lines = String(st.name || '').split('\n');
+      // the same file twice (same server line aside): show once
+      var key = lines.slice(1).join('|').replace(/\s*\(per name\)/g, '').toLowerCase() || st.url;
+      if (seen[key]) return;
+      seen[key] = true;
+      var s2 = {
+        name: lines[0] + (lines[1] ? ' \u00b7 ' + lines[1] : ''),
+        title: [lines.slice(2).join(' \u00b7 '), st.title].filter(Boolean).join('\n'),
+        url: st.url,
+        quality: guessQuality((lines[1] || '') + ' ' + st.url),
+        provider: 'isp-local'
+      };
+      if (st.subtitles && st.subtitles.length) s2.subtitles = st.subtitles;
+      out.push(s2);
+    });
+    return out;
+  });
+}
+
 function getStreams(tmdbId, mediaType, season, episode) {
+  return resolveTid(tmdbId, mediaType).then(function (tid) {
+    return loadLinks(tid, mediaType).then(function (j) {
+      var list = null;
+      if (j && mediaType === 'tv') list = (j.episodes || {})[season + ':' + episode] || null;
+      else if (j) list = j.streams || null;
+      if (list && list.length) return fromLinks(list);
+      return searchServers(tmdbId, mediaType, season, episode);   // title not in the list yet: look on Dhaka Movie directly
+    });
+  }).catch(function () { return searchServers(tmdbId, mediaType, season, episode); });
+}
+
+function searchServers(tmdbId, mediaType, season, episode) {
   DBG = { tmdb: '', pages: 0, ok: 0, lastErr: '', seen: [], ov: false };
   return Promise.all([tmdbInfo(tmdbId, mediaType), loadOverrides()]).then(function (r) {
     var info = r[0], ov = r[1] || {};

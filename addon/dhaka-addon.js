@@ -44,7 +44,10 @@ const FS10 = {
   }
 };
 const SRC_LABEL = { dm: 'Dhaka Movie', fs10: FS10.label };
+const SRC_NAMES = {};   // auto-found servers: key -> address
 const srcOf = (e) => (e && e.src) || 'dm';
+// titles that get their own card: not a copy of another title, and (for auto-found servers) matched to TMDB
+const shown = (e) => !e.dup && !e.hide;
 
 const SUB_RE = /\.(srt|vtt)(\?.*)?$/i;
 const VIDEO_RE = /\.(mkv|mp4|avi|webm|m3u8|ts|mov)(\?.*)?$/i;
@@ -394,7 +397,7 @@ const diskToUrl = (p) => {
 };
 async function crawlFs10(add, known) {
   const login = await embyJson('/Users/AuthenticateByName', '', { Username: FS10.embyUser, Pw: '' });
-  if (!login || !login.AccessToken) { console.log('Taltola FTP: could not open its Emby list (' + state.error + '). Skipped this time.'); return; }
+  if (!login || !login.AccessToken) { console.log('Taltola FTP: not reachable on this network (' + state.error + '). Its titles from last time are kept.'); return false; }
   const token = login.AccessToken, uid = login.User.Id;
   const items = [];
   for (let start = 0; ; start += 1000) {
@@ -446,12 +449,128 @@ async function crawlFs10(add, known) {
     await crawlRoot('series', '', add, known, { base: new URL(r.base, FS10.files).href, cats: r.cats, extra: { src: 'fs10' } });
   }
   console.log('Taltola FTP series folders read.');
+  return true;
+}
+
+// ---------- other BDIX servers ----------
+// addon/bdix-list.txt holds public BDIX server addresses. Each update checks which of them answer on the network
+// you are on right now; the ones that are plain open folder listings with videos are read like Dhaka Movie.
+// Results are remembered in dhaka-bdix.json, so servers seen on another network keep their titles.
+const os = require('os');
+const BDIX_LIST = process.env.BDIX_LIST || [path.join(os.homedir(), 'repo', 'addon', 'bdix-list.txt'), path.join(__dirname, 'bdix-list.txt')].find((f) => fs.existsSync(f)) || '';
+const BDIX_FILE = path.join(path.dirname(CFG.indexFile), 'dhaka-bdix.json');
+const JUNK_DIR = /(^_h5ai$|^cgi-bin$|^icons?$|^assets?$|^css$|^js$|^images?$|^img$|^fonts?$|^\$recycle|system volume|lost\+found|software|tutorial|firmware|driver|\bgames?\b|\bapps?\b|e-?books?|\bbooks?\b|music|\bsongs?\b|\bmp3\b|wallpaper|\bwindows\b|\blinux\b|\bmac ?os\b|\bandroid\b|document|\bphotos?\b|\bbackup\b|\bcourses?\b)/i;
+const hostLabel = (u) => { try { const x = new URL(u); return x.host.replace(/^www\./, '') + (x.pathname.length > 1 ? safeDecode(x.pathname.replace(/\/$/, '')) : ''); } catch (e) { return u; } };
+const keyOf = (u) => 'bx' + require('crypto').createHash('md5').update(String(u)).digest('hex').slice(0, 8);
+function loadBdix() { try { return JSON.parse(fs.readFileSync(BDIX_FILE, 'utf8')); } catch (e) { return {}; } }
+async function peekUrl(url, ms) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
+    const txt = (await r.text()).slice(0, 300000);
+    return { status: r.status, url: r.url || url, txt };
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+async function scanBdix() {
+  const known = loadBdix();
+  let urls = [];
+  try { urls = fs.readFileSync(BDIX_LIST, 'utf8').split(/\r?\n/).map((x) => x.trim()).filter((x) => /^https?:\/\//i.test(x)); } catch (e) {}
+  const skipHost = [CFG.base, FS10.files, FS10.emby].map((u) => { try { return new URL(u).host; } catch (e) { return ''; } });
+  urls = Array.from(new Set(urls.map((u) => u.split('#')[0]).filter((u) => { try { return skipHost.indexOf(new URL(u).host) < 0; } catch (e) { return false; } })));
+  if (!urls.length) { console.log('BDIX list not found (' + (BDIX_LIST || 'addon/bdix-list.txt') + '), skipped.'); return []; }
+  console.log('Checking ' + urls.length + ' BDIX server addresses on this network (about 2 minutes)...');
+  let i = 0, alive = 0;
+  await Promise.all(Array.from({ length: 48 }, async () => {
+    while (i < urls.length) {
+      const u0 = urls[i++];
+      const u = /\.[a-z0-9]{2,4}$|\?/i.test(u0) ? u0 : u0.replace(/\/?$/, '/');
+      const r = await peekUrl(u, 5000);
+      const rec = known[u] || {};
+      known[u] = rec;
+      if (!r) { rec.dead = Date.now(); continue; }
+      alive++;
+      delete rec.dead;
+      rec.seen = Date.now();
+      const t = r.txt;
+      const listing = r.status === 200 && (/<title>\s*index of/i.test(t) || /<h1>\s*index of/i.test(t) || /directory listing for/i.test(t) || /_h5ai/i.test(t));
+      const dirs = (t.match(/<a\s[^>]*href\s*=\s*["'][^"'?#]+\/["']/gi) || []).length;
+      const media = /\.(mkv|mp4|avi)["']|movie|film|series|tv[ _-]?show|season|hindi|english|bangla|bengali|anim|hollywood|bollywood|tamil|telugu|korean|dubbed/i.test(t);
+      rec.kind = listing && dirs >= 1 && media ? 'listing' : (listing ? 'listing-nomedia' : 'web');
+      rec.root = listing && r.url && r.url.indexOf(u) !== 0 ? r.url : u;
+    }
+  }));
+  fs.writeFileSync(BDIX_FILE, JSON.stringify(known, null, 1));
+  const now = Object.keys(known).filter((u) => known[u].kind === 'listing' && !known[u].dead);
+  // an address and its own sub-folder both in the list: read once (the shorter one)
+  const roots = Array.from(new Set(now.map((u) => known[u].root || u))).sort((a, b) => a.length - b.length);
+  const pick = [];
+  roots.forEach((r) => { if (!pick.some((p) => r.indexOf(p) === 0)) pick.push(r); });
+  console.log('Answering here: ' + alive + ' of ' + urls.length + '. Open folder listings with videos: ' + pick.length +
+    (pick.length ? ' (' + pick.map(hostLabel).slice(0, 12).join(', ') + (pick.length > 12 ? ' ...' : '') + ')' : ''));
+  return pick.map((u) => ({ url: u, key: keyOf(u), label: hostLabel(u) }));
+}
+// folder words -> row
+function catFor(type, words) {
+  const w = String(words).toLowerCase();
+  if (type === 'series') {
+    if (/anim|cartoon/.test(w)) return 'Animes';
+    if (/korean|k-?drama/.test(w)) return 'Korean';
+    if (/turkish/.test(w)) return 'Turkish';
+    if (/bangla|bengali|kolkata/.test(w)) return 'Indian_Bangla';
+    if (/hindi|bollywood|indian/.test(w)) return 'Hindi';
+    return 'English';
+  }
+  if (/anim|cartoon/.test(w)) return 'Animation';
+  if (/bangla|bengali|kolkata|dhallywood/.test(w)) return 'Indian_Bangla';
+  if (/tamil|telugu|malayalam|kannada|south/.test(w)) return 'South_Indian';
+  if (/hindi|bollywood/.test(w)) return 'Bollywood';
+  if (/english|hollywood/.test(w)) return 'Hollywood';
+  return 'Others_Language';
+}
+const CONTAINER_NAME = /^\(?(19|20)\d\d\)?$|^\(?(19|20)\d\d\)?\s*(&|-|and|to)|^(19|20)\d\d\s*-\s*(19|20)\d\d|movies?$|series$|shows?$|collection|dual audio|dubbed|^(4k|2160p|1080p|720p|480p)$|^[a-z0-9]$|^[a-z]\s*-\s*[a-z]$|^(english|hindi|bangla|bengali|tamil|telugu|korean|chinese|japanese|anime|animation|hollywood|bollywood|tollywood|kolkata|foreign|others?|new|latest|ftp-?\d*|hdd\d*|disk\d*|d\d+|data\d*|media\d*|server\d*)$/i;
+const EP_FILE = /s\d{1,2}[ ._-]?e\d{1,3}|(?:^|[^0-9])\d{1,2}x\d{2}(?![0-9])|\bepisode\b|\bep[ ._-]?\d{1,3}\b/i;
+async function crawlGeneric(srv, add, known) {
+  const root = await list(srv.url);
+  if (!root.dirs.length && !root.files.length) { console.log(srv.label + ': no answer now, its titles from last time are kept.'); return false; }
+  console.log('Reading ' + srv.label + ' ...');
+  const extra = { src: srv.key, srcLabel: srv.label };
+  const queue = [{ url: srv.url, depth: 0, name: '', words: '', parent: null }];
+  let pages = 0, found = 0;
+  const maxPages = parseInt(process.env.BDIX_MAX_PAGES || '30000', 10);
+  async function worker() {
+    while (queue.length && pages <= maxPages) {
+      const job = queue.shift();
+      pages++;
+      const { dirs, files } = await list(job.url);
+      const seasonDirs = dirs.filter((d) => SEASON_DIR.test(d.name));
+      const epFiles = files.filter((f) => EP_FILE.test(f.name));
+      // a "Season 1" folder: the show is its parent
+      if (job.depth > 1 && SEASON_DIR.test(job.name) && files.length && job.parent) { add('series', job.parent.url, catFor('series', job.parent.words), false, null, extra); found++; continue; }
+      if (job.depth > 0 && !CONTAINER_NAME.test(job.name) && (seasonDirs.length || epFiles.length >= 2)) { add('series', job.url, catFor('series', job.words), false, null, extra); found++; continue; }
+      if (job.depth > 0 && files.length && files.length <= 8 && !CONTAINER_NAME.test(job.name)) { add('movie', job.url, catFor('movie', job.words), false, files, extra); found++; continue; }
+      for (const f of files) if (!EP_FILE.test(f.name)) { add('movie', f.url, catFor('movie', job.words), true, null, extra); found++; }
+      if (job.depth >= 7) continue;
+      for (const d of dirs) {
+        if (JUNK_DIR.test(d.name)) continue;
+        const k = known && known[enc(d.url)];
+        if (k && !k.isFile && srcOf(k) === srv.key) { add(k.type, d.url, k.cat, false, k.files && k.files.map((f) => ({ name: f.file, url: f.url, size: f.size })), extra); continue; }
+        queue.push({ url: d.url, depth: job.depth + 1, name: d.name, words: job.words + ' ' + d.name, parent: { url: job.url, words: job.words } });
+      }
+    }
+  }
+  while (true) {
+    await Promise.all(Array.from({ length: CFG.parallel }, worker));
+    if (!queue.length || pages > maxPages) break;
+  }
+  console.log(srv.label + ': ' + found + ' titles' + (pages > maxPages ? ' (stopped at ' + maxPages + ' folder pages)' : ''));
+  return true;
 }
 
 // the same title on more than one server: one card in Nuvio, all links on its page
 function linkMirrors() {
   const groups = new Map();
-  index.forEach((e) => { delete e.dup; delete e.mirrors; });
+  index.forEach((e) => { delete e.dup; delete e.mirrors; delete e.hide; });
   index.forEach((e) => {
     const k = e.tid ? e.type + ':' + e.tid : '';
     if (!k) return;
@@ -462,11 +581,14 @@ function linkMirrors() {
   groups.forEach((g) => {
     if (g.length < 2) return;
     // Dhaka Movie first, then the one with a poster and details
-    g.sort((a, b) => (srcOf(a) === 'dm' ? 0 : 1) - (srcOf(b) === 'dm' ? 0 : 1) || (b.det ? 1 : 0) - (a.det ? 1 : 0) || (b.poster ? 1 : 0) - (a.poster ? 1 : 0));
+    const rank = (x) => (srcOf(x) === 'dm' ? 0 : srcOf(x) === 'fs10' ? 1 : 2);
+    g.sort((a, b) => rank(a) - rank(b) || (b.det ? 1 : 0) - (a.det ? 1 : 0) || (b.poster ? 1 : 0) - (a.poster ? 1 : 0));
     const p = g[0];
     p.mirrors = g.slice(1).map((x) => x.id);
     g.slice(1).forEach((x) => { x.dup = p.id; n++; });
   });
+  // titles from auto-found servers that TMDB does not know stay off the rows (their names are often junk)
+  index.forEach((e) => { if (!e.dup && !e.tid && /^bx/.test(srcOf(e))) e.hide = 1; });
   tidMap = null;
   return n;
 }
@@ -491,18 +613,34 @@ async function buildIndex(incremental) {
     if (extra) {
       const x = typeof extra === 'function' ? extra(fresh[id], !old) : extra;
       if (x) Object.assign(fresh[id], x);
-      if (fresh[id].src && fresh[id].src !== 'dm') { fresh[id].cat = FS10.catMap[fresh[id].cat] || fresh[id].cat; if (!old && !state.srcSeen) fresh[id].added = 0; }
+      const sk = fresh[id].src;
+      if (sk === 'fs10') fresh[id].cat = FS10.catMap[fresh[id].cat] || fresh[id].cat;
+      // the first time a server is read its titles do not flood the Recently Added row
+      if (sk && sk !== 'dm' && !old && !state.srcSeen.has(sk)) fresh[id].added = 0;
     }
   };
   try {
     state.newCount = 0;
-    await crawlRoot('movie', CFG.movies, add, incremental ? byId : null);
-    await crawlRoot('series', CFG.series, add, incremental ? byId : null);
+    state.srcSeen = new Set(index.map(srcOf));
+    const done = new Set();          // servers read this time; the others keep their titles from last time
+    // Dhaka Movie
+    if (await getText(new URL(CFG.movies, CFG.base).href) !== null) {
+      await crawlRoot('movie', CFG.movies, add, incremental ? byId : null);
+      await crawlRoot('series', CFG.series, add, incremental ? byId : null);
+      done.add('dm');
+    } else console.log('Dhaka Movie: not reachable on this network. Its titles from last time are kept.');
+    // Taltola FTP
     if (FS10.on) {
-      // the first time this server is read its titles do not flood the Recently Added row
-      state.srcSeen = index.some((e) => e.src === 'fs10');
-      try { await crawlFs10(add, incremental ? byId : null); } catch (err) { console.log('Taltola FTP: ' + (err.message || err)); }
+      try { if (await crawlFs10(add, incremental ? byId : null)) done.add('fs10'); } catch (err) { console.log('Taltola FTP: ' + (err.message || err)); }
     }
+    // other BDIX servers (open folder listings that answer on this network)
+    if (process.env.BDIX !== '0') {
+      const list = await scanBdix();
+      for (const srv of list) {
+        try { if (await crawlGeneric(srv, add, incremental ? byId : null)) done.add(srv.key); } catch (err) { console.log(srv.label + ': ' + (err.message || err)); }
+      }
+    }
+    index.forEach((e) => { if (!done.has(srcOf(e)) && !fresh[e.id]) fresh[e.id] = e; });
     const items = Object.values(fresh);
     if (items.length) { index = items; byId = fresh; linkMirrors(); save(); }
     // posters, a few at a time
@@ -708,14 +846,14 @@ function manifest() {
   // one catalog (one row in Nuvio) per folder, for movies and for series
   const cats = (type) => {
     const set = {};
-    index.filter((e) => e.type === type && !e.dup).forEach((e) => { set[e.cat] = 1; });
+    index.filter((e) => e.type === type && shown(e)).forEach((e) => { set[e.cat] = 1; });
     const all = Object.keys(set);
     const first = CAT_ORDER.filter((c) => set[c]);
     return first.concat(all.filter((c) => first.indexOf(c) < 0).sort());
   };
   const catalogs = [];
   [['movie', 'Movies'], ['series', 'Series']].forEach(([type, word]) => {
-    if (index.some((e) => e.type === type && e.added > 0 && !e.dup)) catalogs.push({ type, id: catalogId(type, '_new'), name: 'Dhaka Recently Added', extra: [] });
+    if (index.some((e) => e.type === type && e.added > 0 && shown(e))) catalogs.push({ type, id: catalogId(type, '_new'), name: 'Dhaka Recently Added', extra: [] });
     cats(type).forEach((c) => {
       catalogs.push({ type, id: catalogId(type, c), name: 'Dhaka ' + catLabel(c), extra: [{ name: 'skip', isRequired: false }] });
     });
@@ -744,7 +882,7 @@ function parseExtra(s) {
 let tidMap = null;
 function similarOf(e) {
   if (!e.det || !e.det.rec || !e.det.rec.length) return [];
-  if (!tidMap) { tidMap = new Map(); index.forEach((x) => { if (x.tid && !x.dup) tidMap.set(x.type + ':' + x.tid, x); }); }
+  if (!tidMap) { tidMap = new Map(); index.forEach((x) => { if (x.tid && shown(x)) tidMap.set(x.type + ':' + x.tid, x); }); }
   const out = [];
   e.det.rec.forEach((t) => { const x = tidMap.get(e.type + ':' + t); if (x && x.id !== e.id && out.length < 8) out.push(x); });
   return out;
@@ -822,8 +960,8 @@ function toMeta(e, full) {
 
 // titles of one row; "_new" is the Recently Added row
 function catItems(type, cat) {
-  if (cat === '_new') return index.filter((e) => e.type === type && e.added > 0 && !e.dup).sort((a, b) => b.added - a.added).slice(0, CFG.pageSize);
-  return index.filter((e) => e.type === type && e.cat === cat && !e.dup)
+  if (cat === '_new') return index.filter((e) => e.type === type && e.added > 0 && shown(e)).sort((a, b) => b.added - a.added).slice(0, CFG.pageSize);
+  return index.filter((e) => e.type === type && e.cat === cat && shown(e))
     .sort((a, b) => (b.year || '0').localeCompare(a.year || '0') || a.name.localeCompare(b.name));
 }
 
@@ -1000,7 +1138,7 @@ function labelStream(file, sizeText, e, url, src) {
   const score = [om.rt ? 'Rotten Tomatoes ' + om.rt : '', om.mc ? 'Metacritic ' + om.mc : ''].filter(Boolean).join(' \u00b7 ');
   const award = om.awards ? String(om.awards).slice(0, 70) : '';
   const extra = [score, award].filter(Boolean).join('\n');
-  return { name: (SRC_LABEL[src || 'dm'] || 'ISP Server') + (top ? '\n' + top : '') + '\n' + au, title: file + (note ? '\n' + note : '') + (extra ? '\n' + extra : '') };
+  return { name: (SRC_LABEL[src || 'dm'] || SRC_NAMES[src] || 'BDIX Server') + (top ? '\n' + top : '') + '\n' + au, title: file + (note ? '\n' + note : '') + (extra ? '\n' + extra : '') };
 }
 
 async function streams(type, rawId) {
@@ -1015,11 +1153,12 @@ async function streams(type, rawId) {
       const s = parseInt(parts[2], 10), ep = parseInt(parts[3], 10);
       l = (await showEpisodes(one)).filter((x) => x.season === s && x.episode === ep);
     } else l = await movieFiles(one);
-    l.forEach((x) => { x.src = srcOf(one); list2.push(x); });
+      l.forEach((x) => { x.src = srcOf(one); if (one.srcLabel) SRC_NAMES[x.src] = one.srcLabel; list2.push(x); });
   }
   const rows = list2.map((x) => ({ x, i: fileInfo(x.file), size: sizeOf.get(x.url) || x.size || 0 }));
   // Dhaka Movie first, then the other servers; best quality first inside each
-  rows.sort((a, b) => (a.x.src === 'dm' ? 0 : 1) - (b.x.src === 'dm' ? 0 : 1) || b.i.rank - a.i.rank || b.size - a.size);
+  const rk = (x) => (x.src === 'dm' ? 0 : x.src === 'fs10' ? 1 : 2);
+  rows.sort((a, b) => rk(a.x) - rk(b.x) || b.i.rank - a.i.rank || b.size - a.size);
   return {
     streams: rows.slice(0, 20).map(({ x, i, size }) => {
       const st = Object.assign({}, labelStream(x.file, fmtSize(size), e, x.url, x.src), { url: x.url });
@@ -1049,6 +1188,35 @@ const server = http.createServer(async (req, res) => {
     send(404, { error: 'not found' });
   } catch (e) { send(500, { error: String(e.message || e) }); }
 });
+
+// links/<movie|tv>/<TMDB id>.json: every link of a title from every server, for the Nuvio plugin.
+// The plugin runs on your TV / phone, checks which servers answer on the network you are on, and shows only those.
+function writeLinks(outDir, all) {
+  let n = 0, changed = 0;
+  const put = (rel, obj) => {
+    const f = path.join(outDir, rel), txt = JSON.stringify(obj);
+    try { if (fs.readFileSync(f, 'utf8') === txt) return; } catch (e) {}
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, txt); changed++;
+  };
+  const read = (rel) => { try { return JSON.parse(fs.readFileSync(path.join(outDir, rel), 'utf8')); } catch (e) { return null; } };
+  all.forEach((e) => {
+    if (!e.tid || !shown(e)) return;
+    if (e.type === 'movie') {
+      const j = read('stream/movie/' + e.id + '.json');
+      if (j && j.streams && j.streams.length) { put('links/movie/' + e.tid + '.json', { streams: j.streams }); n++; }
+    } else {
+      const m = read('meta/series/' + e.id + '.json');
+      const eps = {};
+      ((m && m.meta && m.meta.videos) || []).forEach((v) => {
+        const j = read('stream/series/' + v.id + '.json');
+        if (j && j.streams && j.streams.length) eps[v.season + ':' + v.episode] = j.streams;
+      });
+      if (Object.keys(eps).length) { put('links/tv/' + e.tid + '.json', { episodes: eps }); n++; }
+    }
+  });
+  console.log('Links for the Nuvio plugin: ' + n + ' titles (' + changed + ' changed).');
+}
 
 async function exportSite(outDir) {
   tidMap = null;
@@ -1085,7 +1253,7 @@ async function exportSite(outDir) {
     }
   }
   // list of every title, for the search service on Vercel
-  const writeSearch = () => w('search-index.json', fullIndex.filter((e) => !e.dup).map((e) => [
+  const writeSearch = () => w('search-index.json', fullIndex.filter(shown).map((e) => [
     e.id, e.type, e.name, e.year || '', String(e.poster || '').replace('https://image.tmdb.org/t/p/w342', ''), e.cat,
     e.det && e.det.rating ? +e.det.rating : 0, e.det ? e.det.genres.join('|') : '', e.tid || 0, e.added || 0,
     e.det ? (e.det.alt || []).concat(e.det.title && searchName(e) !== e.name ? [e.det.title] : []).join(' | ') : '', e.det && e.det.collection ? e.det.collection.name : '', e.det ? e.det.runtime || 0 : 0,
@@ -1100,7 +1268,7 @@ async function exportSite(outDir) {
   async function one() {
     while (i < index.length) {
       const e = index[i++];
-      if (e.dup) continue;                                   // shown on the page of the same title from Dhaka Movie
+      if (!shown(e)) continue;                               // shown on the page of the same title from Dhaka Movie
       if (todoSet && !todoSet.has(e.id)) continue;
       const mf = path.join(outDir, 'meta', e.type, e.id + '.json');
       const mirSig = (e.mirrors || []).join(',');
@@ -1156,6 +1324,7 @@ async function exportSite(outDir) {
   }
   await Promise.all(Array.from({ length: CFG.parallel }, one));
   writeSearch();
+  writeLinks(outDir, fullIndex);
   index = fullIndex; save();
   console.log('Finished. ' + total + ' titles written to ' + outDir);
 }
@@ -1218,9 +1387,9 @@ if (process.argv[2] === 'why') {
 } else if (process.argv[2] === 'stats') {
   // how many titles still have no poster / no details, and which ones
   loadIndex();
-  const noPoster = index.filter((e) => !e.poster && !e.dup);
-  const noDet = index.filter((e) => e.poster && !e.dup && (!e.det || e.det.v !== 3));
-  console.log('Titles: ' + index.length + '  (Dhaka Movie: ' + index.filter((e) => srcOf(e) === 'dm').length + ', Taltola FTP: ' + index.filter((e) => srcOf(e) === 'fs10').length + ', shown on another title\'s page: ' + index.filter((e) => e.dup).length + ')');
+  const noPoster = index.filter((e) => !e.poster && shown(e));
+  const noDet = index.filter((e) => e.poster && shown(e) && (!e.det || e.det.v !== 3));
+  console.log('Titles: ' + index.length + '  (Dhaka Movie: ' + index.filter((e) => srcOf(e) === 'dm').length + ', Taltola FTP: ' + index.filter((e) => srcOf(e) === 'fs10').length + ', other BDIX servers: ' + index.filter((e) => /^bx/.test(srcOf(e))).length + ', shown on another title\'s page: ' + index.filter((e) => e.dup).length + ')');
   console.log('Without a poster: ' + noPoster.length);
   console.log('With a poster but without full details: ' + noDet.length);
   try { fs.writeFileSync(path.join(path.dirname(CFG.indexFile), 'dhaka-unmatched.txt'), noPoster.map((e) => e.cat + ' | ' + e.year + ' | ' + e.name).join('\n')); console.log('Full list saved in dhaka-unmatched.txt'); } catch (err) {}

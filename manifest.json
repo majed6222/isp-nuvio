@@ -1,18 +1,28 @@
 {
   "name": "ISP Local Server",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "scrapers": [
     {
       "id": "isp-local",
       "name": "ISP Server",
-      "description": "Finds movies and episodes on my ISP's media server (home network only)",
-      "version": "1.0.0",
+      "description": "Links from Dhaka Movie, Taltola FTP and other BDIX servers - shows only the servers that answer on the network you are on",
+      "version": "1.1.0",
       "author": "me",
-      "supportedTypes": ["movie", "tv"],
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
       "filename": "providers/isp-server.js",
       "enabled": true,
-      "formats": ["mp4", "mkv"],
-      "contentLanguage": ["en", "bn", "hi"]
+      "formats": [
+        "mp4",
+        "mkv"
+      ],
+      "contentLanguage": [
+        "en",
+        "bn",
+        "hi"
+      ]
     }
   ]
 }
