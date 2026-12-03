@@ -23,6 +23,29 @@ const CFG = {
   refreshHours: 24      // rebuild the list when the saved one is older than this
 };
 
+// extra servers shown together with Dhaka Movie (same addon). FS10=0 turns the 146.196.48.10 server off.
+const FS10 = {
+  on: process.env.FS10 !== '0',
+  label: 'Taltola FTP',
+  files: process.env.FS10_FILES || 'http://146.196.48.10/FILE--SERVER/',
+  diskPrefix: '/var/www/html/FILE--SERVER/',
+  emby: process.env.FS10_EMBY || 'http://146.196.48.9/emby',
+  embyUser: 'Taltola.Net',          // the public no-password user its login page offers
+  // series folders (Emby only lists movies)
+  seriesRoots: [
+    { base: 'FTP-2/', cats: ['Awards & TV Shows'] },
+    { base: 'FTP-2/Bangla%20Collection/BANGLA/', cats: ['Web Series'] }
+  ],
+  // folder on that server -> row in Nuvio (same rows as Dhaka Movie where it fits)
+  catMap: {
+    'ANIMATION': 'Animation', 'English Movies': 'Hollywood', 'Hindi Movies': 'Bollywood', 'South Indian Movies': 'South_Indian',
+    'Bangla Collection': 'Indian_Bangla', 'Foreign Language Movies': 'Others_Language',
+    'Awards & TV Shows': 'TV_Shows', 'Web Series': 'Bangla_Web_Series'
+  }
+};
+const SRC_LABEL = { dm: 'Dhaka Movie', fs10: FS10.label };
+const srcOf = (e) => (e && e.src) || 'dm';
+
 const SUB_RE = /\.(srt|vtt)(\?.*)?$/i;
 const VIDEO_RE = /\.(mkv|mp4|avi|webm|m3u8|ts|mov)(\?.*)?$/i;
 const SEASON_DIR = /^(season|series|s)[ ._-]*0*\d+/i;
@@ -65,10 +88,11 @@ async function list(url) {
   const out = { dirs: [], files: [], subs: [] };
   if (!html) return out;
   const seen = new Set();
-  const re = /<a\s[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>/gi;
+  const re = /<a\s[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi;
   let m;
   while ((m = re.exec(html))) {
-    let href = m[1].trim();
+    let href = (m[1] !== undefined ? m[1] : m[2] || '').trim()
+      .replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
     if (!href || href[0] === '#' || href[0] === '?' || href === '../' || href === '/') continue;
     let full;
     try { full = new URL(href, url).href; } catch (e) { continue; }
@@ -111,8 +135,9 @@ function quality(t) {
 }
 
 // ---------- crawl everything into the index ----------
-async function crawlRoot(type, rootPath, add, known) {
-  const root = new URL(rootPath, CFG.base).href;
+async function crawlRoot(type, rootPath, add, known, opt) {
+  opt = opt || {};
+  const root = new URL(rootPath, opt.base || CFG.base).href;
   const queue = [{ url: root, depth: 0, cat: '', name: '' }];
   async function worker() {
     while (queue.length) {
@@ -124,16 +149,17 @@ async function crawlRoot(type, rootPath, add, known) {
         job.depth > 0 && !container &&
         (files.length > 0 || (type === 'series' && dirs.some((d) => SEASON_DIR.test(d.name))));
       if (isTitleFolder) {
-        add(type, job.url, job.cat, false, files);
+        add(type, job.url, job.cat, false, files, opt.extra);
         continue;
       }
       // loose video files sitting in a year / category folder: each file is a title
-      for (const f of files) add(type, f.url, job.cat, true);
+      for (const f of files) add(type, f.url, job.cat, true, null, opt.extra);
       if (job.depth >= CFG.maxDepth) continue;
       for (const d of dirs) {
+        if (job.depth === 0 && opt.cats && opt.cats.indexOf(d.name) < 0) continue;
         // update mode: a folder that is already a known title is not opened again
         const k = known && known[enc(d.url)];
-        if (k && !k.isFile && k.type === type && job.depth > 0) { add(type, d.url, job.cat, false, k.files && k.files.map((f) => ({ name: f.file, url: f.url }))); continue; }
+        if (k && !k.isFile && k.type === type && job.depth > 0) { add(type, d.url, job.cat, false, k.files && k.files.map((f) => ({ name: f.file, url: f.url, size: f.size })), opt.extra); continue; }
         queue.push({ url: d.url, depth: job.depth + 1, cat: job.depth === 0 ? d.name : job.cat, name: d.name });
       }
     }
@@ -258,7 +284,7 @@ async function tmdbPoster(e) {
   e.poster = ''; e.background = ''; e.description = ''; e.tid = 0; e.det = null;
   if (!CFG.tmdbKey) return;
   let kind = e.type === 'series' ? 'tv' : 'movie';
-  const fx = fixFor(e);
+  const fx = fixFor(e) || (e.tmdbHint ? { tmdb: e.tmdbHint } : null);
   if (fx && fx.tmdb) {
     if (fx.kind) kind = fx.kind;
     const j = await getJson('https://api.themoviedb.org/3/' + kind + '/' + fx.tmdb + '?api_key=' + CFG.tmdbKey);
@@ -337,11 +363,107 @@ function save() {
   try { fs.writeFileSync(CFG.indexFile, JSON.stringify({ at: Date.now(), items: index })); } catch (e) {}
 }
 
+// ---------- Taltola FTP (146.196.48.10) ----------
+// Movies come from its Emby (146.196.48.9), which lists every file with its TMDB id, size and audio languages.
+// Playback uses the plain file links of 146.196.48.10, so no Emby access code is ever saved.
+async function embyJson(p, token, body) {
+  const auth = 'MediaBrowser Client="DhakaAddon", Device="Termux", DeviceId="dhaka-addon-termux", Version="1.0.0"' + (token ? ', Token="' + token + '"' : '');
+  for (let t = 0; t < 3; t++) {
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 60000);
+      const r = await fetch(FS10.emby + p, { method: body ? 'POST' : 'GET', signal: ctl.signal, headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth }, body: body ? JSON.stringify(body) : undefined });
+      clearTimeout(tm);
+      if (r.ok) return await r.json();
+      state.error = 'Emby HTTP ' + r.status;
+    } catch (err) { state.error = 'Emby ' + String((err.cause && err.cause.code) || err.message || err); }
+    await sleep(1000);
+  }
+  return null;
+}
+const diskToUrl = (p) => {
+  if (String(p).indexOf(FS10.diskPrefix) !== 0) return '';
+  return FS10.files + String(p).slice(FS10.diskPrefix.length).split('/').map((x) => encodeURIComponent(x)).join('/');
+};
+async function crawlFs10(add, known) {
+  const login = await embyJson('/Users/AuthenticateByName', '', { Username: FS10.embyUser, Pw: '' });
+  if (!login || !login.AccessToken) { console.log('Taltola FTP: could not open its Emby list (' + state.error + '). Skipped this time.'); return; }
+  const token = login.AccessToken, uid = login.User.Id;
+  const items = [];
+  for (let start = 0; ; start += 1000) {
+    const j = await embyJson('/Users/' + uid + '/Items?Recursive=true&IncludeItemTypes=Movie&Fields=Path,ProviderIds,ProductionYear,MediaSources&StartIndex=' + start + '&Limit=1000', token);
+    if (!j || !j.Items) break;
+    j.Items.forEach((x) => items.push(x));
+    console.log('Taltola FTP movies read: ' + items.length + ' / ' + j.TotalRecordCount);
+    if (!j.Items.length || items.length >= j.TotalRecordCount) break;
+  }
+  // group the files by folder: a folder of its own = one title; files loose in a year/category folder = one title each
+  const skip = /\/(Web Series|Awards & TV Shows)\//i;
+  const byDir = new Map();
+  items.forEach((x) => {
+    const u = diskToUrl(x.Path || '');
+    if (!u || skip.test(x.Path) || !VIDEO_RE.test(u)) return;
+    const ms = (x.MediaSources && x.MediaSources[0]) || {};
+    const langs = [];
+    (ms.MediaStreams || []).forEach((st) => { if (st.Type === 'Audio') { const n = ISO3[String(st.Language || '').toLowerCase()]; if (n && langs.indexOf(n) < 0) langs.push(n); } });
+    if (langs.length) audioMap[u] = langs;
+    const rel = String(x.Path).slice(FS10.diskPrefix.length).split('/');   // FTP-2 / Hindi Movies / 2026 / Title (2026) / file.mkv
+    const dir = u.replace(/[^\/]*$/, '');
+    const parent = rel[rel.length - 2] || '';
+    const own = rel.length >= 5 && !/^\(?(19|20)\d\d\)?$/.test(parent) && !/^\(?(19|20)\d\d\)?\s*(&|-|and)/i.test(parent) && parent !== rel[1];
+    const key = own ? dir : u;
+    if (!byDir.has(key)) byDir.set(key, { own, cat: rel[1] || 'Other', files: [], x });
+    byDir.get(key).files.push({ name: safeDecode(u.split('/').pop()), url: u, size: ms.Size || x.Size || 0 });
+  });
+  byDir.forEach((g, key) => {
+    const x = g.x, tid = parseInt((x.ProviderIds || {}).Tmdb, 10) || 0, imdb = (x.ProviderIds || {}).Imdb || '';
+    g.files.forEach((f) => { if (f.size) sizeOf.set(f.url, f.size); });
+    add('movie', key, g.cat, !g.own, g.own ? g.files : null, (e, isNew) => {
+      const o = { src: 'fs10', files: g.files.map((f) => ({ file: f.name, url: f.url, size: f.size })) };
+      if (x.Name) o.name = x.Name;
+      if (x.ProductionYear) o.year = String(x.ProductionYear);
+      if (tid) o.tmdbHint = tid;
+      if (imdb) o.imdbHint = imdb;
+      // the TMDB id from Emby is enough to know if Dhaka Movie already has it
+      if (tid && !e.tid) e.tid = tid;
+      return o;
+    });
+  });
+  saveAudio();
+  console.log('Taltola FTP movies: ' + byDir.size + ' titles');
+  for (const r of FS10.seriesRoots) {
+    await crawlRoot('series', '', add, known, { base: new URL(r.base, FS10.files).href, cats: r.cats, extra: { src: 'fs10' } });
+  }
+  console.log('Taltola FTP series folders read.');
+}
+
+// the same title on more than one server: one card in Nuvio, all links on its page
+function linkMirrors() {
+  const groups = new Map();
+  index.forEach((e) => { delete e.dup; delete e.mirrors; });
+  index.forEach((e) => {
+    const k = e.tid ? e.type + ':' + e.tid : '';
+    if (!k) return;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(e);
+  });
+  let n = 0;
+  groups.forEach((g) => {
+    if (g.length < 2) return;
+    // Dhaka Movie first, then the one with a poster and details
+    g.sort((a, b) => (srcOf(a) === 'dm' ? 0 : 1) - (srcOf(b) === 'dm' ? 0 : 1) || (b.det ? 1 : 0) - (a.det ? 1 : 0) || (b.poster ? 1 : 0) - (a.poster ? 1 : 0));
+    const p = g[0];
+    p.mirrors = g.slice(1).map((x) => x.id);
+    g.slice(1).forEach((x) => { x.dup = p.id; n++; });
+  });
+  tidMap = null;
+  return n;
+}
+
 async function buildIndex(incremental) {
   if (state.crawling) return;
   state.crawling = true; state.started = Date.now(); state.error = '';
   const fresh = {};
-  const add = (type, url, cat, isFile, files) => {
+  const add = (type, url, cat, isFile, files, extra) => {
     const id = enc(url);
     if (fresh[id]) return;
     const seg = lastSeg(url);
@@ -351,20 +473,31 @@ async function buildIndex(incremental) {
     });
     // when a title is first seen it gets a date (used by the "Recently Added" row); the very first build leaves it empty
     if (!old) { fresh[id].added = Object.keys(byId).length ? Date.now() : 0; state.newCount = (state.newCount || 0) + 1; }
-    if (type === 'movie' && files && files.length) fresh[id].files = files.map((f) => ({ file: f.name, url: f.url }));
+    if (type === 'movie' && files && files.length) fresh[id].files = files.map((f) => Object.assign({ file: f.name, url: f.url }, f.size ? { size: f.size } : {}));
+    if (extra) {
+      const x = typeof extra === 'function' ? extra(fresh[id], !old) : extra;
+      if (x) Object.assign(fresh[id], x);
+      if (fresh[id].src && fresh[id].src !== 'dm') { fresh[id].cat = FS10.catMap[fresh[id].cat] || fresh[id].cat; if (!old && !state.srcSeen) fresh[id].added = 0; }
+    }
   };
   try {
     state.newCount = 0;
     await crawlRoot('movie', CFG.movies, add, incremental ? byId : null);
     await crawlRoot('series', CFG.series, add, incremental ? byId : null);
+    if (FS10.on) {
+      // the first time this server is read its titles do not flood the Recently Added row
+      state.srcSeen = index.some((e) => e.src === 'fs10');
+      try { await crawlFs10(add, incremental ? byId : null); } catch (err) { console.log('Taltola FTP: ' + (err.message || err)); }
+    }
     const items = Object.values(fresh);
-    if (items.length) { index = items; byId = fresh; save(); }
+    if (items.length) { index = items; byId = fresh; linkMirrors(); save(); }
     // posters, a few at a time
-    const todo = index.filter((e) => !e.posterTried);
+    const todo = index.filter((e) => !e.posterTried && !e.dup);
     let i = 0;
     await Promise.all(Array.from({ length: 8 }, async () => {
-      while (i < todo.length) { const e = todo[i++]; await tmdbPoster(e); if (i % 200 === 0) save(); }
+      while (i < todo.length) { const e = todo[i++]; await tmdbPoster(e); if (i % 200 === 0) { save(); console.log('  posters: ' + i + ' / ' + todo.length); } }
     }));
+    linkMirrors();
     save();
   } catch (e) { state.error = String(e.message || e); }
   state.crawling = false; state.finished = Date.now();
@@ -465,7 +598,7 @@ async function movieSubs(entry) {
 }
 
 async function movieFiles(entry) {
-  if (entry.isFile) return [{ file: lastSeg(entry.url), url: entry.url }];
+  if (entry.isFile) return [entry.files && entry.files[0] ? Object.assign({}, entry.files[0]) : { file: lastSeg(entry.url), url: entry.url }];
   if (entry.files && entry.files.length) {
     const subs = await movieSubs(entry);
     return entry.files.map((f) => Object.assign({}, f, { subs: pickSubs(subs, f.file, null, null, false, entry.files.length) }));
@@ -552,7 +685,7 @@ async function probeTitles(titles) {
 
 // ---------- Stremio endpoints ----------
 const CAT_ORDER = ['Hollywood', 'Bollywood', 'Korean', 'Indian_Bangla', 'South_Indian', 'English', 'Hindi', 'Animation', 'Animes', 'Turkish', 'IMDB_TOP_250', 'Others_Language'];
-const CAT_LABEL = { Indian_Bangla: 'Bengali', Others_Language: 'Others', IMDB_TOP_250: 'IMDb Top 250', South_Indian: 'South Indian' };
+const CAT_LABEL = { Indian_Bangla: 'Bengali', Others_Language: 'Others', IMDB_TOP_250: 'IMDb Top 250', South_Indian: 'South Indian', TV_Shows: 'TV Shows', Bangla_Web_Series: 'Bengali Web Series' };
 const catLabel = (c) => CAT_LABEL[c] || String(c).replace(/_/g, ' ');
 const catalogId = (type, c) => 'dm-' + type + '-' + c;
 
@@ -560,23 +693,23 @@ function manifest() {
   // one catalog (one row in Nuvio) per folder, for movies and for series
   const cats = (type) => {
     const set = {};
-    index.filter((e) => e.type === type).forEach((e) => { set[e.cat] = 1; });
+    index.filter((e) => e.type === type && !e.dup).forEach((e) => { set[e.cat] = 1; });
     const all = Object.keys(set);
     const first = CAT_ORDER.filter((c) => set[c]);
     return first.concat(all.filter((c) => first.indexOf(c) < 0).sort());
   };
   const catalogs = [];
   [['movie', 'Movies'], ['series', 'Series']].forEach(([type, word]) => {
-    if (index.some((e) => e.type === type && e.added > 0)) catalogs.push({ type, id: catalogId(type, '_new'), name: 'Dhaka Recently Added', extra: [] });
+    if (index.some((e) => e.type === type && e.added > 0 && !e.dup)) catalogs.push({ type, id: catalogId(type, '_new'), name: 'Dhaka Recently Added', extra: [] });
     cats(type).forEach((c) => {
       catalogs.push({ type, id: catalogId(type, c), name: 'Dhaka ' + catLabel(c), extra: [{ name: 'skip', isRequired: false }] });
     });
   });
   return {
     id: 'org.ispserver.dhakamovie',
-    version: '1.3.0',
+    version: '1.4.0',
     name: 'Dhaka Movie (ISP)',
-    description: 'Every movie and series on server1.dhakamovie.com, straight from your ISP network.',
+    description: 'Every movie and series on server1.dhakamovie.com and Taltola FTP, straight from your ISP network.',
     resources: ['catalog', 'meta', 'stream'],
     types: ['movie', 'series'],
     idPrefixes: ['dm.'],
@@ -596,7 +729,7 @@ function parseExtra(s) {
 let tidMap = null;
 function similarOf(e) {
   if (!e.det || !e.det.rec || !e.det.rec.length) return [];
-  if (!tidMap) { tidMap = new Map(); index.forEach((x) => { if (x.tid) tidMap.set(x.type + ':' + x.tid, x); }); }
+  if (!tidMap) { tidMap = new Map(); index.forEach((x) => { if (x.tid && !x.dup) tidMap.set(x.type + ':' + x.tid, x); }); }
   const out = [];
   e.det.rec.forEach((t) => { const x = tidMap.get(e.type + ':' + t); if (x && x.id !== e.id && out.length < 8) out.push(x); });
   return out;
@@ -674,8 +807,8 @@ function toMeta(e, full) {
 
 // titles of one row; "_new" is the Recently Added row
 function catItems(type, cat) {
-  if (cat === '_new') return index.filter((e) => e.type === type && e.added > 0).sort((a, b) => b.added - a.added).slice(0, CFG.pageSize);
-  return index.filter((e) => e.type === type && e.cat === cat)
+  if (cat === '_new') return index.filter((e) => e.type === type && e.added > 0 && !e.dup).sort((a, b) => b.added - a.added).slice(0, CFG.pageSize);
+  return index.filter((e) => e.type === type && e.cat === cat && !e.dup)
     .sort((a, b) => (b.year || '0').localeCompare(a.year || '0') || a.name.localeCompare(b.name));
 }
 
@@ -770,7 +903,8 @@ async function meta(type, id) {
   if (!e) return { meta: null };
   const m = toMeta(e, true);
   if (type === 'series') {
-    const eps = await showEpisodes(e);
+    let eps = await showEpisodes(e);
+    for (const mid of (e.mirrors || [])) if (byId[mid]) eps = eps.concat(await showEpisodes(byId[mid]));
     const seen = {};
     m.videos = [];
     eps.forEach((x) => {
@@ -825,6 +959,11 @@ function originLang(e) {
 }
 function audioInfo(file, e, known) {
   let f = ' ' + safeDecode(file).replace(/\.(mkv|mp4|avi|webm|ts|mov)$/i, '').replace(/[._\-+,&()\[\]{}]+/g, ' ').toLowerCase() + ' ';
+  // words of the title itself are not audio tags ("Bhooth Bangla", "Hindi Medium")
+  [e && e.name, e && e.det && e.det.title].forEach((t) => {
+    const w = String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (w.length > 2) f = f.replace(' ' + w + ' ', ' ');
+  });
   f = f.replace(/\b(?:(?:english|eng|hindi|hin|bangla|bengali|arabic|multi)\s+)?(?:e\s?)?subs?(?:titles?)?\b/g, ' ');   // "English ESubs" are subtitles, not audio
   const tags = [];
   AUDIO_WORDS.forEach(([n, re]) => { if (new RegExp('\\b(?:' + re + ')\\b').test(f)) tags.push(n); });
@@ -837,7 +976,7 @@ function audioInfo(file, e, known) {
   const dub = /\bdub(?:bed)?\b/.test(f) || (!!origin && audio.length > 0 && audio.indexOf(origin) < 0);
   return { audio, origin, dub, named: named && !(known && known.length) };
 }
-function labelStream(file, sizeText, e, url) {
+function labelStream(file, sizeText, e, url, src) {
   const i = fileInfo(file), a = audioInfo(file, e, url ? audioFor(url) : null);
   const top = [i.res, sizeText].filter(Boolean).join(' \u00b7 ');
   const au = a.audio.length ? a.audio.join(' + ') + (a.dub ? ' (dub)' : '') + (a.named ? ' (per name)' : '') : 'Original audio';
@@ -846,7 +985,7 @@ function labelStream(file, sizeText, e, url) {
   const score = [om.rt ? 'Rotten Tomatoes ' + om.rt : '', om.mc ? 'Metacritic ' + om.mc : ''].filter(Boolean).join(' \u00b7 ');
   const award = om.awards ? String(om.awards).slice(0, 70) : '';
   const extra = [score, award].filter(Boolean).join('\n');
-  return { name: 'ISP Server' + (top ? '\n' + top : '') + '\n' + au, title: file + (note ? '\n' + note : '') + (extra ? '\n' + extra : '') };
+  return { name: (SRC_LABEL[src || 'dm'] || 'ISP Server') + (top ? '\n' + top : '') + '\n' + au, title: file + (note ? '\n' + note : '') + (extra ? '\n' + extra : '') };
 }
 
 async function streams(type, rawId) {
@@ -854,16 +993,21 @@ async function streams(type, rawId) {
   const id = parts[0] + '.' + parts[1];
   const e = byId[id] || (dec(id).indexOf(CFG.base) === 0 ? { id, type, url: dec(id), isFile: VIDEO_RE.test(dec(id)), name: '' } : null);
   if (!e) return { streams: [] };
-  let list2;
-  if (type === 'series' && parts.length >= 4) {
-    const s = parseInt(parts[2], 10), ep = parseInt(parts[3], 10);
-    list2 = (await showEpisodes(e)).filter((x) => x.season === s && x.episode === ep);
-  } else list2 = await movieFiles(e);
-  const rows = list2.map((x) => ({ x, i: fileInfo(x.file), size: sizeOf.get(x.url) || 0 }));
-  rows.sort((a, b) => b.i.rank - a.i.rank || b.size - a.size);   // best quality first
+  let list2 = [];
+  for (const one of [e].concat((e.mirrors || []).map((k) => byId[k]).filter(Boolean))) {
+    let l;
+    if (type === 'series' && parts.length >= 4) {
+      const s = parseInt(parts[2], 10), ep = parseInt(parts[3], 10);
+      l = (await showEpisodes(one)).filter((x) => x.season === s && x.episode === ep);
+    } else l = await movieFiles(one);
+    l.forEach((x) => { x.src = srcOf(one); list2.push(x); });
+  }
+  const rows = list2.map((x) => ({ x, i: fileInfo(x.file), size: sizeOf.get(x.url) || x.size || 0 }));
+  // Dhaka Movie first, then the other servers; best quality first inside each
+  rows.sort((a, b) => (a.x.src === 'dm' ? 0 : 1) - (b.x.src === 'dm' ? 0 : 1) || b.i.rank - a.i.rank || b.size - a.size);
   return {
-    streams: rows.slice(0, 15).map(({ x, i, size }) => {
-      const st = Object.assign({}, labelStream(x.file, fmtSize(size), e, x.url), { url: x.url });
+    streams: rows.slice(0, 20).map(({ x, i, size }) => {
+      const st = Object.assign({}, labelStream(x.file, fmtSize(size), e, x.url, x.src), { url: x.url });
       if (x.subs && x.subs.length) st.subtitles = x.subs;
       return st;
     })
@@ -926,7 +1070,7 @@ async function exportSite(outDir) {
     }
   }
   // list of every title, for the search service on Vercel
-  const writeSearch = () => w('search-index.json', fullIndex.map((e) => [
+  const writeSearch = () => w('search-index.json', fullIndex.filter((e) => !e.dup).map((e) => [
     e.id, e.type, e.name, e.year || '', String(e.poster || '').replace('https://image.tmdb.org/t/p/w342', ''), e.cat,
     e.det && e.det.rating ? +e.det.rating : 0, e.det ? e.det.genres.join('|') : '', e.tid || 0, e.added || 0,
     e.det ? (e.det.alt || []).concat(e.det.title && searchName(e) !== e.name ? [e.det.title] : []).join(' | ') : '', e.det && e.det.collection ? e.det.collection.name : '', e.det ? e.det.runtime || 0 : 0,
@@ -941,8 +1085,11 @@ async function exportSite(outDir) {
   async function one() {
     while (i < index.length) {
       const e = index[i++];
+      if (e.dup) continue;                                   // shown on the page of the same title from Dhaka Movie
       if (todoSet && !todoSet.has(e.id)) continue;
       const mf = path.join(outDir, 'meta', e.type, e.id + '.json');
+      const mirSig = (e.mirrors || []).join(',');
+      const mirChanged = mirSig !== (e.mirDone || '');
       if (process.env.SUBS && fs.existsSync(mf)) {
         // streams-only pass: rewrite the stream files (subtitles, quality, size)
         try {
@@ -958,7 +1105,7 @@ async function exportSite(outDir) {
         if (done % 25 === 0) { const el = (Date.now() - t0) / 1000; console.log(done + ' / ' + total + ' titles done, about ' + Math.round((total - done) * el / done / 60) + ' minutes left'); }
         continue;
       }
-      if (!process.env.REFRESH && fs.existsSync(mf)) {
+      if (!process.env.REFRESH && !mirChanged && fs.existsSync(mf)) {
         // already exported: only refresh the picture and description
         try {
           const j = JSON.parse(fs.readFileSync(mf, 'utf8'));
@@ -986,6 +1133,7 @@ async function exportSite(outDir) {
         }
         const ss2 = serverSummary(outDir, e, m.meta.videos);
         if (ss2) { m.meta.description = (m.meta.description || '') + '\n\n' + ss2; w('meta/' + e.type + '/' + e.id + '.json', m); }
+        e.mirDone = mirSig;
       } catch (err) { console.log('skipped ' + e.name + ': ' + (err.message || err)); }
       done++;
       if (done % 25 === 0) { const el = (Date.now() - t0) / 1000; console.log(done + ' / ' + total + ' titles done, about ' + Math.round((total - done) * el / done / 60) + ' minutes left'); }
@@ -1028,18 +1176,18 @@ if (process.argv[2] === 'why') {
   (async () => {
     const hits = index.filter((e) => fixFor(e));
     for (const e of hits) { await tmdbPoster(e); console.log((e.poster ? 'OK   ' : 'FAIL ') + e.name); }
-    save(); process.exit(0);
+    linkMirrors(); save(); process.exit(0);
   })();
 } else if (process.argv[2] === 'posters') {
   loadIndex();
   (async () => {
-    const todo = process.argv[3] === 'missing' ? index.filter((e) => !e.poster) : index;
+    const todo = process.argv[3] === 'missing' ? index.filter((e) => !e.poster && !e.dup) : index.filter((e) => !e.dup);
     console.log('Checking posters for ' + todo.length + ' titles...');
     let i = 0, done = 0, found = 0;
     await Promise.all(Array.from({ length: 8 }, async () => {
       while (i < todo.length) {
         const e = todo[i++];
-        e.name = cleanName(lastSeg(e.url));
+        if (srcOf(e) === 'dm') e.name = cleanName(lastSeg(e.url));
         await tmdbPoster(e);
         if (e.poster) found++;
         done++;
@@ -1047,6 +1195,7 @@ if (process.argv[2] === 'why') {
         if (done === 30 && NET.ok === 0) { console.log('STOP: the movie database did not answer even once. Last problem: ' + NET.last); save(); process.exit(1); }
       }
     }));
+    linkMirrors();
     save();
     console.log('Finished. Posters found: ' + found + ' of ' + todo.length);
     process.exit(0);
@@ -1054,9 +1203,9 @@ if (process.argv[2] === 'why') {
 } else if (process.argv[2] === 'stats') {
   // how many titles still have no poster / no details, and which ones
   loadIndex();
-  const noPoster = index.filter((e) => !e.poster);
-  const noDet = index.filter((e) => e.poster && (!e.det || e.det.v !== 3));
-  console.log('Titles: ' + index.length);
+  const noPoster = index.filter((e) => !e.poster && !e.dup);
+  const noDet = index.filter((e) => e.poster && !e.dup && (!e.det || e.det.v !== 3));
+  console.log('Titles: ' + index.length + '  (Dhaka Movie: ' + index.filter((e) => srcOf(e) === 'dm').length + ', Taltola FTP: ' + index.filter((e) => srcOf(e) === 'fs10').length + ', shown on another title\'s page: ' + index.filter((e) => e.dup).length + ')');
   console.log('Without a poster: ' + noPoster.length);
   console.log('With a poster but without full details: ' + noDet.length);
   try { fs.writeFileSync(path.join(path.dirname(CFG.indexFile), 'dhaka-unmatched.txt'), noPoster.map((e) => e.cat + ' | ' + e.year + ' | ' + e.name).join('\n')); console.log('Full list saved in dhaka-unmatched.txt'); } catch (err) {}

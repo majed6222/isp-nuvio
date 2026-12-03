@@ -1,6 +1,0 @@
-URL: http://146.196.48.9/emby/Users/Public
-FINAL: http://146.196.48.9/emby/Users/Public
-STATUS: 200
-TYPE: application/json; charset=utf-8
-
-[{"Name":"Taltola.Net","ServerId":"60918f598ceb4317b2ed24a9d9ad937f","Prefix":"T","Id":"91450e318b574e69aa36c056d83a4acd","HasPassword":false,"HasConfiguredPassword":false,"LastLoginDate":"2026-12-03T17:20:26.1583333Z","LastActivityDate":"2026-12-03T17:21:21.7462438Z","HasConfiguredEasyPassword":false}]

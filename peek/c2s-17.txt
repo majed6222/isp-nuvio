@@ -1,6 +1,0 @@
-URL: http://come2speed.com/1.txt
-FINAL: http://come2speed.com/1.txt
-STATUS: 200
-TYPE: text/plain
-
-1212

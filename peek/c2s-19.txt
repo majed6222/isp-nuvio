@@ -1,5 +1,0 @@
-URL: https://come2speed.com/
-FINAL: https://come2speed.com/
-STATUS: 0 (ERR_TLS_CERT_ALTNAME_INVALID)
-TYPE: 
-

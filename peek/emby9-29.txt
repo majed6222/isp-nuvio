@@ -1,6 +1,0 @@
-URL: http://146.196.48.9/emby/Items/
-FINAL: http://146.196.48.9/emby/Items/
-STATUS: 401
-TYPE: text/html
-
-Access token is invalid or expired.
