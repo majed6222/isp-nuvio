@@ -430,6 +430,7 @@ async function crawlFs10(add, known) {
   });
   saveAudio();
   console.log('Taltola FTP movies: ' + byDir.size + ' titles');
+  console.log('Reading Taltola FTP series folders...');
   for (const r of FS10.seriesRoots) {
     await crawlRoot('series', '', add, known, { base: new URL(r.base, FS10.files).href, cats: r.cats, extra: { src: 'fs10' } });
   }
@@ -463,6 +464,8 @@ async function buildIndex(incremental) {
   if (state.crawling) return;
   state.crawling = true; state.started = Date.now(); state.error = '';
   const fresh = {};
+  const hadAny = Object.keys(byId).length > 0;     // counted once: doing it for every title was very slow
+  const tick = setInterval(() => console.log('  ...still working: ' + state.pages + ' folder pages read, ' + Object.keys(fresh).length + ' titles so far'), 30000);
   const add = (type, url, cat, isFile, files, extra) => {
     const id = enc(url);
     if (fresh[id]) return;
@@ -472,7 +475,7 @@ async function buildIndex(incremental) {
       id, type, url, cat: cat || 'Other', name: cleanName(seg), year: yearOf(seg), isFile: !!isFile
     });
     // when a title is first seen it gets a date (used by the "Recently Added" row); the very first build leaves it empty
-    if (!old) { fresh[id].added = Object.keys(byId).length ? Date.now() : 0; state.newCount = (state.newCount || 0) + 1; }
+    if (!old) { fresh[id].added = hadAny ? Date.now() : 0; state.newCount = (state.newCount || 0) + 1; }
     if (type === 'movie' && files && files.length) fresh[id].files = files.map((f) => Object.assign({ file: f.name, url: f.url }, f.size ? { size: f.size } : {}));
     if (extra) {
       const x = typeof extra === 'function' ? extra(fresh[id], !old) : extra;
@@ -500,6 +503,7 @@ async function buildIndex(incremental) {
     linkMirrors();
     save();
   } catch (e) { state.error = String(e.message || e); }
+  clearInterval(tick);
   state.crawling = false; state.finished = Date.now();
 }
 
