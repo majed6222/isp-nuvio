@@ -125,6 +125,14 @@ function cleanName(raw) {
   if (m && +m[2] <= new Date().getFullYear() && m[1].trim().split(' ').length > 1) s = m[1].trim();
   return s;
 }
+// names Emby could not identify are raw file names: drop site / group tags, "CD1", "~" and such
+function tidyName(raw) {
+  let n = String(raw || '');
+  for (let k = 0; k < 3; k++) n = n.replace(/^\s*[\[({](?:\d{4}|[^\])}]*(?:www|\.com|\.net|\.org|\.in\b|\.cc|torrent|project|bt|samaple|sample)[^\])}]*)[\])}]\s*/i, '');
+  n = n.replace(/\bwww\.[^\s]+/ig, ' ').replace(/[~_]+/g, ' ').replace(/\b(?:cd|part|disc)\s*0*\d\b\s*$/i, ' ');
+  n = cleanName(n);
+  return n || String(raw || '');
+}
 function yearOf(raw) {
   const m = safeDecode(raw).match(/(?:^|[^0-9])((?:19|20)\d\d)(?![0-9])(?!.*(?:19|20)\d\d(?![0-9]))/);
   return m ? m[1] : '';
@@ -402,6 +410,7 @@ async function crawlFs10(add, known) {
   items.forEach((x) => {
     const u = diskToUrl(x.Path || '');
     if (!u || skip.test(x.Path) || !VIDEO_RE.test(u)) return;
+    if (/\bsam?a?ple\b/i.test(String(x.Path).split('/').pop())) return;      // "Sample" clips are not titles
     const ms = (x.MediaSources && x.MediaSources[0]) || {};
     const langs = [];
     (ms.MediaStreams || []).forEach((st) => { if (st.Type === 'Audio') { const n = ISO3[String(st.Language || '').toLowerCase()]; if (n && langs.indexOf(n) < 0) langs.push(n); } });
@@ -419,7 +428,9 @@ async function crawlFs10(add, known) {
     g.files.forEach((f) => { if (f.size) sizeOf.set(f.url, f.size); });
     add('movie', key, g.cat, !g.own, g.own ? g.files : null, (e, isNew) => {
       const o = { src: 'fs10', files: g.files.map((f) => ({ file: f.name, url: f.url, size: f.size })) };
-      if (x.Name) o.name = x.Name;
+      if (x.Name) o.name = tid ? x.Name : tidyName(x.Name);
+      const prev = byId[e.id];
+      if (prev && !prev.poster && prev.name !== o.name) o.posterTried = false;   // cleaner name: try TMDB again
       if (x.ProductionYear) o.year = String(x.ProductionYear);
       if (tid) o.tmdbHint = tid;
       if (imdb) o.imdbHint = imdb;
