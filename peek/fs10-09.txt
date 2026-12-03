@@ -1,0 +1,24 @@
+URL: http://146.196.48.10/FILE--SERVER/FTP-1/
+FINAL: http://146.196.48.10/FILE--SERVER/FTP-1/
+STATUS: 200
+TYPE: text/html;charset=UTF-8
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+<html>
+ <head>
+  <title>Index of /FILE--SERVER/FTP-1</title>
+ </head>
+ <body>
+<h1>Index of /FILE--SERVER/FTP-1</h1>
+  <table>
+   <tr><th valign="top"><img src="/icons/blank.gif" alt="[ICO]"></th><th><a href="?C=N;O=D">Name</a></th><th><a href="?C=M;O=A">Last modified</a></th><th><a href="?C=S;O=A">Size</a></th><th><a href="?C=D;O=A">Description</a></th></tr>
+   <tr><th colspan="5"><hr></th></tr>
+<tr><td valign="top"><img src="/icons/back.gif" alt="[PARENTDIR]"></td><td><a href="/FILE--SERVER/">Parent Directory</a></td><td>&nbsp;</td><td align="right">  - </td><td>&nbsp;</td></tr>
+<tr><td valign="top"><img src="/icons/folder.gif" alt="[DIR]"></td><td><a href="ANIMATION/">ANIMATION/</a></td><td align="right">2025-05-30 05:45  </td><td align="right">  - </td><td>&nbsp;</td></tr>
+<tr><td valign="top"><img src="/icons/folder.gif" alt="[DIR]"></td><td><a href="English%20Movies/">English Movies/</a></td><td align="right">2026-02-24 04:45  </td><td align="right">  - </td><td>&nbsp;</td></tr>
+<tr><td valign="top"><img src="/icons/folder.gif" alt="[DIR]"></td><td><a href="Huawei%20onu%20firmwear/">Huawei onu firmwear/</a></td><td align="right">2020-11-28 06:14  </td><td align="right">  - </td><td>&nbsp;</td></tr>
+<tr><td valign="top"><img src="/icons/movie.gif" alt="[VID]"></td><td><a href="TALTOLANET.mp4">TALTOLANET.mp4</a></td><td align="right">2020-04-30 19:24  </td><td align="right">9.1M</td><td>&nbsp;</td></tr>
+   <tr><th colspan="5"><hr></th></tr>
+</table>
+<address>Apache/2.4.52 (Ubuntu) Server at 146.196.48.10 Port 80</address>
+</body></html>
