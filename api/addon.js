@@ -239,8 +239,8 @@ async function manifest() {
       { type: 'series', id: 'dm-search-series', name: 'Dhaka Search', extra: [{ name: 'search', isRequired: true }] }
     ]);
   m.resources = ['catalog', 'meta', 'stream', 'subtitles'];
-  m.version = '3.3.0';
-  m.description = 'Every movie and series on server1.dhakamovie.com, with search, trending, top rated and genres.';
+  m.version = '3.4.0';
+  m.description = 'Every movie and series on server1.dhakamovie.com and Taltola FTP, with search, trending, top rated and genres.';
   return m;
 }
 
