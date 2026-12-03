@@ -239,9 +239,25 @@ async function manifest() {
       { type: 'series', id: 'dm-search-series', name: 'Dhaka Search', extra: [{ name: 'search', isRequired: true }] }
     ]);
   m.resources = ['catalog', 'meta', 'stream', 'subtitles'];
-  m.version = '3.4.0';
+  m.version = '3.4.1';
   m.description = 'Every movie and series on server1.dhakamovie.com and Taltola FTP, with search, trending, top rated and genres.';
   return m;
+}
+
+// the same file on both servers (or twice on one) is shown once: same quality, size and audio = same link.
+// The list is already ordered Dhaka Movie first, so its link is the one kept.
+function dedupeStreams(list) {
+  const seen = new Set();
+  return list.filter((st) => {
+    const lines = String(st.name || '').split('\n').map((x) => x.trim());
+    let key = lines.length >= 3 ? lines.slice(1).join('|').replace(/\s*\(per name\)/g, '').toLowerCase() : '';
+    if (!key || !/\d/.test(lines[1] || '')) {
+      key = 'f:' + String(st.title || '').split('\n')[0].toLowerCase().replace(/\.(mkv|mp4|avi|webm|ts|mov)$/, '').replace(/[ ._-]*justnirob$/, '').replace(/[^a-z0-9]+/g, '');
+    }
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function parseExtra(s) {
@@ -296,6 +312,9 @@ module.exports = async (req, res) => {
         return send(200, seg[0] === 'catalog' ? { metas: [] } : seg[0] === 'meta' ? { meta: null } : { streams: [] }, 60);
       }
       let body = await r.text();
+      if (seg[0] === 'stream') {
+        try { const j = JSON.parse(body); j.streams = dedupeStreams(j.streams || []); body = JSON.stringify(j); } catch (e) {}
+      }
       if (RPDB_KEY || (seg[0] === 'meta' && seg[1] === 'series')) {
         try { const j = JSON.parse(body); await decorate(seg, j); body = JSON.stringify(j); } catch (e) {}
       }
