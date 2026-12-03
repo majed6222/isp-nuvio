@@ -239,7 +239,7 @@ async function manifest() {
       { type: 'series', id: 'dm-search-series', name: 'Dhaka Search', extra: [{ name: 'search', isRequired: true }] }
     ]);
   m.resources = ['catalog', 'meta', 'stream', 'subtitles'];
-  m.version = '3.4.1';
+  m.version = '3.5.0';
   m.description = 'Every movie and series on server1.dhakamovie.com and Taltola FTP, with search, trending, top rated and genres.';
   return m;
 }
@@ -305,6 +305,19 @@ module.exports = async (req, res) => {
     }
     if (seg[0] === 'subtitles') return send(200, await subtitles(seg[1], (seg[2] || '').replace(/\.json$/, '')), 86400);
     // everything else is a ready-made file on GitHub Pages
+    // titles that the ISP Server plugin covers: the plugin shows only servers that answer on your network,
+    // so the addon gives no links for them (no dead links, no doubles). Others keep the addon's links.
+    if (seg[0] === 'stream' && process.env.ADDON_STREAMS !== 'all') {
+      try {
+        await loadIndex();
+        const sid = String(seg[2] || '').replace(/\.json$/, '').split('.').slice(0, 2).join('.');
+        const e = cache.byId && cache.byId.get(sid);
+        if (e && e.tid) {
+          const lr = await fetch(PAGES + '/links/' + (seg[1] === 'series' ? 'tv' : 'movie') + '/' + e.tid + '.json', { method: 'HEAD' });
+          if (lr.ok) return send(200, { streams: [] }, 600);
+        }
+      } catch (err) {}
+    }
     if (['catalog', 'meta', 'stream'].indexOf(seg[0]) >= 0) {
       const url = PAGES + '/' + seg.map(encodeURIComponent).join('/') + '.json';
       const r = await fetch(url);
