@@ -239,7 +239,7 @@ async function manifest() {
       { type: 'series', id: 'dm-search-series', name: 'Dhaka Search', extra: [{ name: 'search', isRequired: true }] }
     ]);
   m.resources = ['catalog', 'meta', 'stream', 'subtitles'];
-  m.version = '3.5.0';
+  m.version = '3.5.1';
   m.description = 'Every movie and series on server1.dhakamovie.com and Taltola FTP, with search, trending, top rated and genres.';
   return m;
 }
@@ -307,7 +307,7 @@ module.exports = async (req, res) => {
     // everything else is a ready-made file on GitHub Pages
     // titles that the ISP Server plugin covers: the plugin shows only servers that answer on your network,
     // so the addon gives no links for them (no dead links, no doubles). Others keep the addon's links.
-    if (seg[0] === 'stream' && process.env.ADDON_STREAMS !== 'all') {
+    if (seg[0] === 'stream' && process.env.ADDON_STREAMS === 'plugin') {
       try {
         await loadIndex();
         const sid = String(seg[2] || '').replace(/\.json$/, '').split('.').slice(0, 2).join('.');
