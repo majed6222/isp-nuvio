@@ -50,3 +50,16 @@ into our own app (see `../APP-BLUEPRINT.md`), and what we must not copy.
 - AsiaFun's extractors for international piracy file hosts (streamtape, voe, mixdrop, vidhide, …).
 - AsiaFun's backend (162.4.113.54 `/api/device/...`): their paid service; not ours to use.
 - Any code from either app: we take ideas and public URL patterns only.
+
+## MovieBox v4.0.04 (looked at December 2026)
+- A large commercial streaming platform (aoneroom / Transsion app family), not a BDIX app: all video comes from its own
+  internet CDN, so it uses mobile/broadband data, not free ISP-local speed. No BDIX code at all.
+- Remote-configured tabs (`assets/appTab.json`): Home (Fight Zone, Trending, Nollywood, Movie, TV, ShortTV, Live,
+  Anime, Kids, Education, Music, Free Novels), NovelHub, Fight Zone, Downloads, Me; a community area
+  (Explore / Images / Nearby posts).
+- Downloads with an offline manager and P2P sharing, many subtitle languages, picture-in-picture, short-drama
+  vertical player ("ShortTV"), mini-apps and games, payments (Paynicorn), very heavy ads (Mintegral, Pangle/TikTok,
+  Hisavana, AdColony, Facebook) and analytics; code protected with a packer (SecShell).
+- Worth taking as ideas: tab set chosen from the server (change rows without an app update); Kids and Fight Zone
+  (WWE/UFC) sections; Downloads tab with offline manager; PiP; "ShortTV" style vertical clips for trailers.
+- Not to take: its content, CDN, ads/trackers, payment system; nothing from its code.
