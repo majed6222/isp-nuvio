@@ -510,6 +510,8 @@ async function scanBdix() {
       if (rec.kind === 'web') {
         const em = await findEmby(u);
         if (em) Object.assign(rec, em);
+        rec.site = rec.kind === 'web' && r.status === 200 && looksLikeMovieSite(rec, t);
+        rec.origin = (() => { try { return new URL(r.url || u).origin + '/'; } catch (e) { return u; } })();
       }
       // portal pages ("Main", "HD", "New" server buttons...): follow their links to other servers once
       if (rec.kind === 'web' && r.status === 200 && !rec.from && discovered < 300) {
@@ -546,8 +548,114 @@ async function scanBdix() {
   const embyLogin = Object.keys(known).filter((u) => known[u].kind === 'emby-login' && !known[u].dead).length;
   console.log('Emby / Jellyfin servers with a public user: ' + embyList.length + (embyList.length ? ' (' + embyList.map((x) => x.label).slice(0, 12).join(', ') + ')' : '') +
     (embyLogin ? '. Needing a password (skipped): ' + embyLogin : ''));
-  return pick.map((u) => ({ kind: 'listing', url: u, key: keyOf(u), label: hostLabel(u) })).concat(embyList);
+  // movie websites (own-made sites): one per site
+  const siteSet = {};
+  Object.keys(known).forEach((u) => { const k = known[u]; if (k.kind === 'web' && k.site && !k.dead && k.origin && (!siteSet[k.origin] || u.length < siteSet[k.origin].length)) siteSet[k.origin] = u; });
+  const pickHosts = new Set(pick.concat(Object.keys(embyNow)).map((u) => { try { return new URL(u).host; } catch (e) { return ''; } }));
+  const sites = Object.keys(siteSet).filter((o) => { try { return !pickHosts.has(new URL(o).host); } catch (e) { return false; } })
+    .map((o) => ({ kind: 'site', url: siteSet[o], key: keyOf(o), label: hostLabel(siteSet[o]) }));
+  console.log('Movie websites to read: ' + sites.length + (sites.length ? ' (' + sites.map((x) => x.label).slice(0, 12).join(', ') + (sites.length > 12 ? ' ...' : '') + ')' : ''));
+  return pick.map((u) => ({ kind: 'listing', url: u, key: keyOf(u), label: hostLabel(u) })).concat(embyList, sites);
 }
+// ---------- movie websites (own-made BDIX sites: IBCCL-FTP, Amaderftp, MathaNosto, CTGMovies ...) ----------
+// No site-specific code: it walks the site's own pages, collects every link to a video file, and groups the
+// files into movies and series by name (TMDB matching does the rest). The file servers those links point to
+// are remembered too, so if one of them is an open folder listing it gets read directly next time.
+const PARKED = /for sale|redirecting\.\.\.|parking page|coming soon|bot verification|just a moment|website has been stopped|default page|welcome to nginx|it works!|sign in|log ?in to|404 not found|403 forbidden/i;
+const MOVIE_SITE = /ftp|movie|flix|cinema|stream|media|server|film|series|plex|entertain/i;
+const VIDEO_URL = /https?:\\?\/\\?\/[^"'\s<>()]+?\.(?:mkv|mp4|avi|m4v|webm|m3u8)(?:\?[^"'\s<>()]*)?(?=["'\s<>()]|$)/gi;
+const REL_VIDEO = /href\s*=\s*["']([^"'#]+?\.(?:mkv|mp4|avi|m4v|webm))["']/gi;
+const SKIP_PAGE = /\.(?:css|js|png|jpe?g|gif|svg|ico|webp|woff2?|ttf|zip|rar|apk|exe|pdf|srt|vtt|xml|json)(?:\?|$)|logout|login|register|signin|signup|password|wp-admin|\/cart|\/account|mailto:|javascript:|whatsapp|facebook|\?sort=|\?order=|\?C=|\/tag\/|\/feed\b/i;
+function looksLikeMovieSite(rec, txt) {
+  const title = ((txt.match(/<title[^>]*>([^<]*)/i) || [])[1] || '');
+  if (PARKED.test(title) || /domain may be for sale/i.test(txt)) return false;
+  const words = (txt.match(/\b(movies?|films?|series|tv shows?|season|episode|hollywood|bollywood|download|watch)\b/gi) || []).length;
+  return new RegExp(VIDEO_URL.source, 'i').test(txt) || MOVIE_SITE.test(title) || words >= 6;
+}
+async function crawlWebsite(srv, add, rememberRoot) {
+  const start = srv.url;
+  let origin;
+  try { origin = new URL(start).origin; } catch (e) { return false; }
+  const first = await peekUrl(start, 10000);
+  if (!first || first.status >= 400) { console.log(srv.label + ': no answer now, its titles from last time are kept.'); return false; }
+  console.log('Reading website ' + srv.label + ' ...');
+  const maxPages = parseInt(process.env.WEB_MAX_PAGES || '1500', 10);
+  const seen = new Set([start]);
+  const queue = [start];
+  const videos = new Map();       // video url -> { url, file, pageTitle, pageVideos }
+  let pages = 0;
+  const pageTitleOf = (t) => {
+    const og = (t.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)/i) || [])[1];
+    const h1 = (t.match(/<h1[^>]*>([\s\S]{1,200}?)<\/h1>/i) || [])[1];
+    const ti = (t.match(/<title[^>]*>([^<]*)/i) || [])[1];
+    return String(og || (h1 && h1.replace(/<[^>]*>/g, ' ')) || ti || '').replace(/&amp;/g, '&').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
+  };
+  async function worker() {
+    while (queue.length && pages < maxPages) {
+      const url = queue.shift();
+      const r = url === start ? first : await peekUrl(url, 10000);
+      pages++;
+      if (!r || r.status >= 400 || !r.txt) continue;
+      const t = r.txt;
+      const found = [];
+      (t.match(VIDEO_URL) || []).forEach((v) => found.push(v.replace(/\\\//g, '/').replace(/\\u0026/g, '&')));
+      let m;
+      REL_VIDEO.lastIndex = 0;
+      while ((m = REL_VIDEO.exec(t))) { try { found.push(new URL(m[1].replace(/&amp;/g, '&'), r.url || url).href); } catch (e) {} }
+      const uniq = Array.from(new Set(found));
+      const pt = pageTitleOf(t);
+      uniq.forEach((v) => { if (!videos.has(v)) videos.set(v, { url: v, file: safeDecode(v.split('?')[0].split('/').pop()), pageTitle: pt, pageVideos: uniq.length }); });
+      // more pages of the same site
+      const re = /href\s*=\s*["']([^"'#]+)["']/gi;
+      while ((m = re.exec(t))) {
+        let u;
+        try { u = new URL(m[1].replace(/&amp;/g, '&'), r.url || url).href.split('#')[0]; } catch (e) { continue; }
+        if (u.indexOf(origin) !== 0 || seen.has(u) || SKIP_PAGE.test(u) || /\.(?:mkv|mp4|avi|m4v|webm|m3u8)(\?|$)/i.test(u)) continue;
+        seen.add(u);
+        queue.push(u);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 8 }, worker));
+  // group the files into titles
+  const extra = { src: srv.key, srcLabel: srv.label };
+  const shows = new Map(), films = new Map();
+  videos.forEach((v) => {
+    try { const vu = new URL(v.url); const seg = vu.pathname.split('/').filter(Boolean); if (seg.length > 1) rememberRoot(vu.origin + '/' + seg[0] + '/', srv.url); } catch (e) {}
+    if (/\bsam?a?ple\b|trailer/i.test(v.file)) return;
+    const ep = EP_FILE.test(v.file);
+    if (ep) {
+      const pe = parseEpisode(v.file, v.url);
+      const show = cleanName(v.file.replace(/[ ._-]*(s\d{1,2}[ ._-]?e\d{1,3}|\d{1,2}x\d{2}|episode[ ._-]*\d+|ep[ ._-]?\d{1,3})[\s\S]*$/i, '')) ||
+        cleanName(v.pageTitle);
+      if (!show || pe.episode == null) return;
+      const k = show.toLowerCase();
+      if (!shows.has(k)) shows.set(k, { name: show, year: yearOf(v.file) || yearOf(v.pageTitle), eps: [], words: v.pageTitle });
+      shows.get(k).eps.push({ file: v.file, url: v.url, season: pe.season || 1, episode: pe.episode });
+    } else {
+      // a page with only a few files is that movie's own page: its heading is the best name
+      const base = v.pageVideos <= 4 && v.pageTitle && !PARKED.test(v.pageTitle) ? v.pageTitle : v.file;
+      const name = cleanName(tidyName(base.replace(/\s*[|–-]\s*[^|–-]*$/, ''))) || cleanName(v.file);
+      const year = yearOf(base) || yearOf(v.file);
+      if (!name) return;
+      const k = name.toLowerCase() + '|' + year;
+      if (!films.has(k)) films.set(k, { name, year, files: [], words: v.pageTitle + ' ' + v.url });
+      films.get(k).files.push({ file: v.file, url: v.url });
+    }
+  });
+  let n = 0;
+  films.forEach((f, k) => {
+    add('movie', origin + '/#' + encodeURIComponent(k), catFor('movie', f.words), false, null, () => Object.assign({}, extra, { name: f.name, year: f.year, files: f.files.slice(0, 12) }));
+    n++;
+  });
+  shows.forEach((s, k) => {
+    add('series', origin + '/#tv-' + encodeURIComponent(k), catFor('series', s.words), false, null, () => Object.assign({}, extra, { name: s.name, year: s.year, eps: s.eps }));
+    n++;
+  });
+  console.log(srv.label + ': ' + pages + ' pages, ' + videos.size + ' video links, ' + n + ' titles');
+  return true;
+}
+
 // is this an Emby or Jellyfin server? does it offer a public user with no password?
 async function findEmby(u) {
   let origin;
@@ -750,14 +858,24 @@ async function buildIndex(incremental) {
     // other BDIX servers (open folder listings that answer on this network)
     if (process.env.BDIX !== '0') {
       const list = await scanBdix();
+      state.bdixRoots = {};
+      const rememberRoot = (root, from) => { state.bdixRoots[root] = from; };
       for (const srv of list) {
         try {
-          const ok = srv.kind === 'emby' ? await crawlEmbyGeneric(srv, add) : await crawlGeneric(srv, add, incremental ? byId : null);
+          const ok = srv.kind === 'emby' ? await crawlEmbyGeneric(srv, add)
+            : srv.kind === 'site' ? await crawlWebsite(srv, add, rememberRoot)
+            : await crawlGeneric(srv, add, incremental ? byId : null);
           if (ok) done.add(srv.key);
         } catch (err) { console.log(srv.label + ': ' + (err.message || err)); }
       }
     }
     index.forEach((e) => { if (!done.has(srcOf(e)) && !fresh[e.id]) fresh[e.id] = e; });
+    if (typeof state.bdixRoots === 'object' && state.bdixRoots) {
+      // file servers seen behind movie websites: checked as servers of their own next time
+      const kb = loadBdix(); let nr = 0;
+      Object.keys(state.bdixRoots).forEach((r) => { if (!kb[r]) { kb[r] = { from: state.bdixRoots[r] }; nr++; } });
+      if (nr) { fs.writeFileSync(BDIX_FILE, JSON.stringify(kb, null, 1)); console.log('File servers found behind websites (checked next time): ' + nr); }
+    }
     const items = Object.values(fresh);
     if (items.length) { index = items; byId = fresh; linkMirrors(); save(); }
     // posters, a few at a time
@@ -880,7 +998,7 @@ async function movieSubs(entry) {
 async function movieFiles(entry) {
   if (entry.isFile) return [entry.files && entry.files[0] ? Object.assign({}, entry.files[0]) : { file: lastSeg(entry.url), url: entry.url }];
   if (entry.files && entry.files.length) {
-    const subs = await movieSubs(entry);
+    const subs = String(entry.url).indexOf('/#') > 0 ? [] : await movieSubs(entry);
     return entry.files.map((f) => Object.assign({}, f, { subs: pickSubs(subs, f.file, null, null, false, entry.files.length) }));
   }
   const out = [];

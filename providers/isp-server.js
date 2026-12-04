@@ -16,7 +16,7 @@ var CONFIG = {
   linksBase: 'https://majed6222.github.io/isp-nuvio/links/',
   reachMs: 2500,          // how long to wait for a server to answer
   reachCacheMs: 180000,   // remember the answer for 3 minutes
-  debug: true         // when nothing is found, show "ISP DEBUG" sources that say why
+  debug: false        // when nothing is found, show "ISP DEBUG" sources that say why
 };
 
 var VIDEO_RE = /\.(mkv|mp4|avi|webm|m3u8|ts|mov)(\?.*)?$/i;
@@ -358,6 +358,16 @@ function reachable(origin, testUrl) {
     .catch(function () { return false; });
   return withTimeout(p, CONFIG.reachMs, false).then(function (ok) { REACH[origin] = { ok: ok, t: Date.now() }; return ok; });
 }
+var FILE_OK = {};
+function fileAlive(url) {
+  var c = FILE_OK[url];
+  if (c && Date.now() - c.t < 600000) return Promise.resolve(c.ok);
+  var p = fetch(url, { method: 'HEAD', headers: { 'User-Agent': 'Mozilla/5.0' } })
+    .then(function (r) { return r.status !== 404 && r.status !== 410; })
+    .catch(function () { return false; });
+  // a slow answer is not a missing file: keep it
+  return withTimeout(p, 3000, true).then(function (ok) { FILE_OK[url] = { ok: ok, t: Date.now() }; return ok; });
+}
 function resolveTid(rawId, mediaType) {
   var raw = String(rawId), kind = mediaType === 'tv' ? 'tv' : 'movie';
   var im = raw.match(/tt\d+/i);
@@ -385,9 +395,14 @@ function fromLinks(list) {
   return Promise.all(origins.map(function (o) { return reachable(o, firstUrl[o]); })).then(function (oks) {
     var ok = {};
     origins.forEach(function (o, i) { ok[o] = oks[i]; });
+    // on the servers that answer, check each file too (a removed file answers 404): at most 16, all at once
+    var live = list.filter(function (st) { return ok[originOf(st.url)]; }).slice(0, 16);
+    return Promise.all(live.map(function (st) { return fileAlive(st.url); })).then(function (alive) {
+      return live.filter(function (st, i) { return alive[i]; });
+    });
+  }).then(function (kept) {
     var seen = {}, out = [];
-    list.forEach(function (st) {
-      if (!ok[originOf(st.url)]) return;
+    kept.forEach(function (st) {
       var lines = String(st.name || '').split('\n');
       // the same file twice (same server line aside): show once
       var key = lines.slice(1).join('|').replace(/\s*\(per name\)/g, '').toLowerCase() || st.url;

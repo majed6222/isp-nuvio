@@ -23,6 +23,7 @@ LAST_CODE=$(sed -n 3p "$STATE" 2>/dev/null)
 
 if [ "$NET" = "$LAST_NET" ] && [ "$CODE" = "$LAST_CODE" ] && [ $((NOW - LAST_RUN)) -lt 43200 ]; then exit 0; fi
 
+RUN="$HOME/.dhaka-auto-run.txt"
 {
   echo
   echo "===== $(date '+%Y-%m-%d %H:%M')  network: $NET  (before: ${LAST_NET:-none})"
@@ -34,7 +35,23 @@ if [ "$NET" = "$LAST_NET" ] && [ "$CODE" = "$LAST_CODE" ] && [ $((NOW - LAST_RUN
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"
   if [ $RC -eq 0 ]; then printf '%s\n%s\n%s\n' "$NET" "$NOW" "$CODE" > "$STATE"; fi
-} >> "$LOG" 2>&1
+} > "$RUN" 2>&1
+cat "$RUN" >> "$LOG"
+
+# a phone notification with what happened
+NEWT=$(grep -o 'New since last time: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
+FOLD=$(grep -o 'Open folder listings with videos: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
+EMBY=$(grep -o 'Emby / Jellyfin servers with a public user: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
+SITE=$(grep -o 'Movie websites to read: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
+SERV=$(( ${FOLD:-0} + ${EMBY:-0} + ${SITE:-0} ))
+ISP=$(echo "$NET" | sed 's/^AS[0-9]* //')
+if grep -q 'finished (code 0)' "$RUN"; then
+  termux-notification --id 6222 --title "Dhaka Movie updated" \
+    --content "Network: $ISP. New titles: ${NEWT:-0}. BDIX servers read here: $SERV." >/dev/null 2>&1
+else
+  termux-notification --id 6222 --title "Dhaka Movie update stopped" \
+    --content "Network: $ISP. It will try again in 30 minutes." >/dev/null 2>&1
+fi
 
 # keep the log small
 tail -n 3000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
