@@ -1903,6 +1903,31 @@ async function readChannels(src) {
     if (out.length) return out;
   }
   const txt = await getText(src);
+  if (txt && !txt.trimStart().startsWith('#EXTM3U')) {
+    // a live TV page drawn by JavaScript: look in its scripts for the data address that lists the channels
+    const seen = new Set();
+    const cands = apiPaths(txt);
+    const sre = /<script[^>]+src\s*=\s*["']([^"']+)["']/gi; let sm;
+    while ((sm = sre.exec(txt)) && seen.size < 10) { try { const su = new URL(sm[1], base).href; if (!seen.has(su)) { seen.add(su); const js = await getText(su); if (js) apiPaths(js).forEach((x) => cands.push(x)); } } catch (e) {} }
+    for (const c of Array.from(new Set(cands)).slice(0, 25)) {
+      let cu; try { cu = new URL(c, base).href; } catch (e) { continue; }
+      const r = await peekUrl(cu, 8000);
+      if (!r || !r.txt) continue;
+      let j; try { j = JSON.parse(r.txt); } catch (e) { continue; }
+      const found = [];
+      (function walk(o, d) {
+        if (!o || d > 8 || found.length > 3000) return;
+        if (Array.isArray(o)) return o.forEach((x) => walk(x, d + 1));
+        if (typeof o !== 'object') return;
+        const url = Object.values(o).find((v) => typeof v === 'string' && /\.m3u8|\/live\/|\/hls\/|\.ts(\?|$)|rtmp:|\/stream/i.test(v));
+        const name = o.name || o.title || o.channel_name || o.channelName;
+        if (url && name) found.push({ name: String(name).trim(), url: abs(url), logo: o.logo || o.image || o.icon ? abs(o.logo || o.image || o.icon) : '', cat: String(o.category || o.group || o.genre || 'Live TV').trim() });
+        else Object.values(o).forEach((v) => { if (v && typeof v === 'object') walk(v, d + 1); });
+      })(j, 0);
+      if (found.length) { apiSample('Live TV ' + hostLabel(src), cu, r.txt); return found.slice(0, 3000); }
+    }
+    apiSample('Live TV page ' + hostLabel(src), src, txt);
+  }
   if (txt && txt.trimStart().startsWith('#EXTM3U')) {
     let cur = null;
     txt.split(/\r?\n/).forEach((line) => {
