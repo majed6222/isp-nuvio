@@ -500,11 +500,20 @@ async function scanBdix() {
       const listing = r.status === 200 && (/<title>\s*index of/i.test(t) || /<h1>\s*index of/i.test(t) || /directory listing for/i.test(t) || /_h5ai/i.test(t));
       const dirs = (t.match(/<a\s[^>]*href\s*=\s*["'][^"'?#]+\/["']/gi) || []).length;
       const media = /\.(mkv|mp4|avi)["']|movie|film|series|tv[ _-]?show|season|hindi|english|bangla|bengali|anim|hollywood|bollywood|tamil|telugu|korean|dubbed/i.test(t);
-      rec.kind = listing && dirs >= 1 && media ? 'listing' : (listing ? 'listing-nomedia' : 'web');
+      const loose = r.status === 200 && !listing && dirs >= 3 && /(19|20)\d\d|movie|series|season|\.(mkv|mp4)/i.test(t) && !/<script[^>]+src=/i.test(t);
+      rec.kind = (listing || loose) && dirs >= 1 && media ? 'listing' : (listing ? 'listing-nomedia' : 'web');
       rec.root = listing && r.url && r.url.indexOf(u) !== 0 ? r.url : u;
+      if (rec.kind === 'web') {
+        const em = await findEmby(u);
+        if (em) Object.assign(rec, em);
+      }
     }
   }));
   fs.writeFileSync(BDIX_FILE, JSON.stringify(known, null, 1));
+  // Emby / Jellyfin servers with a public no-password user (the user their own login page offers)
+  const embyNow = {};
+  Object.keys(known).forEach((u) => { const k = known[u]; if (k.kind === 'emby' && !k.dead && k.embyUser !== undefined) embyNow[k.embyBase] = k; });
+  const embyList = Object.keys(embyNow).map((b) => ({ kind: 'emby', url: b, base: b, user: embyNow[b].embyUser, key: keyOf(b), label: embyNow[b].name || hostLabel(b) }));
   const now = Object.keys(known).filter((u) => known[u].kind === 'listing' && !known[u].dead);
   // an address and its own sub-folder both in the list: read once (the shorter one)
   const roots = Array.from(new Set(now.map((u) => known[u].root || u))).sort((a, b) => a.length - b.length);
@@ -512,8 +521,87 @@ async function scanBdix() {
   roots.forEach((r) => { if (!pick.some((p) => r.indexOf(p) === 0)) pick.push(r); });
   console.log('Answering here: ' + alive + ' of ' + urls.length + '. Open folder listings with videos: ' + pick.length +
     (pick.length ? ' (' + pick.map(hostLabel).slice(0, 12).join(', ') + (pick.length > 12 ? ' ...' : '') + ')' : ''));
-  return pick.map((u) => ({ url: u, key: keyOf(u), label: hostLabel(u) }));
+  const embyLogin = Object.keys(known).filter((u) => known[u].kind === 'emby-login' && !known[u].dead).length;
+  console.log('Emby / Jellyfin servers with a public user: ' + embyList.length + (embyList.length ? ' (' + embyList.map((x) => x.label).slice(0, 12).join(', ') + ')' : '') +
+    (embyLogin ? '. Needing a password (skipped): ' + embyLogin : ''));
+  return pick.map((u) => ({ kind: 'listing', url: u, key: keyOf(u), label: hostLabel(u) })).concat(embyList);
 }
+// is this an Emby or Jellyfin server? does it offer a public user with no password?
+async function findEmby(u) {
+  let origin;
+  try { origin = new URL(u).origin; } catch (e) { return null; }
+  for (const base of [origin + '/emby', origin, u.replace(/\/$/, '')]) {
+    const r = await peekUrl(base + '/System/Info/Public', 5000);
+    let j = null;
+    try { j = r && r.status === 200 ? JSON.parse(r.txt) : null; } catch (e) {}
+    if (!j || !(j.Version || j.ServerName)) continue;
+    const pu = await peekUrl(base + '/Users/Public', 5000);
+    let users = [];
+    try { users = pu && pu.status === 200 ? JSON.parse(pu.txt) : []; } catch (e) {}
+    const open = (Array.isArray(users) ? users : []).find((x) => x && x.Name && x.HasPassword === false);
+    return open ? { kind: 'emby', embyBase: base, embyUser: open.Name, name: (j.ServerName || '').trim() || hostLabel(base) }
+                : { kind: 'emby-login', embyBase: base, name: (j.ServerName || '').trim() };
+  }
+  return null;
+}
+async function crawlEmbyGeneric(srv, add) {
+  const auth = 'MediaBrowser Client="DhakaAddon", Device="Termux", DeviceId="dhaka-addon-termux", Version="1.0.0"';
+  async function call(p, token, body) {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 60000);
+    try {
+      const r = await fetch(srv.base + p, { method: body ? 'POST' : 'GET', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth + (token ? ', Token="' + token + '"' : ''), 'Authorization': auth + (token ? ', Token="' + token + '"' : '') },
+        body: body ? JSON.stringify(body) : undefined });
+      return r.ok ? await r.json() : null;
+    } catch (e) { return null; } finally { clearTimeout(t); }
+  }
+  const login = await call('/Users/AuthenticateByName', '', { Username: srv.user, Pw: '' });
+  if (!login || !login.AccessToken) { console.log(srv.label + ': no answer now, its titles from last time are kept.'); return false; }
+  const token = login.AccessToken, uid = login.User.Id;
+  async function all(type, fields) {
+    const out = [];
+    for (let start = 0; ; start += 1000) {
+      const j = await call('/Users/' + uid + '/Items?Recursive=true&IncludeItemTypes=' + type + '&Fields=' + fields + '&StartIndex=' + start + '&Limit=1000', token);
+      if (!j || !j.Items || !j.Items.length) break;
+      j.Items.forEach((x) => out.push(x));
+      if (out.length >= (j.TotalRecordCount || 0)) break;
+    }
+    return out;
+  }
+  console.log('Reading ' + srv.label + ' (Emby / Jellyfin) ...');
+  const extra0 = { src: srv.key, srcLabel: srv.label };
+  const play = (id) => srv.base + '/Videos/' + id + '/stream?static=true&api_key=' + token;
+  const fileOf = (x) => (String(x.Path || '').split(/[\\/]/).pop() || (x.Name + '.mkv'));
+  const sizeOfItem = (x) => ((x.MediaSources && x.MediaSources[0]) || {}).Size || 0;
+  let found = 0;
+  for (const x of await all('Movie', 'Path,ProviderIds,ProductionYear,MediaSources')) {
+    const tid = parseInt((x.ProviderIds || {}).Tmdb, 10) || 0;
+    add('movie', srv.base + '/Items/' + x.Id, catFor('movie', x.Path || ''), true, null, () => Object.assign({}, extra0, {
+      name: x.Name, year: x.ProductionYear ? String(x.ProductionYear) : '', tmdbHint: tid || undefined,
+      files: [{ file: fileOf(x), url: play(x.Id), size: sizeOfItem(x) }]
+    }));
+    found++;
+  }
+  const shows = await all('Series', 'Path,ProviderIds,ProductionYear');
+  if (shows.length) {
+    const eps = await all('Episode', 'Path,MediaSources,ParentIndexNumber,IndexNumber,SeriesId');
+    const bySeries = {};
+    eps.forEach((x) => { if (x.SeriesId && x.IndexNumber != null) (bySeries[x.SeriesId] = bySeries[x.SeriesId] || []).push(x); });
+    for (const sh of shows) {
+      const list = bySeries[sh.Id] || [];
+      if (!list.length) continue;
+      const tid = parseInt((sh.ProviderIds || {}).Tmdb, 10) || 0;
+      add('series', srv.base + '/Items/' + sh.Id, catFor('series', sh.Path || ''), false, null, () => Object.assign({}, extra0, {
+        name: sh.Name, year: sh.ProductionYear ? String(sh.ProductionYear) : '', tmdbHint: tid || undefined,
+        eps: list.map((x) => ({ file: fileOf(x), url: play(x.Id), season: x.ParentIndexNumber || 1, episode: x.IndexNumber, size: sizeOfItem(x) }))
+      }));
+      found++;
+    }
+  }
+  console.log(srv.label + ': ' + found + ' titles');
+  return true;
+}
+
 // folder words -> row
 function catFor(type, words) {
   const w = String(words).toLowerCase();
@@ -641,7 +729,10 @@ async function buildIndex(incremental) {
     if (process.env.BDIX !== '0') {
       const list = await scanBdix();
       for (const srv of list) {
-        try { if (await crawlGeneric(srv, add, incremental ? byId : null)) done.add(srv.key); } catch (err) { console.log(srv.label + ': ' + (err.message || err)); }
+        try {
+          const ok = srv.kind === 'emby' ? await crawlEmbyGeneric(srv, add) : await crawlGeneric(srv, add, incremental ? byId : null);
+          if (ok) done.add(srv.key);
+        } catch (err) { console.log(srv.label + ': ' + (err.message || err)); }
       }
     }
     index.forEach((e) => { if (!done.has(srcOf(e)) && !fresh[e.id]) fresh[e.id] = e; });
@@ -721,6 +812,11 @@ function pickSubs(subs, file, season, episode, isSeries, videoCount) {
 
 async function showEpisodes(entry) {
   if (showCache.has(entry.id)) return showCache.get(entry.id);
+  if (Array.isArray(entry.eps)) {
+    const l = entry.eps.map((x) => ({ file: x.file, url: x.url, season: x.season, episode: x.episode, size: x.size, subs: [] }));
+    showCache.set(entry.id, l);
+    return l;
+  }
   const eps = [];
   const allSubs = [];
   async function walk(url, depth) {
