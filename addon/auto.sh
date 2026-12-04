@@ -6,8 +6,12 @@
 
 LOG="$HOME/dhaka-auto.log"
 STATE="$HOME/.dhaka-auto-net"
-exec 9>"$HOME/.dhaka-auto.lock"
-flock -n 9 || exit 0                       # an update is already running
+# only one update at a time (a folder as the lock; a lock older than 6 hours is stale)
+LOCKD="$HOME/.dhaka-auto.lockdir"
+if ! mkdir "$LOCKD" 2>/dev/null; then
+  [ -n "$(find "$LOCKD" -maxdepth 0 -mmin +360 2>/dev/null)" ] && rm -rf "$LOCKD" && mkdir "$LOCKD" 2>/dev/null || exit 0
+fi
+trap 'rm -rf "$LOCKD"' EXIT
 
 NET=$(curl -s -m 15 https://ipinfo.io/org 2>/dev/null | tr -d '\r\n')
 [ -z "$NET" ] && exit 0                     # no internet right now: try again later
