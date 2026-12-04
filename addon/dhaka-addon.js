@@ -559,7 +559,7 @@ async function scanBdix() {
     });
   } catch (e) {}
   const nameOf = (u) => names[String(u).replace(/\/$/, '').toLowerCase()] || '';
-  const skipHost = [CFG.base, FS10.files, FS10.emby].map((u) => { try { return new URL(u).host; } catch (e) { return ''; } });
+  const skipHost = [CFG.base, FS10.files, FS10.emby, 'http://dhakamovie.com/', 'http://www.dhakamovie.com/'].map((u) => { try { return new URL(u).host; } catch (e) { return ''; } });
   // servers found through links on other servers' pages last time are checked again too
   Object.keys(known).forEach((u) => { if (known[u].from) urls.push(u); });
   urls = Array.from(new Set(urls.map((u) => u.split('#')[0]).filter((u) => { try { return skipHost.indexOf(new URL(u).host) < 0; } catch (e) { return false; } })));
@@ -622,7 +622,15 @@ async function scanBdix() {
   fs.writeFileSync(BDIX_FILE, JSON.stringify(known, null, 1));
   // Emby / Jellyfin servers with a public no-password user (the user their own login page offers)
   const embyNow = {};
-  Object.keys(known).forEach((u) => { const k = known[u]; if (k.kind === 'emby' && !k.dead && k.embyUser !== undefined) embyNow[k.embyBase] = k; });
+  const embyHost = {};
+  Object.keys(known).forEach((u) => {
+    const k = known[u];
+    if (k.kind !== 'emby' || k.dead || k.embyUser === undefined) return;
+    let h = k.embyBase; try { h = new URL(k.embyBase).host; } catch (e) {}
+    if (embyHost[h] && embyHost[h].length <= k.embyBase.length) return;    // the same server found through several addresses
+    if (embyHost[h]) delete embyNow[embyHost[h]];
+    embyHost[h] = k.embyBase; embyNow[k.embyBase] = k;
+  });
   const embyList = Object.keys(embyNow).map((b) => ({ kind: 'emby', url: b, base: b, user: embyNow[b].embyUser, key: keyOf(b), label: embyNow[b].name || hostLabel(b) }));
   const now = Object.keys(known).filter((u) => known[u].kind === 'listing' && !known[u].dead);
   // an address and its own sub-folder both in the list: read once (the shorter one)
