@@ -597,6 +597,7 @@ async function scanBdix() {
       if (rec.kind === 'web') {
         const em = await findEmby(u);
         if (em) Object.assign(rec, em);
+        rec.final = r.url || u;
         rec.site = rec.kind === 'web' && r.status === 200 && looksLikeMovieSite(rec, t);
         rec.origin = (() => { try { return new URL(r.url || u).origin + '/'; } catch (e) { return u; } })();
       }
@@ -665,7 +666,7 @@ function looksLikeMovieSite(rec, txt) {
   const title = ((txt.match(/<title[^>]*>([^<]*)/i) || [])[1] || '');
   if (PARKED.test(title) || /domain may be for sale/i.test(txt)) return false;
   const words = (txt.match(/\b(movies?|films?|series|tv shows?|season|episode|hollywood|bollywood|download|watch)\b/gi) || []).length;
-  return new RegExp(VIDEO_URL.source, 'i').test(txt) || MOVIE_SITE.test(title) || words >= 6;
+  return !!siteKind(txt, rec.final || '') || new RegExp(VIDEO_URL.source, 'i').test(txt) || MOVIE_SITE.test(title) || words >= 6;
 }
 // JSON answers: every object that holds a video address and a title/name gives one named video
 function jsonVideos(txt, base) {
@@ -705,13 +706,194 @@ function apiPaths(txt) {
   }
   return Array.from(out);
 }
-async function crawlWebsite(srv, add, rememberRoot) {
+// ---------- known BDIX movie-site types (same patterns the Janala app reads) ----------
+// flixhub: /movies, /tv-shows?page=N, items /watch/movie/<slug>, files /stream/movie/<slug>
+// cms:     view.php?id=N / tview.php?id=N, load_more_movies.php?offset=N, player.php / play.php pages with the files
+// softin:  dashboard.php?session=<given to the ISP's own customers>&category=N, player.php?session=..&play=ID
+// Each title is remembered, so later updates only open the new ones (at most SITE_NEW per site per run).
+function pageLinks(html, base) {
+  const out = [];
+  const re = /<a\s[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]{0,600}?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    let href; try { href = new URL(m[1].replace(/&amp;/g, '&'), base).href; } catch (e) { continue; }
+    const inner = m[2];
+    const alt = ((inner.match(/alt\s*=\s*["']([^"']+)["']/i) || [])[1] || '').trim();
+    const text = inner.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
+    out.push({ href, text, alt });
+  }
+  return out;
+}
+function videosIn(html, base) {
+  const out = new Set();
+  (String(html).match(VIDEO_URL) || []).forEach((v) => out.add(v.replace(/\\\//g, '/').replace(/\\u0026/g, '&')));
+  let m; const re = new RegExp(REL_VIDEO.source, 'gi');
+  while ((m = re.exec(html))) { try { out.add(new URL(m[1].replace(/&amp;/g, '&'), base).href); } catch (e) {} }
+  const src = /<source[^>]+src\s*=\s*["']([^"']+)["']/gi;
+  while ((m = src.exec(html))) { try { out.add(new URL(m[1].replace(/&amp;/g, '&'), base).href); } catch (e) {} }
+  jsonVideos(html, base).forEach((x) => out.add(x.url));
+  return Array.from(out);
+}
+function siteKind(html, url) {
+  if (/dashboard\.php\?session=|player\.php\?session=/i.test(html) || /dashboard\.php/i.test(url)) return 'softin';
+  if (/\/watch\/(movie|series|tv)\//i.test(html)) return 'flixhub';
+  if (/load_more_movies\.php|(?:view|tview)\.php\?id=\d+/i.test(html)) return 'cms';
+  return '';
+}
+async function crawlSiteKind(kind, srv, add, known, first) {
+  const origin = new URL(first.url || srv.url).origin;
+  const base = (first.url || srv.url);
+  const extra = { src: srv.key, srcLabel: srv.label };
+  const maxNew = parseInt(process.env.SITE_NEW || '1500', 10);
+  const until = Date.now() + parseInt(process.env.SITE_MAX_MIN || '20', 10) * 60000;
+  const items = new Map();      // ref -> { ref, title, year, type, cat }
+  let opened = 0, reused = 0, fresh = 0;
+  const idFor = (ref) => origin + '/#' + kind + '=' + encodeURIComponent(ref);
+  const keep = (ref) => { const k = known && known[enc(idFor(ref))]; return k && srcOf(k) === srv.key && ((k.files && k.files.length) || (k.eps && k.eps.length)) ? k : null; };
+  const putTitle = (it, files, eps) => {
+    const name = cleanName(tidyName(it.title)) || it.title;
+    add(it.type, idFor(it.ref), catFor(it.type, (it.cat || '') + ' ' + it.title), false, null, () => Object.assign({}, extra, { name, year: it.year || yearOf(it.title), files: files || undefined, eps: eps || undefined }));
+  };
+  const reuse = (it) => { const k = keep(it.ref); if (!k) return false; putTitle(it, k.files, k.eps); reused++; return true; };
+  // ---- 1. list the titles
+  if (kind === 'flixhub') {
+    const sections = new Map([[origin + '/movies', 'Movies'], [origin + '/tv-shows', 'TV Series']]);
+    pageLinks(first.txt, base).forEach((l) => { if (/\/(movies|tv-shows|kidztime)(\?category=[^#]*)?$/i.test(l.href) && l.text.length < 40) sections.set(l.href, l.text); });
+    const grab = (html, cat) => {
+      let n = 0;
+      pageLinks(html, base).forEach((l) => {
+        const m = l.href.match(/\/watch\/(movie|series|tv)\/([^/?#]+)/i);
+        if (!m || items.has(l.href)) return;
+        const title = (l.alt || l.text.replace(/\b(FHD|HD|4K|CAM)\b/g, '')).trim();
+        if (!title) return;
+        items.set(l.href, { ref: l.href, slug: m[2], title, year: (l.text.match(/\b(19|20)\d{2}\b/) || [])[0] || '', type: m[1].toLowerCase() === 'movie' ? 'movie' : 'series', cat });
+        n++;
+      });
+      return n;
+    };
+    grab(first.txt, '');
+    for (const [u, cat] of sections) {
+      for (let p = 1; p <= 500 && Date.now() < until; p++) {
+        const r = await peekUrl(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'page=' + p, 10000);
+        opened++;
+        if (!r || !grab(r.txt, cat)) break;
+      }
+    }
+  } else if (kind === 'cms') {
+    const grab = (html, cat) => {
+      let n = 0;
+      pageLinks(html, base).forEach((l) => {
+        const m = l.href.match(/(t?view)\.php\?id=(\d+)/i);
+        if (!m || items.has(l.href)) return;
+        const title = (l.alt || l.text.replace(/\b(19|20)\d{2}\b.*$/, '').replace(/^\s*#?\d+\s+/, '')).trim();
+        if (!title || title.length > 200) return;
+        items.set(l.href, { ref: l.href, title, year: (l.text.match(/\b(19|20)\d{2}\b/) || [])[0] || '', type: m[1].toLowerCase() === 'tview' || /tv|series|show/i.test(cat) ? 'series' : 'movie', cat });
+        n++;
+      });
+      return n;
+    };
+    grab(first.txt, '');
+    if (/load_more_movies\.php/i.test(first.txt)) {
+      for (let off = 0; off < 20000 && Date.now() < until; off += 24) {
+        const r = await peekUrl(new URL('load_more_movies.php?offset=' + off, base).href, 10000);
+        opened++;
+        if (!r || !grab(r.txt, '')) break;
+      }
+    }
+    const cats = new Map();
+    pageLinks(first.txt, base).forEach((l) => { if (l.href.indexOf(origin) === 0 && /category|tcategory|genre|type=/i.test(l.href) && l.text && l.text.length < 60) cats.set(l.href, l.text); });
+    for (const [u, cat] of cats) {
+      for (let p = 1; p <= 300 && Date.now() < until; p++) {
+        const r = await peekUrl(p === 1 ? u : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'page=' + p, 10000);
+        opened++;
+        if (!r || !grab(r.txt, cat)) break;
+      }
+    }
+  } else if (kind === 'softin') {
+    // the server gives a session code to its own customers (in its address or page); no password involved
+    const sess = ((first.url || '').match(/[?&]session=([A-Za-z0-9]{16,128})/) || first.txt.match(/[?&]session=([A-Za-z0-9]{16,128})/) || [])[1];
+    if (!sess) { console.log(srv.label + ': this site gives no session code on this network, skipped.'); return true; }
+    srv.session = sess;
+    const dash = (cat, p) => origin + '/dashboard.php?session=' + sess + '&category=' + cat + (p > 1 ? '&page=' + p : '');
+    const r0 = await peekUrl(dash(0, 1), 10000);
+    const cats = new Map();
+    pageLinks((r0 && r0.txt) || '', origin + '/').forEach((l) => { const m = l.href.match(/[?&]category=(\d+)/); if (m && m[1] !== '0') cats.set(m[1], l.text.replace(/[\d,]+$/, '').trim()); });
+    const grab = (html, cat) => {
+      let n = 0;
+      pageLinks(html, origin + '/').forEach((l) => {
+        const m = l.href.match(/player\.php\?[^#]*play=(\d+)/);
+        if (!m || items.has(m[1])) return;
+        const title = l.alt || l.text;
+        if (!title) return;
+        items.set(m[1], { ref: m[1], title, year: (title.match(/\b(19|20)\d{2}\b/) || [])[0] || '', type: /S\d{1,2}E\d|season|serial|tv show|wwe|award/i.test(title + ' ' + cat) ? 'series' : 'movie', cat });
+        n++;
+      });
+      return n;
+    };
+    grab((r0 && r0.txt) || '', 'Latest');
+    for (const [c, cat] of cats) {
+      if (/software|games?|e-?books?|anti ?virus|browser|developer|office|utility|^os$/i.test(cat)) continue;
+      for (let p = 1; p <= 400 && Date.now() < until; p++) { const r = await peekUrl(dash(c, p), 10000); opened++; if (!r || !grab(r.txt, cat)) break; }
+    }
+  }
+  console.log('  ' + srv.label + ' (' + kind + '): ' + items.size + ' titles listed');
+  // ---- 2. files for each title (titles known from last time are not opened again)
+  const todo = [];
+  items.forEach((it) => { if (!reuse(it)) todo.push(it); });
+  const work = todo.slice(0, maxNew);
+  let i = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (i < work.length && Date.now() < until) {
+      const it = work[i++];
+      let files = [], eps = [];
+      try {
+        if (kind === 'flixhub' && it.type === 'movie') {
+          files = [{ file: it.title + '.mp4', url: origin + '/stream/movie/' + it.slug }];
+        } else if (kind === 'flixhub') {
+          const r = await peekUrl(it.ref, 10000); opened++;
+          const vids = new Set(videosIn((r && r.txt) || '', it.ref));
+          (((r && r.txt) || '').match(/["'](\/stream\/[^"']+)["']/g) || []).forEach((s) => vids.add(new URL(s.slice(1, -1), it.ref).href));
+          vids.forEach((v) => { const pe = parseEpisode(safeDecode(v.split('/').pop()), v); if (pe.episode != null) eps.push({ file: safeDecode(v.split('?')[0].split('/').pop()), url: v, season: pe.season || 1, episode: pe.episode }); });
+        } else if (kind === 'cms') {
+          const r = await peekUrl(it.ref, 10000); opened++;
+          const html = (r && r.txt) || '';
+          let vids = videosIn(html, it.ref);
+          const players = pageLinks(html, it.ref).map((l) => l.href.split('#')[0]).filter((h) => /player\.php|play\.php|watch|stream/i.test(h) && h.indexOf(origin) === 0 && h !== it.ref);
+          for (const pl of Array.from(new Set(players)).slice(0, it.type === 'series' ? 60 : 4)) {
+            const pr = await peekUrl(pl, 10000); opened++;
+            const pv = videosIn((pr && pr.txt) || '', pl);
+            const q = new URL(pl).searchParams, ep = Number(q.get('ep') || q.get('episode'));
+            if (it.type === 'series' && ep && pv[0]) eps.push({ file: safeDecode(pv[0].split('?')[0].split('/').pop()), url: pv[0], season: Number(q.get('season')) || 1, episode: ep });
+            else vids = vids.concat(pv);
+          }
+          vids = Array.from(new Set(vids));
+          if (it.type === 'series' && !eps.length) vids.forEach((v) => { const f = safeDecode(v.split('?')[0].split('/').pop()); const pe = parseEpisode(f, v); if (pe.episode != null) eps.push({ file: f, url: v, season: pe.season || 1, episode: pe.episode }); });
+          if (!eps.length) files = vids.map((v) => ({ file: safeDecode(v.split('?')[0].split('/').pop()), url: v }));
+        } else if (kind === 'softin') {
+          const r = await peekUrl(origin + '/player.php?session=' + srv.session + '&play=' + it.ref, 10000); opened++;
+          const vids = videosIn((r && r.txt) || '', origin + '/');
+          if (it.type === 'series' && vids.length > 1) vids.forEach((v, k) => { const f = safeDecode(v.split('?')[0].split('/').pop()); const pe = parseEpisode(f, v); eps.push({ file: f, url: v, season: pe.season || 1, episode: pe.episode != null ? pe.episode : k + 1 }); });
+          else files = vids.map((v) => ({ file: safeDecode(v.split('?')[0].split('/').pop()), url: v }));
+        }
+      } catch (e) {}
+      if (eps.length) { it.type = 'series'; putTitle(it, null, eps); fresh++; }
+      else if (files.length) { putTitle(it, files.slice(0, 12), null); fresh++; }
+    }
+  }));
+  console.log(srv.label + ': ' + items.size + ' titles on the site, ' + fresh + ' new read, ' + reused + ' from last time' +
+    (todo.length > work.length ? ', ' + (todo.length - work.length) + ' left for next time' : '') + ' (' + opened + ' pages)');
+  return true;
+}
+
+async function crawlWebsite(srv, add, rememberRoot, known) {
   const start = srv.url;
   let origin;
   try { origin = new URL(start).origin; } catch (e) { return false; }
   const first = await peekUrl(start, 10000);
   if (!first || first.status >= 400) { console.log(srv.label + ': no answer now, its titles from last time are kept.'); return false; }
   console.log('Reading website ' + srv.label + ' ...');
+  const kind = siteKind(first.txt, first.url || start);
+  if (kind) return crawlSiteKind(kind, srv, add, known, first);
   // limits, so one big or useless site cannot hold up the whole update:
   // at most 600 pages / 8 minutes per site; give up after 120 pages without a single video link
   const maxPages = parseInt(process.env.WEB_MAX_PAGES || '600', 10);
@@ -1041,7 +1223,7 @@ async function buildIndex(incremental, skipPosters) {
       for (const srv of list) {
         try {
           const ok = srv.kind === 'emby' ? await crawlEmbyGeneric(srv, add)
-            : srv.kind === 'site' ? await crawlWebsite(srv, add, rememberRoot)
+            : srv.kind === 'site' ? await crawlWebsite(srv, add, rememberRoot, incremental ? byId : null)
             : await crawlGeneric(srv, add, incremental ? byId : null);
           if (ok) done.add(srv.key);
         } catch (err) { console.log(srv.label + ': ' + (err.message || err)); }

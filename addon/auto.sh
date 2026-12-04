@@ -15,6 +15,10 @@ trap 'rm -rf "$LOCKD"' EXIT
 
 NET=$(curl -s -m 15 https://ipinfo.io/org 2>/dev/null | tr -d '\r\n')
 [ -z "$NET" ] && { echo "No internet right now; will try again later."; exit 0; }
+# mobile data (Grameenphone, Robi/Airtel, Banglalink, Teletalk): BDIX servers do not open there and it costs data
+if echo "$NET" | grep -qiE "grameenphone|robi|axiata|airtel|banglalink|teletalk|orascom"; then
+  echo "On mobile data ($NET): no update. It runs again on Wi-Fi."; exit 0
+fi
 LAST_NET=$(sed -n 1p "$STATE" 2>/dev/null)
 LAST_RUN=$(sed -n 2p "$STATE" 2>/dev/null)
 NOW=$(date +%s)

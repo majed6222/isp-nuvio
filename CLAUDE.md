@@ -31,6 +31,9 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   identical links. Cards of TMDB-matched titles carry the IMDb id (tt…) so Nuvio opens its rich page and asks the
   network-aware plugin for links (Vercel env CARD_IDS=dm turns this off). Env ADDON_STREAMS=plugin would hide addon
   links for plugin-covered titles.
+- Known BDIX site types read like Janala: flixhub (/watch/movie/…), cms (view.php?id / load_more_movies.php),
+  softin (dashboard.php?session= given to the ISP's customers); titles remembered, ≤1500 new per site per run.
+- auto.sh skips mobile data (Grameenphone/Robi/Airtel/Banglalink/Teletalk); owner turns Wi-Fi off at night.
 - Website spider also reads JSON data answers / Next.js __NEXT_DATA__ and the api/.json/.php addresses found in the
   site's scripts (sites that draw pages with JavaScript).
 - Every auto run pushes `status/last-run.txt` (+ `status/run-<Day>.txt`): counts, server names, problems — read it
