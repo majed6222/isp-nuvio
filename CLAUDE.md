@@ -35,7 +35,8 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   softin (dashboard.php?session= given to the ISP's customers); titles remembered, ≤1500 new per site per run.
 - /api/v2 sites (CircleFTP/CyberFTP/DhakaFlix style) read through their JSON list; answers sampled to
   ~/dhaka-api-samples.txt → status/api-samples.txt (check these to finish that reader). SITE_TAGS cleans names.
-- Live TV also writes a "Dhaka Sports" row (sports channels).
+- Live TV rows are OFF (owner does live TV in his isp-tv-android app): engine LIVE=1, Vercel LIVE_ROWS=1 to turn on.
+  OTT/web-series words (Hoichoi, Addatimes, PaanchPhoron, S01, "Bengali Series"…) are cleaned from names (dropOttTags).
 - auto.sh skips mobile data (Grameenphone/Robi/Airtel/Banglalink/Teletalk); owner turns Wi-Fi off at night.
 - Website spider also reads JSON data answers / Next.js __NEXT_DATA__ and the api/.json/.php addresses found in the
   site's scripts (sites that draw pages with JavaScript).

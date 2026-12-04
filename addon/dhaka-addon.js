@@ -159,8 +159,24 @@ function dropSiteTags(s) {
   s = s.replace(new RegExp('(^|[\\s._-])(' + SITE_TAGS.source + ')(?=$|[\\s._-])', 'ig'), ' ');
   return s.replace(/\s+/g, ' ').trim() || String(s);
 }
+// streaming-platform and "web series" words that are not part of a title
+const OTT_TAGS = /\b(hoichoi(?:\s+(?:originals?|com(?:edy)?|exclusive))?|addatimes|paanch ?phoron|klikk|zee ?5|sony ?liv|mx ?player|alt ?balaji|ullu|voot|disney\+? ?hotstar|hotstar|netflix|amazon(?: prime)?|prime video|jio ?cinema|aha|binge|chorki|bongo(?:bd)?|bioscope|deepto play|toffee|iscreen|cinematic|sunnxt|eros ?now)\b/i;
+function dropOttTags(s) {
+  s = String(s);
+  // "Name – Bengali Series – Platform – 720p": the name is the first part
+  const parts = s.split(/\s+[\u2013\u2014–—]\s+|\s+-\s+(?=(?:bengali|bangla|hindi|web|series|hoichoi|addatimes|paanch|klikk|zee|complete|season|s\d))/i);
+  if (parts.length > 1 && parts[0].trim().length >= 2) s = parts[0];
+  s = s.replace(/[\[(][^\])]*(hoichoi|addatimes|web ?series|bengali (?:web )?series|bengali movie|complete|all episodes)[^\])]*[\])]/ig, ' ');
+  s = s.replace(new RegExp(OTT_TAGS.source + '.*$', 'i'), (m, a, off) => (off > 1 ? ' ' : m));
+  s = s.replace(/\b(bengali|bangla|hindi)\s+(web\s+)?(series|movie|film|drama)\b.*$/i, ' ');
+  s = s.replace(/\b(web\s*series|complete(?:\s+series)?|all\s+episodes|full\s+season)\b/ig, ' ');
+  s = s.replace(/\s+S(?:eason)?\s*0?\d{1,2}(?:\s*E\d{1,3})?\b/i, ' ');
+  s = s.replace(/\[\s*(?:19|20)\d\d\s*\]/g, ' ');
+  return s.replace(/\s+/g, ' ').trim();
+}
 function cleanName(raw) {
-  let s = dropSiteTags(safeDecode(raw)).replace(/\.(mkv|mp4|avi|webm|m3u8|ts|mov)$/i, '');
+  let s = dropOttTags(dropSiteTags(safeDecode(raw))).replace(/\.(mkv|mp4|avi|webm|m3u8|ts|mov)$/i, '');
+  s = s.replace(/(\b\d)\.(\d\b)(?!\s*(?:ch|channel))/g, '$1\u2024$2');   // "Koli 2.0", "Drishyam 2.0" keep their dot
   s = s.replace(/\(\s*(?:TV[ -]?Series|Series|Movie)?[ -]*(?:19|20)\d\d[^)]*\)/ig, ' ');
   s = s.replace(/[._]+/g, ' ').replace(/-{2,}/g, ' ').replace(/\s-\s/g, ' - ');
   s = s.replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
@@ -168,7 +184,7 @@ function cleanName(raw) {
   // a year stuck on the end of the folder name ("... Unit 1999") is shown separately
   const m = s.match(/^(.+\s)((?:19|20)\d\d)$/);
   if (m && +m[2] <= new Date().getFullYear() && m[1].trim().split(' ').length > 1) s = m[1].trim();
-  return s;
+  return s.replace(/\u2024/g, '.');
 }
 // names Emby could not identify are raw file names: drop site / group tags, "CD1", "~" and such
 function tidyName(raw) {
@@ -1265,6 +1281,7 @@ async function buildIndex(incremental, skipPosters) {
       // the first time a server is read its titles do not flood the Recently Added row
       if (sk && sk !== 'dm' && !old && !state.srcSeen.has(sk)) fresh[id].added = 0;
     }
+    if (old && !old.poster && old.posterTried && old.name !== fresh[id].name) fresh[id].posterTried = false;   // cleaner name: try TMDB again
   };
   try {
     state.newCount = 0;
@@ -2051,7 +2068,8 @@ async function exportSite(outDir) {
   fs.writeFileSync(path.join(outDir, '.nojekyll'), '');
   const man = manifest();
   man.catalogs.forEach((c) => { c.extra = c.extra.filter((x) => x.name !== 'search'); });   // a static site cannot search
-  const live = await writeLive(outDir, w);
+  // Live TV rows are off: the owner runs live TV in his own ISP TV app (LIVE=1 turns them back on)
+  const live = process.env.LIVE === '1' ? await writeLive(outDir, w) : null;
   if (live) {
     man.catalogs.unshift(live);
     if (fs.existsSync(path.join(outDir, 'catalog/tv/dm-sports.json')) && JSON.parse(fs.readFileSync(path.join(outDir, 'catalog/tv/dm-sports.json'), 'utf8')).metas.length) man.catalogs.unshift({ type: 'tv', id: 'dm-sports', name: 'Dhaka Sports', extra: [] });

@@ -242,9 +242,15 @@ async function manifest() {
       { type: 'movie', id: 'dm-search-movie', name: 'Dhaka Search', extra: [{ name: 'search', isRequired: true }] },
       { type: 'series', id: 'dm-search-series', name: 'Dhaka Search', extra: [{ name: 'search', isRequired: true }] }
     ]);
+  // no Live TV rows (live TV lives in the owner's ISP TV app); LIVE_ROWS=1 brings them back
+  if (process.env.LIVE_ROWS !== '1') {
+    m.catalogs = m.catalogs.filter((c) => c.type !== 'tv');
+    m.types = (m.types || []).filter((x) => x !== 'tv');
+    m.idPrefixes = (m.idPrefixes || []).filter((x) => x !== 'dmtv.');
+  }
   m.resources = ['catalog', 'meta', 'stream', 'subtitles'];
-  m.version = '3.7.0';
-  m.description = 'Every movie, series and live TV channel on your ISP and BDIX servers, with search, trending, top rated and genres.';
+  m.version = '3.8.0';
+  m.description = 'Every movie and series on your ISP and BDIX servers, with search, trending, top rated and genres.';
   return m;
 }
 
