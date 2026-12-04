@@ -28,8 +28,13 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   {episodes:{"s:e":[streams]}} = every link of every server for a TMDB title.
 - `api/addon.js` on Vercel (`https://isp-nuvio-vercel.vercel.app/dm/manifest.json`) — the addon the owner installs:
   proxies Pages, adds search (fuzzy, Bengali), Trending/Top/Random/All rows, subtitles (OpenSubtitles), RPDB, dedupe of
-  identical links. Env ADDON_STREAMS=plugin would hide links for plugin-covered titles (off: Nuvio does not ask
-  plugins for the addon's own ids).
+  identical links. Cards of TMDB-matched titles carry the IMDb id (tt…) so Nuvio opens its rich page and asks the
+  network-aware plugin for links (Vercel env CARD_IDS=dm turns this off). Env ADDON_STREAMS=plugin would hide addon
+  links for plugin-covered titles.
+- Website spider also reads JSON data answers / Next.js __NEXT_DATA__ and the api/.json/.php addresses found in the
+  site's scripts (sites that draw pages with JavaScript).
+- Every auto run pushes `status/last-run.txt` (+ `status/run-<Day>.txt`): counts, server names, problems — read it
+  to check real results before asking the owner for screenshots.
 - `providers/isp-server.js` + `manifest.json` — Nuvio local scraper "ISP Local Server" (runs on the device): reads
   links/<tmdb>.json, checks which servers and files answer on the current network, shows only those. TMDB key
   18c5a939865f2d093d1bcda9b234b58b must always stay in it.

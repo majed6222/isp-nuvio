@@ -42,9 +42,13 @@ async function loadIndex() {
 
 const posterOf = (e) => (RPDB_KEY && e.imdb) ? 'https://api.ratingposterdb.com/' + RPDB_KEY + '/imdb/poster-default/' + e.imdb + '.jpg?fallback=true' : (e.poster ? POSTER_PREFIX + e.poster : undefined);
 
+// Cards of titles that TMDB/IMDb know carry the IMDb id: Nuvio then opens its rich page AND asks the
+// "ISP Local Server" plugin for links, which shows only servers that answer on the network you are on.
+// CARD_IDS=dm (Vercel setting) brings back the old dm.* ids.
+const cardId = (e) => (process.env.CARD_IDS !== 'dm' && e && e.imdb && e.tid && /^tt\d+$/.test(e.imdb)) ? e.imdb : e.id;
 function toMeta(e) {
   return {
-    id: e.id, type: e.type, name: e.name,
+    id: cardId(e), type: e.type, name: e.name,
     poster: posterOf(e),
     releaseInfo: e.year || undefined,
     genres: e.genres.concat([catLabel(e.cat)]),
@@ -239,7 +243,7 @@ async function manifest() {
       { type: 'series', id: 'dm-search-series', name: 'Dhaka Search', extra: [{ name: 'search', isRequired: true }] }
     ]);
   m.resources = ['catalog', 'meta', 'stream', 'subtitles'];
-  m.version = '3.6.0';
+  m.version = '3.7.0';
   m.description = 'Every movie, series and live TV channel on your ISP and BDIX servers, with search, trending, top rated and genres.';
   return m;
 }
@@ -325,6 +329,14 @@ module.exports = async (req, res) => {
         return send(200, seg[0] === 'catalog' ? { metas: [] } : seg[0] === 'meta' ? { meta: null } : { streams: [] }, 60);
       }
       let body = await r.text();
+      if (seg[0] === 'catalog' && process.env.CARD_IDS !== 'dm') {
+        try {
+          await loadIndex();
+          const j = JSON.parse(body);
+          (j.metas || []).forEach((m) => { const e = cache.byId && cache.byId.get(m.id); if (e) m.id = cardId(e); });
+          body = JSON.stringify(j);
+        } catch (e) {}
+      }
       if (seg[0] === 'stream') {
         try { const j = JSON.parse(body); j.streams = dedupeStreams(j.streams || []); body = JSON.stringify(j); } catch (e) {}
       }

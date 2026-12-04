@@ -652,12 +652,50 @@ const PARKED = /for sale|redirecting\.\.\.|parking page|coming soon|bot verifica
 const MOVIE_SITE = /ftp|movie|flix|cinema|stream|media|server|film|series|plex|entertain/i;
 const VIDEO_URL = /https?:\\?\/\\?\/[^"'\s<>()]+?\.(?:mkv|mp4|avi|m4v|webm|m3u8)(?:\?[^"'\s<>()]*)?(?=["'\s<>()]|$)/gi;
 const REL_VIDEO = /href\s*=\s*["']([^"'#]+?\.(?:mkv|mp4|avi|m4v|webm))["']/gi;
-const SKIP_PAGE = /\.(?:css|js|png|jpe?g|gif|svg|ico|webp|woff2?|ttf|zip|rar|apk|exe|pdf|srt|vtt|xml|json)(?:\?|$)|logout|login|register|signin|signup|password|wp-admin|\/cart|\/account|mailto:|javascript:|whatsapp|facebook|\?sort=|\?order=|\?C=|\/tag\/|\/feed\b/i;
+const SKIP_PAGE = /\.(?:css|js|png|jpe?g|gif|svg|ico|webp|woff2?|ttf|zip|rar|apk|exe|pdf|srt|vtt|xml)(?:\?|$)|logout|login|register|signin|signup|password|wp-admin|\/cart|\/account|mailto:|javascript:|whatsapp|facebook|\?sort=|\?order=|\?C=|\/tag\/|\/feed\b/i;
 function looksLikeMovieSite(rec, txt) {
   const title = ((txt.match(/<title[^>]*>([^<]*)/i) || [])[1] || '');
   if (PARKED.test(title) || /domain may be for sale/i.test(txt)) return false;
   const words = (txt.match(/\b(movies?|films?|series|tv shows?|season|episode|hollywood|bollywood|download|watch)\b/gi) || []).length;
   return new RegExp(VIDEO_URL.source, 'i').test(txt) || MOVIE_SITE.test(title) || words >= 6;
+}
+// JSON answers: every object that holds a video address and a title/name gives one named video
+function jsonVideos(txt, base) {
+  const t = String(txt || '').trim();
+  if (!/^[\[{]/.test(t)) {
+    const nd = t.match(/<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i);   // Next.js pages
+    if (!nd) return [];
+    return jsonVideos(nd[1], base);
+  }
+  let j; try { j = JSON.parse(t); } catch (e) { return []; }
+  const out = [];
+  const isVid = (v) => typeof v === 'string' && /\.(mkv|mp4|avi|m4v|webm|m3u8)(\?|$)/i.test(v);
+  (function walk(o, depth, parentTitle) {
+    if (!o || depth > 12 || out.length > 20000) return;
+    if (Array.isArray(o)) { o.forEach((x) => walk(x, depth + 1, parentTitle)); return; }
+    if (typeof o !== 'object') return;
+    const title = ['title', 'name', 'movie_name', 'post_title', 'Title', 'Name'].map((k) => o[k]).find((v) => typeof v === 'string' && v.length > 1 && !isVid(v)) || parentTitle;
+    const year = ['year', 'release_year', 'Year'].map((k) => o[k]).find(Boolean) || String(o.release_date || o.releaseDate || '').slice(0, 4);
+    const label = title ? title + (year && !/(19|20)\d\d/.test(title) ? ' (' + year + ')' : '') : '';
+    Object.keys(o).forEach((k) => {
+      const v = o[k];
+      if (isVid(v)) { try { out.push({ url: new URL(v, base).href, title: label }); } catch (e) {} }
+      else if (v && typeof v === 'object') walk(v, depth + 1, label);
+    });
+  })(j, 0, '');
+  return out;
+}
+// data addresses written inside a site's JavaScript ("/api/movies", "data/list.json", "load.php?page=")
+function apiPaths(txt) {
+  const out = new Set();
+  const re = /["'`]((?:https?:\/\/[^"'`\s\/]+)?\/?[a-z0-9_\/.-]{0,60}?(?:api\/[^"'`\s]{2,80}|\.json(?:\?[^"'`\s]*)?|\.php\?[^"'`\s]{0,60}))["'`]/gi;
+  let m;
+  while ((m = re.exec(txt)) && out.size < 40) {
+    const p = m[1];
+    if (/\$\{|manifest\.json|package\.json|tsconfig|\.map$|login|logout|register|token|auth|password|admin/i.test(p)) continue;
+    out.add(p);
+  }
+  return Array.from(out);
 }
 async function crawlWebsite(srv, add, rememberRoot) {
   const start = srv.url;
@@ -668,6 +706,7 @@ async function crawlWebsite(srv, add, rememberRoot) {
   console.log('Reading website ' + srv.label + ' ...');
   const maxPages = parseInt(process.env.WEB_MAX_PAGES || '1500', 10);
   const seen = new Set([start]);
+  const seenJs = new Set();
   const queue = [start];
   const videos = new Map();       // video url -> { url, file, pageTitle, pageVideos }
   let pages = 0;
@@ -689,9 +728,21 @@ async function crawlWebsite(srv, add, rememberRoot) {
       let m;
       REL_VIDEO.lastIndex = 0;
       while ((m = REL_VIDEO.exec(t))) { try { found.push(new URL(m[1].replace(/&amp;/g, '&'), r.url || url).href); } catch (e) {} }
+      // data answers (JSON) from sites that draw their pages with JavaScript: pair each video with its own title
+      const named = jsonVideos(t, r.url || url);
+      named.forEach((x) => { if (!videos.has(x.url)) videos.set(x.url, { url: x.url, file: safeDecode(x.url.split('?')[0].split('/').pop()), pageTitle: x.title, pageVideos: 1 }); });
       const uniq = Array.from(new Set(found));
       const pt = pageTitleOf(t);
       uniq.forEach((v) => { if (!videos.has(v)) videos.set(v, { url: v, file: safeDecode(v.split('?')[0].split('/').pop()), pageTitle: pt, pageVideos: uniq.length }); });
+      // the site's own scripts name the data addresses it loads (api/..., .json, ...php?...): read those too
+      const scripts = [];
+      const sre = /<script[^>]+src\s*=\s*["']([^"']+)["']/gi;
+      while ((m = sre.exec(t))) { try { const su = new URL(m[1], r.url || url).href; if (su.indexOf(origin) === 0 && !seenJs.has(su) && seenJs.size < 15) { seenJs.add(su); scripts.push(su); } } catch (e) {} }
+      for (const su of scripts) {
+        const js = await peekUrl(su, 15000);
+        if (js && js.txt) apiPaths(js.txt).forEach((ap) => { try { const au = new URL(ap, origin + '/').href; if (au.indexOf(origin) === 0 && !seen.has(au)) { seen.add(au); queue.push(au); } } catch (e) {} });
+      }
+      apiPaths(t).forEach((ap) => { try { const au = new URL(ap, origin + '/').href; if (au.indexOf(origin) === 0 && !seen.has(au)) { seen.add(au); queue.push(au); } } catch (e) {} });
       // more pages of the same site
       const re = /href\s*=\s*["']([^"'#]+)["']/gi;
       while ((m = re.exec(t))) {
@@ -703,7 +754,7 @@ async function crawlWebsite(srv, add, rememberRoot) {
       }
     }
   }
-  await Promise.all(Array.from({ length: 8 }, worker));
+  while (queue.length && pages < maxPages) await Promise.all(Array.from({ length: 8 }, worker));
   // group the files into titles
   const extra = { src: srv.key, srcLabel: srv.label };
   const shows = new Map(), films = new Map();

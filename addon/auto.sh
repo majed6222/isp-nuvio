@@ -53,5 +53,15 @@ else
     --content "Network: $ISP. It will try again in 30 minutes." >/dev/null 2>&1
 fi
 
+# a short report on GitHub (status/last-run.txt) so Claude can check real results without screenshots.
+# Only counts, server names and problems; access codes (api_key=...) are removed.
+mkdir -p "$HOME/repo/status"
+{
+  echo "Run: $(date '+%Y-%m-%d %H:%M')   Network: $ISP"
+  grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
+} | sed -E 's/(api_key|token|Token)=[^ &"]+/\1=HIDDEN/g' > "$HOME/repo/status/last-run.txt"
+cp "$HOME/repo/status/last-run.txt" "$HOME/repo/status/run-$(date '+%a').txt"
+(cd "$HOME/repo" && git add status && git commit -q -m "auto run report" && git pull -q --no-rebase --no-edit && git push -q) >/dev/null 2>&1
+
 # keep the log small
 tail -n 3000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
