@@ -6,7 +6,7 @@
 
 chmod +x "$HOME/repo/addon/auto.sh"
 echo "Installing tools..."
-pkg install -y termux-api >/dev/null 2>&1 || pkg install -y termux-api
+pkg install -y termux-api util-linux >/dev/null 2>&1 || pkg install -y termux-api util-linux
 
 if timeout 20 termux-job-scheduler --pending >/dev/null 2>&1; then
   termux-job-scheduler --cancel-all >/dev/null 2>&1
