@@ -1,0 +1,92 @@
+URL: http://162.12.215.254
+FINAL: http://162.12.215.254/
+STATUS: 200
+SERVER: Kestrel
+TYPE: text/html; charset=utf-8
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SoftifyBD LogServer — Sign in</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="/css/font-awesome.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --brand:#1E6BF1; --brand-2:#14B8A6; --ink:#0f172a; --muted:#64748b;
+            --line:#e3e6f0; --bg:#f4f6fb; --danger:#ef4444;
+        }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        html,body { height:100%; }
+        body {
+            font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+            color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased;
+        }
+        .auth { display:grid; grid-template-columns:1.05fr 1fr; min-height:100vh; }
+
+        /* ---- brand panel ---- */
+        .brand {
+            position:relative; overflow:hidden; color:#fff; padding:56px 60px;
+            display:flex; flex-direction:column; justify-content:space-between;
+            background:linear-gradient(150deg,#1553C4 0%,#5b21b6 55%,#6d28d9 100%);
+        }
+        .brand::before { /* soft glow */
+            content:""; position:absolute; width:520px; height:520px; right:-160px; top:-140px;
+            background:radial-gradient(circle,rgba(255,255,255,.18),transparent 60%); border-radius:50%;
+        }
+        .brand::after { /* faint dot grid */
+            content:""; position:absolute; inset:0; opacity:.35;
+            background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);
+            background-size:22px 22px; -webkit-mask-image:linear-gradient(180deg,transparent,#000 40%,#000 70%,transparent);
+                    mask-image:linear-gradient(180deg,transparent,#000 40%,#000 70%,transparent);
+        }
+        .brand > * { position:relative; z-index:1; }
+        .wordmark { display:flex; align-items:center; gap:13px; }
+        .wordmark .badge {
+            width:46px; height:46px; border-radius:13px; display:flex; align-items:center; justify-content:center;
+            background:rgba(255,255,255,.16); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.28); font-size:20px;
+        }
+        .wordmark b { font-size:21px; font-weight:800; letter-spacing:-.02em; }
+        .hero h1 { font-size:42px; line-height:1.08; font-weight:800; letter-spacing:-.03em; text-wrap:balance; }
+        .hero p { margin-top:16px; font-size:15.5px; line-height:1.6; color:rgba(255,255,255,.82); max-width:38ch; }
+        .feats { display:flex; flex-direction:column; gap:15px; }
+        .feat { display:flex; align-items:center; gap:13px; font-size:14.5px; color:rgba(255,255,255,.92); font-weight:500; }
+        .feat i { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+                  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); font-size:14px; }
+        .ver { font-size:12px; color:rgba(255,255,255,.6); font-variant-numeric:tabular-nums; }
+
+        /* ---- form panel ---- */
+        .panel { display:flex; align-items:center; justify-content:center; padding:40px 28px; }
+        .form-wrap { width:100%; max-width:400px; }
+        .form-wrap .head { margin-bottom:28px; }
+        .form-wrap h2 { font-size:26px; font-weight:800; letter-spacing:-.02em; }
+        .form-wrap .sub { margin-top:7px; color:var(--muted); font-size:14.5px; }
+        .field { margin-bottom:16px; }
+        .field label { display:block; font-size:13px; font-weight:600; color:#334155; margin-bottom:7px; }
+        .field .wrap { position:relative; }
+        .field .ic { position:absolute; left:15px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:15px; pointer-events:none; }
+        .field input.input {
+            width:100%; height:50px; border:1.5px solid var(--line); border-radius:12px; background:#fff;
+            padding:0 44px; font-size:15px; font-family:inherit; color:var(--ink); transition:border-color .15s, box-shadow .15s;
+        }
+        .field input.input::placeholder { color:#a8b1c2; }
+        .field input.input:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 4px rgba(30,107,241,.13); }
+        .field .toggle { position:absolute; right:6px; top:50%; transform:translateY(-50%); border:0; background:transparent;
+                         color:#94a3b8; width:36px; height:36px; border-radius:9px; cursor:pointer; font-size:15px; }
+        .field .toggle:hover { color:var(--brand); background:#f1f2fb; }
+        .row { display:flex; align-items:center; justify-content:space-between; margin:4px 0 22px; }
+        .check { display:flex; align-items:center; gap:9px; font-size:13.5px; color:#475569; cursor:pointer; user-select:none; }
+        .check input { width:17px; height:17px; accent-color:var(--brand); cursor:pointer; }
+        .link { color:var(--brand); font-size:13.5px; font-weight:600; text-decoration:none; }
+        .link:hover { text-decoration:underline; }
+        .btn-login {
+            width:100%; height:52px; border:0; border-radius:12px; cursor:pointer;
+            background:linear-gradient(90deg,var(--brand),var(--brand-2)); color:#fff; font-family:inherit;
+            font-size:15px; font-weight:700; letter-spacing:.01em; display:flex; align-items:center; justify-content:center; gap:9px;
+            box-shadow:0 10px 24px rgba(30,107,241,.32); transition:transform .12s ease, box-shadow .12s ease;
+        }
+        .btn-login:hover { transform:translateY(-1px); box-shadow:0 14px 30px rgba(30,107,241,.42); }
+        .btn-login:active { transform:translateY(0); }
+        .err { background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:13.5px; font-weigh

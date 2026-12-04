@@ -1,0 +1,201 @@
+URL: http://dhakamovie.com
+FINAL: http://dhakamovie.com/
+STATUS: 200
+SERVER: nginx
+TYPE: text/html; charset=utf-8
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<script>
+    (function(){var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.classList.remove('dark')}})();
+</script>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1" />
+    <title>    Welcome to DhakaMovie
+ | DhakaMovie</title>
+
+    <link rel="preconnect"
+        href="https://fonts.googleapis.com">
+    <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script>
+        // Expose runtime config so Echo can authenticate private channels
+        window.APP = {
+            apiBaseUrl: "http://dhakamovie.com:8080",
+            apiToken: "",
+        };
+    </script>
+    
+    <script>
+    (function () {
+        // Prevent redirect loop
+        if (window.location.port === "8081") return;
+
+        function isOldBrowser() {
+            try {
+                // Vue 3 needs these modern features
+                new Proxy({}, {}); 
+                eval("import('data:text/javascript,export default {}')");
+                return false; // Browser is modern
+            } catch (e) {
+                return true; // Browser is OLD → should redirect
+            }
+        }
+
+        // ALSO detect really old TV platforms
+        const ua = navigator.userAgent.toLowerCase();
+        const definitelyOldTV =
+            ua.includes('hbbtv') ||
+            ua.includes('netcast') ||      // very old LG
+            ua.includes('smart-tv') ||
+            ua.includes('smarttv');
+
+        if (isOldBrowser() || definitelyOldTV) {
+            window.location.href = "http://dhakamovie.com:8081";
+        }
+    })();
+    </script>
+
+    <link rel="preload" as="style" href="http://dhakamovie.com/build/assets/app-DSFtMpto.css" /><link rel="modulepreload" as="script" href="http://dhakamovie.com/build/assets/app-twTDFXEw.js" /><link rel="stylesheet" href="http://dhakamovie.com/build/assets/app-DSFtMpto.css" /><script type="module" src="http://dhakamovie.com/build/assets/app-twTDFXEw.js"></script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Ubuntu, Cantarell, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        }
+
+        /* Hide scrollbar for category scroller */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        [v-cloak] {
+            display: none;
+        }
+
+        #body {
+            display: none;
+            background-color: var(--th-page);
+        }
+
+        iframe {
+            pointer-events: none;
+        }
+
+        .movie-preview .aspect-\[4\/3\] {
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Hide channel logo and title at TOP */
+        .movie-preview .aspect-\[4\/3\]::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: black;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Hide YouTube logo at BOTTOM RIGHT */
+        .movie-preview .aspect-\[4\/3\]::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 120px;
+            height: 40px;
+            background: black;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .movie-preview iframe {
+            pointer-events: none;
+        }
+
+        .zoom-enter-active,
+        .zoom-leave-active {
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+
+        .zoom-enter-from,
+        .zoom-leave-to {
+            opacity: 0;
+            transform: scale(0.85);
+        }
+
+        .zoom-enter-to,
+        .zoom-leave-from {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Ultimate Download Button Animation */
+        @keyframes ultimate-download {
+            0%, 100% {
+                transform: scale(1) translateY(0);
+                box-shadow: 
+                    0 0 0 0 rgba(34, 197, 94, 0.7),
+                    0 4px 15px rgba(34, 197, 94, 0.3);
+                background-color: rgba(34, 197, 94, 0.1);
+            }
+            25% {
+                transform: scale(1.05) translateY(-3px);
+                box-shadow: 
+                    0 0 0 6px rgba(34, 197, 94, 0),
+                    0 8px 25px rgba(34, 197, 94, 0.5);
+                background-color: rgba(34, 197, 94, 0.2);
+            }
+            50% {
+                transform: scale(1) translateY(0);
+                box-shadow: 
+                    0 0 0 8px rgba(34, 197, 94, 0),
+                    0 4px 15px rgba(34, 197, 94, 0.3);
+                background-color: rgba(34, 197, 94, 0.15);
+            }
+        }
+
+        .download-btn-ultimate {
+            animation: ultimate-download 2s ease-in-out infinite;
+            position: relative;
+            border: 2px solid rgba(34, 197, 94, 0.5);
+            font-weight: 600;
+        }
+
+        .download-btn-ultimate:hover {
+            animation-play-state: paused;
+            transform: scale(1.1) !important;
+            background-color: rgba(34, 197, 94, 0.3) !important;
+        }
+
+        /* Animated download icon */
+        .download-btn-ultimate svg {
+            animation: icon-wiggle 2s ease-in-out infinite;
+        }
+
+        @keyframes icon-wiggle {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-2px) rotate(-5deg); }
+            75% { transform: translateY(2px) rotate(5deg); }
+        }
+
+        @keyframes badge-pul

@@ -1,0 +1,102 @@
+URL: http://ctgstream.com/
+FINAL: https://ctgstream.com/web/index.html
+STATUS: 200
+SERVER: nginx/1.24.0 (Ubuntu)
+TYPE: text/html; charset=UTF-8
+
+<!DOCTYPE html>
+<html data-appversion="4.10.2.0" data-culture="en-US" lang="en">
+<head>
+
+    <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+    <link rel="manifest" href="manifest.json">
+    <meta name="description" content="Ctgstream">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="msapplication-tap-highlight" content="no">
+
+    <meta http-equiv="X-UA-Compatibility" content="IE=Edge">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Ctgstream">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta property="og:title" content="Ctgstream">
+    <meta property="og:site_name" content="Ctgstream">
+    
+    <meta property="og:description" content="Energize your media.">
+    <meta property="og:type" content="article">
+    
+    
+    <link rel="apple-touch-icon" href="images/icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="images/icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="images/icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="images/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="images/icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="384x384" href="images/icon-384x384.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="images/icon-512x512.png">
+    <link rel="apple-touch-startup-image" href="images/splash.png">
+    <link rel="shortcut icon" href="favicon.ico">
+    <meta name="msapplication-TileImage" content="images/icon-144x144.png">
+    <meta name="msapplication-TileColor" content="#333333">
+    <meta name="theme-color" content="#43A047">
+
+    <script type="importmap">
+        {
+          "imports": {
+            "medialibraryeditor": "./components/medialibraryeditor/medialibraryeditor.js",
+            "medialibrarycreator": "./components/medialibrarycreator/medialibrarycreator.js",
+            "taskButton": "./components/taskbutton.js",
+            "itemShortcuts": "./modules/shortcuts.js",
+            "pageJs": "./modules/pagejs/page.js",
+            "howler": "./modules/howlerjs/howler.core.js",
+            "skinManager": "./modules/skinmanager.js",
+            "playQueueManager": "./modules/common/playback/playqueuemanager.js",
+            "playbackManager": "./modules/common/playback/playbackmanager.js",
+            "focusManager": "./modules/focusmanager.js",
+            "browserdeviceprofile": "./modules/browserdeviceprofile.js",
+            "skinViewManager": "./modules/skinviewmanager.js",
+            "events": "./modules/emby-apiclient/events.js",
+            "connectionManager": "./modules/emby-apiclient/connectionmanager.js",
+            "ApiClient": "./modules/emby-apiclient/apiclient.js",
+            "urlProvider": "./modules/emby-apiclient/urlprovider.js",
+            "loading": "./modules/loading/loading.js",
+            "webvtt": "./modules/webvtt/vtt.js",
+            "humanedate": "./modules/humanedate/humanedate.js",
+            "serviceLocator": "./modules/common/servicelocator.js",
+            "globalize": "./modules/common/globalize.js",
+            "datetime": "./modules/common/datetime.js",
+            "backdrop": "./modules/backdrop/backdrop.js",
+            "qualityOptions": "./modules/common/qualityoptions.js",
+            "pluginManager": "./modules/common/pluginmanager.js",
+            "dataFormatter": "./modules/common/dataformatter.js",
+            "itemHelper": "./modules/common/itemhelper.js",
+            "itemManager": "./modules/common/itemmanager/itemmanager.js",
+            "BaseItemController": "./modules/common/itemmanager/baseitemcontroller.js",
+            "recordingHelper": "./modules/common/recordinghelper.js",
+            "imageLoader": "./modules/common/imagehelper.js",
+            "imageHelper": "./modules/common/imagehelper.js",
+            "gamepadtokey": "./modules/input/gamepadtokey.js",
+            "virtual-scroller": "./modules/virtual-scroller/virtual-scroller.js",
+            "commandProcessor": "./modules/commandprocessor.js",
+            "cssVars": "./modules/css-vars-ponyfill/css-vars-ponyfill.js",
+            "browser": "./modules/browser.js",
+            "backMenu": "./modules/backmenu/backmenu.js",
+            "soundEffectsManager": "./modules/soundeffects/soundeffectsmanager.js",
+            "soundEffectsPlayer": "./modules/soundeffects/soundeffectsplayer.js",
+            "currentPlayer": "./modules/playback/currentplayer.js",
+            "mediaSession": "./modules/playback/mediasession.js",
+            "mainTabsManager": "./modules/maintabsmanager.js",
+            "dragDropTouch": "./modules/polyfills/dragdroptouch.js",
+            "appHeader": "./modules/appheader/appheader.js",
+            "chromecastHelper": "./modules/chromecast/chromecasthelpers.js",
+            "directorybrowser": "./modules/directorybrowser/directorybrowser.js",
+            "metadataEditor": "./modules/metadataeditor/metadataeditor.js",
+            "personEditor": "./modules/metadataeditor/personeditor.js",
+            "playerSelectionMenu": "./modules/playback/playerselection.js",
+            "playerSettingsMenu": "./modules/common/playback/playersettingsmenu.js",
+            "emby-collapse": "./modules/emby-elements/emby-collapse/emby-collapse.js",
+            "emby-button": "./modules/emby-elements/emby-button/emby-button.js",
+            "emby-linkbutton": "./modules/emby-elements/emby-button/emby-button.js",
+            "emby-itemscontainer": "./modules/emby-elements/emby-itemscontainer/emby-itemscontainer.js",
+            "alphaNumericShortcuts": "./modules/alphanumericshortcuts/alphanumericshortcuts.js",
+            "emby-dialogclosebutton": "./modules/emby-elements/emby-dialogclosebutton/emby-dialogclosebutton.js",
+            "emby-scroller": "./modules/emby-elements/emby-scroller/em

@@ -1,0 +1,154 @@
+URL: http://citynetbd.com
+FINAL: http://citynetbd.com/
+STATUS: 200
+SERVER: cloudflare
+TYPE: text/html
+
+<!DOCTYPE html>
+
+<html lang="en">
+    
+    <head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+        
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>City Net ISP</title>
+        <!-- Load Roboto font -->
+        <link href="https://fonts.googleapis.com/css?family=Roboto:400,300,700&amp;subset=latin,latin-ext" rel='stylesheet' type='text/css'>
+        <!-- Load css styles -->
+        <link rel="stylesheet" type="text/css" href="css/bootstrap.css" />
+        <link rel="stylesheet" type="text/css" href="css/bootstrap-responsive.css" />
+        <link rel="stylesheet" type="text/css" href="css/style.css" />
+        <link rel="stylesheet" type="text/css" href="css/pluton.css" />
+        <!--[if IE 7]>
+            <link rel="stylesheet" type="text/css" href="css/pluton-ie7.css" />
+        <![endif]-->
+		
+        <link rel="stylesheet" type="text/css" href="css/jquery.cslider.css" />
+        <link rel="stylesheet" type="text/css" href="css/jquery.bxslider.css" />
+        <link rel="stylesheet" type="text/css" href="css/animate.css" />
+        <!-- Fav and touch icons -->
+        <link rel="apple-touch-icon-precomposed" sizes="144x144" href="images/ico/apple-touch-icon-144.png">
+        <link rel="apple-touch-icon-precomposed" sizes="114x114" href="images/ico/apple-touch-icon-114.png">
+        <link rel="apple-touch-icon-precomposed" sizes="72x72" href="images/apple-touch-icon-72.png">
+        <link rel="apple-touch-icon-precomposed" href="images/ico/apple-touch-icon-57.png">
+        <link rel="shortcut icon" href="images/ico/favicon.ico">
+		<style>
+.dropbtn {
+  background-color: #4CAF50;
+  color: white;
+  padding: 16px;
+  font-size: 16px;
+  border: none;
+}
+
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  background-color: #f1f1f1;
+  min-width: 160px;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  z-index: 1;
+}
+
+.dropdown-content a {
+  color: black;
+  padding: 12px 16px;
+  text-decoration: none;
+  display: block;
+}
+
+.dropdown-content a:hover {background-color: #ddd;}
+
+.dropdown:hover .dropdown-content {display: block;}
+
+.dropdown:hover .dropbtn {background-color: #3e8e41;}
+</style>
+		
+    </head>
+    
+    <body>
+     
+        <!-- Start home section -->
+        <div id="home">
+		  
+            <!-- Start cSlider -->
+            <div id="da-slider" class="da-slider">
+            </br>
+			</br>
+                <!-- mask elemet use for masking background image -->
+                <div class="mask"></div>
+                <!-- All slides centred in container element -->
+                <div class="container">
+				  <a href="#" class="brand">
+                       <img src="images/logo.png" width="35%" height="100" alt="Logo" style="
+    padding-left: 100px;
+">
+                        <!-- This is website logo -->
+                    </a>
+                   
+                    
+                    </br>
+					</br>
+                    <!-- Start first slide -->
+                    <div class="da-slide"  >
+					
+					</br>
+                        <h2 class="fittext2">Broadband Internet Service Provider</h2>
+                        <h4>We Believe in Quality & Service</h4>
+                        <p>CITY NET committed to serve you from a single contact point. Telnet has a metro digital network that flows through every part of the Dhaka city and a nationwide backbone that connecting all the major cities of Bangladesh.</p>
+                        
+                        <div class="da-img">
+                            <img src="images/map1.gif" alt="image01" width="320">
+                        </div>
+                    </div>
+                    <!-- End first slide -->
+					
+					
+                    <!-- Start second slide -->
+                    <div class="da-slide">
+					</br>
+                        <h2>Mobile Apps Development</h2>
+                        <h4>Customized Mobile application</h4>
+                        <p>No matter what business is yours, a mobile app can help you get and retain customers . We all know that the first place customers go to search for a product or service is online. </p>
+                  
+                        <div class="da-img">
+                            <img src="images/Slider02.png" width="400" alt="image02">
+                        </div>
+                    </div>
+                    <!-- End second slide -->
+                    <!-- Start third slide -->
+                    <div class="da-slide">
+					</br>
+                        <h2>Website Design & Development</h2>
+                        <h4>Portfolio, Productive & e-commerce Based </h4>
+                        <p>We are proficient of creating magnificent & flawless website from scratch to a full furnished product. We are one of the leading website development company in Bangladesh since 2010.</p>
+                       
+                        <div class="da-img">
+                            <img src="images/Slider01.png" width="320" alt="image03">
+                        </div>
+                    </div>
+                    <!-- Start third slide -->
+                    <!-- Start cSlide navigation arrows -->
+                    <div class="da-arrows">
+                        <span class="da-arrows-prev"></span>
+                        <span class="da-arrows-next"></span>
+                    </div>
+                    <!-- End cSlide navigation arrows -->
+                </div>
+            </div>
+        </div>
+        <!-- End home section -->
+		   <div class="navbar">
+            <div class="navbar-inner">
+                <div class="container">
+                    <a href="index.html" class="brand">
+                        <img src="images/logo.png" width="250" height="90" alt="Logo" />
+                        <!-- This is website logo -->
+                    </a>
+                    <!-- Navigation button, visible on small resolution -->
+            

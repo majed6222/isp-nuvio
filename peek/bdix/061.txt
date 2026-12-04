@@ -1,0 +1,109 @@
+URL: http://khulnaplex.net
+FINAL: http://khulnaplex.net/
+STATUS: 200
+SERVER: cloudflare
+TYPE: text/html; charset=UTF-8
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khulnaplex - Watch Movies & TV Shows Online</title>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+    <link rel="dns-prefetch" href="https://image.tmdb.org">
+    <link rel="stylesheet" href="assets/css/style.css?v=46.4">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        function openMovie(id) {
+            window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=movie';
+        }
+        function openSeries(id) {
+            window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=series&season=1&episode=1';
+        }
+    </script>
+
+    <!-- PWA Setup -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#e50914">
+    <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(reg => {
+                    console.log('SW registered!', reg);
+                }).catch(err => console.log('SW registration failed', err));
+            });
+        }
+    </script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="index.php">
+                    <h2><i class="fas fa-play-circle"></i> Khulnaplex</h2>
+                </a>
+            </div>
+            <div class="nav-menu">
+                <a href="index.php" class="nav-link active">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle">
+                        <i class="fas fa-film"></i> Movies <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="movies.php" class="dropdown-item">All Movies</a>
+                        <a href="movies.php?category=bangla" class="dropdown-item">Bangla Movies</a>
+                        <a href="movies.php?category=english" class="dropdown-item">English Movies</a>
+                        <a href="movies.php?category=hindi" class="dropdown-item">Hindi Movies</a>
+                        <a href="movies.php?category=animation" class="dropdown-item">Animation</a>
+                        <a href="movies.php?category=tamil" class="dropdown-item">Tamil Movies</a>
+                        <a href="movies.php?category=dub" class="dropdown-item">Dubbed Movies</a>
+                    </div>
+                </div>
+                <a href="series.php" class="nav-link">
+                    <i class="fas fa-tv"></i> TV Shows
+                </a>
+                <a href="tv/" class="nav-link">
+                    <i class="fas fa-broadcast-tower"></i> Live TV
+                </a>
+                <a href="search.php" class="nav-link">
+                    <i class="fas fa-search"></i> Search
+                </a>
+                                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-list"></i> Genres <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <div class="dropdown-menu">
+                                                    <a href="search.php?genre=Action">Action</a>
+                                                    <a href="search.php?genre=Adventure">Adventure</a>
+                                                    <a href="search.php?genre=Animation">Animation</a>
+                                                    <a href="search.php?genre=Comedy">Comedy</a>
+                                                    <a href="search.php?genre=Crime">Crime</a>
+                                                    <a href="search.php?genre=Documentary">Documentary</a>
+                                                    <a href="search.php?genre=Drama">Drama</a>
+                                                    <a href="search.php?genre=Family">Family</a>
+                                                    <a href="search.php?genre=Fantasy">Fantasy</a>
+                                                    <a href="search.php?genre=History">History</a>
+                                                    <a href="search.php?genre=Horror">Horror</a>
+                                                    <a href="search.php?genre=Music">Music</a>
+                                                    <a href="search.php?genre=Mystery">Mystery</a>
+                                                    <a href="search.php?genre=Romance">Romance</a>
+                                                    <a href="search.php?genre=Science+Fiction">Science Fiction</a>
+                                                    <a href="search.php?genre=TV+Movie">TV Movie</a>
+                                                    <a href="search.php?genre=Thriller">Thriller</a>
+                                                    <a href="search.php?genre=War">War</a>
+                                                    <a href="search.php?genre=Western">Western</a>
+                                            </div>
+                </div>
+                                <a href="software.php" class="nav-link">
+                    <i class="fas fa-download"></i> Software
+                </a>
+                <button class="request-movie-btn" id="requestMovieBtn" type="button">
+                    <i class="fas fa-plus-circle"></i> Request Movie
+                </button>
+ 

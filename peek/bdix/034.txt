@@ -1,0 +1,151 @@
+URL: http://c247.se/
+FINAL: https://www.certego.fi/
+STATUS: 200
+SERVER: cloudflare
+TYPE: text/html; charset=UTF-8
+
+<!doctype html><html lang="fi"><head><script type="application/javascript" id="hs-cookie-banner-scan" data-hs-allowed="true" src="/_hcms/cookie-banner/auto-blocking.js?portalId=25043486&amp;domain=www.certego.fi"></script>
+  <meta charset="utf-8">
+  <title>Etusivu - CERTEGO</title>
+  <link rel="shortcut icon" href="https://www.certego.fi/hubfs/_Global/Template%20files/Icons/Favicon_.png">
+  <meta name="description" content="CERTEGO tarjoaa kaikenkattavat turvallisuusratkaisut kaikenkokoisille asiakkaille. Olemme Pohjoismaiden johtava turvallisuusalan toimija.">
+  
+  
+  
+  
+  <!---->
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    
+    <meta property="og:description" content="CERTEGO tarjoaa kaikenkattavat turvallisuusratkaisut kaikenkokoisille asiakkaille. Olemme Pohjoismaiden johtava turvallisuusalan toimija.">
+    <meta property="og:title" content="Etusivu">
+    <meta name="twitter:description" content="CERTEGO tarjoaa kaikenkattavat turvallisuusratkaisut kaikenkokoisille asiakkaille. Olemme Pohjoismaiden johtava turvallisuusalan toimija.">
+    <meta name="twitter:title" content="Etusivu">
+
+    
+<!--  Added by CookieBot integration -->
+<script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="604190d4-c639-4404-9768-2f73078448f0" data-blockingmode="auto" type="text/javascript">
+                </script>
+<!-- /Added by CookieBot integration -->
+
+
+    
+    <style>
+a.cta_button{-moz-box-sizing:content-box !important;-webkit-box-sizing:content-box !important;box-sizing:content-box !important;vertical-align:middle}.hs-breadcrumb-menu{list-style-type:none;margin:0px 0px 0px 0px;padding:0px 0px 0px 0px}.hs-breadcrumb-menu-item{float:left;padding:10px 0px 10px 10px}.hs-breadcrumb-menu-divider:before{content:'›';padding-left:10px}.hs-featured-image-link{border:0}.hs-featured-image{float:right;margin:0 0 20px 20px;max-width:50%}@media (max-width: 568px){.hs-featured-image{float:none;margin:0;width:100%;max-width:100%}}.hs-screen-reader-text{clip:rect(1px, 1px, 1px, 1px);height:1px;overflow:hidden;position:absolute !important;width:1px}
+</style>
+
+<link rel="stylesheet" href="https://www.certego.fi/hubfs/hub_generated/template_assets/1/44332777449/1796301677606/template_main.min.css">
+<link rel="stylesheet" href="https://www.certego.fi/hubfs/hub_generated/template_assets/1/44332961273/1796301680557/template_main.min.css">
+<link rel="stylesheet" href="https://www.certego.fi/hubfs/hub_generated/template_assets/1/44332777459/1796301677480/template_theme-overrides.min.css">
+<link rel="stylesheet" href="https://www.certego.fi/hubfs/hub_generated/module_assets/1/44332777437/1744226332636/module_menu.min.css">
+<!-- Editor Styles -->
+<style id="hs_editor_style" type="text/css">
+.dnd_area-row-8-force-full-width-section > .row-fluid {
+  max-width: none !important;
+}
+/* HubSpot Styles (default) */
+.widget_1642759355420-hidden {
+  display: none !important;
+}
+</style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+
+    
+<!--  Added by GoogleAnalytics4 integration -->
+<script data-cookieconsent="ignore">
+var _hsp = window._hsp = window._hsp || [];
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+
+var useGoogleConsentModeV2 = true;
+var waitForUpdateMillis = 1000;
+
+
+if (!window._hsGoogleConsentRunOnce) {
+  window._hsGoogleConsentRunOnce = true;
+
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'analytics_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'wait_for_update': waitForUpdateMillis
+  });
+
+  if (useGoogleConsentModeV2) {
+    _hsp.push(['useGoogleConsentModeV2'])
+  } else {
+    _hsp.push(['addPrivacyConsentListener', function(consent){
+      var hasAnalyticsConsent = consent && (consent.allowed || (consent.categories && consent.categories.analytics));
+      var hasAdsConsent = consent && (consent.allowed || (consent.categories && consent.categories.advertisement));
+
+      gtag('consent', 'update', {
+        'ad_storage': hasAdsConsent ? 'granted' : 'denied',
+        'analytics_storage': hasAnalyticsConsent ? 'granted' : 'denied',
+        'ad_user_data': hasAdsConsent ? 'granted' : 'denied',
+        'ad_personalization': hasAdsConsent ? 'granted' : 'denied'
+      });
+    }]);
+  }
+}
+
+gtag('js', new Date());
+gtag('set', 'developer_id.dZTQ1Zm', true);
+gtag('config', 'G-L36L425KME');
+</script>
+<script data-cookieconsent="ignore" async src="https://www.googletagmanager.com/gtag/js?id=G-L36L425KME"></script>
+
+<!-- /Added by GoogleAnalytics4 integration -->
+
+<!--  Added by GoogleTagManager integration -->
+<script data-cookieconsent="ignore">
+var _hsp = window._hsp = window._hsp || [];
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+
+var useGoogleConsentModeV2 = true;
+var waitForUpdateMillis = 1000;
+
+if (useGoogleConsentModeV2) {
+
+  gtag('set','developer_id.dZTQ1Zm',true);
+
+  gtag('consent', 'default', {
+  'ad_storage': 'denied',
+  'analytics_storage': 'denied',
+  'ad_user_data': 'denied',
+  'ad_personalization': 'denied',
+  'wait_for_update': waitForUpdateMillis
+  });
+}
+
+var hsLoadGtm = function loadGtm() {
+    if(window._hsGtmLoadOnce) {
+      return;
+    }
+
+    if (useGoogleConsentModeV2) {
+      _hsp.push(['useGoogleConsentModeV2'])
+    }
+
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-NJRP8VP');
+
+    window._hsGtmLoadOnce = true;
+};
+
+_hsp.push(['addPrivacyConsentListener', function(consent){
+  if(consent.allowed || (consent.categories && consent.categories.analytics)){
+    hsLoadGtm();
+  }
+}]);
+
+</script>
+
+<!-- /Added by GoogleTagManager integration -->
+
+    <link rel="canonical" href="h

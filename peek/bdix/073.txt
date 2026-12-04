@@ -1,0 +1,7 @@
+URL: http://moviemaja.net
+FINAL: http://moviemaja.net/
+STATUS: 200
+SERVER: nginx
+TYPE: text/html; charset=utf-8
+
+<html><head><title>Loading...</title></head><body><script type='text/javascript'>window.location.replace('http://moviemaja.net/?ch=1&js=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJKb2tlbiIsImV4cCI6MTc5NjM3MTYxOSwiaWF0IjoxNzk2MzY0NDE5LCJpc3MiOiJKb2tlbiIsImpzIjoxLCJqdGkiOiIzM212ZnIwa2M0a2EwbnBmODgwbzU1ODIiLCJuYmYiOjE3OTYzNjQ0MTksInRzIjoxNzk2MzY0NDE5NzE2OTI2fQ.HK50DpJlRZ7HXPflSxLL6qBuSCY55v83PE97lH3KDEw&sid=eabf980b-efa8-11f1-afbb-cd9a596b3308');</script></body></html>

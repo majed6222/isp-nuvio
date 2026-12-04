@@ -1,0 +1,165 @@
+URL: http://mirpurnetbd.com
+FINAL: http://mirpurnetbd.com/
+STATUS: 200
+SERVER: LiteSpeed
+TYPE: text/html
+
+ 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MirpurNet - Internet Service Provider test</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header>
+	<nav>
+		<div class="logo">MirpurNet</div>
+		<div class="menu-toggle" onclick="toggleMenu()">☰</div>
+		<ul class="nav-links" id="navLinks">
+			<li><a href="./">Home</a></li>
+			<li><a href="services.php">Services</a></li>
+			<li><a href="plans.php">Plans</a></li>
+            <li><a href="https://mirpurnet.ispdigital.cloud/BillPayment/Index" target="_blank"><img style="width:115px" src="https://raw.githubusercontent.com/Shipu/bkash-example/master/bkash_payment_logo.png"></a></li>
+			<li><a href="about.php">About</a></li>
+			<?php if ($ip_allowed): ?>
+				<li><a href="ftp.php">FTP Servers</a></li>
+			<?php endif; ?>
+			<li><a href="contact.php">Contact</a></li>
+		</ul>
+	</nav>
+</header>
+<script>
+function toggleMenu() {
+	const nav = document.getElementById('navLinks');
+	nav.classList.toggle('active');
+}
+</script>
+
+
+
+
+    <section id="home" class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Experience Next-Generation Internet</h1>
+            <p>Fast, Reliable, and Secure Internet Services</p>
+            <a href="#plans" class="cta-button">Get Started</a>
+        </div>
+        <div class="hero-slides">
+            <div class="slide active" style="background-image: url('https://images.pexels.com/photos/5380792/pexels-photo-5380792.jpeg');"></div>
+            <div class="slide" style="background-image: url('https://images.pexels.com/photos/5475750/pexels-photo-5475750.jpeg');"></div>
+            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80');"></div>
+        </div>
+    </section>
+
+    <section id="services" class="services">
+		
+
+		
+        <h2>Our Services</h2>
+        
+        <div class="service-grid">
+            
+            <div class="service-card">
+                <i class="fas fa-wifi"></i>
+                <h3>High-Speed Internet</h3>
+                <p>Lightning fast internet for streaming, gaming, and work.</p>
+            </div>
+            <div class="service-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Security</h3>
+                <p>Advanced security measures to protect your online experience.</p>
+            </div>
+            <div class="service-card">
+                <i class="fas fa-headset"></i>
+                <h3>24/7 Support</h3>
+                <p>Always here to help with any issues.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="plans" class="plans">
+        <h2>Our Plans</h2>
+        <div class="plan-grid">
+            <div class="plan-card">
+                <h3>Basic</h3>
+                <p class="price"> ৳ 525.00/mo</p>
+                <ul>
+                    <li>30 Mbps Speed</li>
+                    <li>24 HOURS UNLIMITED</li>
+                    <li>Buffer-Free Facebook</li>
+                    <li>4K YouTube Stream</li>
+                  <li>Superfast BDIX Speed</li>
+                  <li>FTP Server</li>
+                  
+                </ul>
+                <button class="plan-button">Choose Plan</button>
+            </div>
+            <div class="plan-card featured">
+                <h3>Advance</h3>
+                <p class="price">৳ 630.00/mo</p>
+                <ul>
+                    <li>40 Mbps Speed</li>
+                     <li>24 HOURS UNLIMITED</li>
+                    <li>Buffer-Free Facebook</li>
+                    <li>4K YouTube Stream</li>
+                  <li>Superfast BDIX Speed</li>
+                  <li>FTP Server</li>
+                </ul>
+                <button class="plan-button">Choose Plan</button>
+            </div>
+            <div class="plan-card">
+                <h3>Ultimate</h3>
+                <p class="price">৳ 840.00/mo</p>
+                <ul>
+                    <li>60 Mbps Speed</li>
+                     <li>24 HOURS UNLIMITED</li>
+                    <li>Buffer-Free Facebook</li>
+                    <li>4K YouTube Stream</li>
+                  <li>Superfast BDIX Speed</li>
+                  <li>FTP Server</li>
+                </ul>
+                <button class="plan-button">Choose Plan</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <h2>About Us</h2>
+        <div class="about-content">
+            <div class="about-text">
+                <p>MirpurNet is a leading Internet Service Provider (ISP) committed to delivering fast, reliable, and affordable internet connectivity to homes, businesses, and institutions. We believe that the internet is not just a luxury—it's a necessity—and we strive to make it accessible for everyone in our community.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="plans" class="plans">
+        <h2>Our Mission</h2>
+        <div class="about-content">
+            <div class="about-text">
+                <p>To connect people and businesses with high-speed, secure, and stable internet services at affordable prices.</p>
+        </div>
+    </section>
+
+
+    <section id="about" class="about">
+        <h2>Our Vision</h2>
+        <div class="about-content">
+            <div class="about-text">
+                <p>To be the most trusted name in digital connectivity by consistently exceeding customer expectations.</p>       </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <h2>Contact Us</h2>
+        <div class="contact-content">
+            <!-- 
+            <form class="contact-form">
+                <input type="text" placeholder="Name" required>
+       

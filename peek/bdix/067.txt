@@ -1,0 +1,6 @@
+URL: http://mangogamers.com/
+FINAL: undefined
+STATUS: ERR UND_ERR_SOCKET
+SERVER: undefined
+TYPE: undefined
+

@@ -1,0 +1,61 @@
+URL: http://ctgmovies.com
+FINAL: https://ctgmovies.com/
+STATUS: 200
+SERVER: 
+TYPE: text/html; charset=utf-8
+
+<!DOCTYPE html><html lang="en" class="__variable_1243c3 __variable_d8ebd1 __variable_4dc837"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="image" href="/imgcache/ad/adc6f6929723ac82a8f709ecec29ae7b89063c7c.webp" fetchPriority="high"/><link rel="stylesheet" href="/_next/static/css/91b215508f5d0845.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/css/79a2c94dda72b41d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/css/11ff7812d0acff7c.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/webpack-8592ad82e5ff93e6.js"/><script src="/_next/static/chunks/4bd1b696-f785427dddbba9fb.js" async=""></script><script src="/_next/static/chunks/1255-dc3ddf72a1dc71a7.js" async=""></script><script src="/_next/static/chunks/main-app-05a5fe279f4f6e20.js" async=""></script><script src="/_next/static/chunks/2619-3c9e02e22d10480a.js" async=""></script><script src="/_next/static/chunks/app/error-c49103d831a8d9bb.js" async=""></script><script src="/_next/static/chunks/app/(auth)/layout-3a842c79268b507a.js" async=""></script><script src="/_next/static/chunks/1356-853f784b705afa15.js" async=""></script><script src="/_next/static/chunks/1814-ed83c9d8706622ba.js" async=""></script><script src="/_next/static/chunks/8422-9970d853d5c16aff.js" async=""></script><script src="/_next/static/chunks/5993-7cea9e3f0c0c0824.js" async=""></script><script src="/_next/static/chunks/2471-bf4924dda2913a52.js" async=""></script><script src="/_next/static/chunks/app/layout-d5842ff11f475722.js" async=""></script><script src="/_next/static/chunks/3742-9ea631601509e465.js" async=""></script><script src="/_next/static/chunks/452-6644b81f235f7980.js" async=""></script><script src="/_next/static/chunks/app/page-6589da642d43ac2b.js" async=""></script><meta name="next-size-adjust" content=""/><title>CTGMovies</title><link rel="icon" href="/brand-icon?d=2&amp;c=%23e8b600"/><script>
+(function(){
+  document.addEventListener('error', function(e){
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG') return;
+    var fb = t.getAttribute('data-fallback');
+    if (!fb) return;
+    t.removeAttribute('data-fallback');
+    if (t.currentSrc !== fb && t.src !== fb) { t.src = fb; }
+    if (t.srcset) { t.srcset = ''; }
+  }, true);
+})();
+</script><script src="/_next/static/chunks/polyfills-42372ed130431b0a.js" noModule=""></script></head><body class="min-h-screen flex flex-col"><div hidden=""><!--$--><!--/$--></div><a href="#main-content" class="skip-link">Skip to content</a><header class="sticky top-0 z-40 backdrop-blur-md shell-web" style="background:rgba(11, 20, 36, 0.85);border-bottom:1px solid var(--color-line)"><div class="h-[3px]" style="background:var(--color-acc)"></div><div class="max-w-content mx-auto w-full min-w-0 px-4 md:px-6 h-20 md:h-24 flex items-center gap-3 md:gap-6"><a class="min-w-0 inline-flex items-center justify-center leading-tight" aria-label="CTGMovies home" href="/"><span class="li-wrap"><style>
+        .li-wrap{ position:relative; display:inline-flex; align-items:center; justify-content:center; }
+
+        /* phase 1 — streaming play button + buffering ring */
+        .li-play{ position:absolute; left:50%; top:50%; width:2.4em; height:2.4em;
+          margin:-1.2em 0 0 -1.2em; z-index:4; pointer-events:none;
+          animation:liPlay 2.7s ease-out both; }
+        .li-ring{ position:absolute; inset:0; display:block; }
+        .li-ring .tr{ fill:none; stroke:rgba(255,255,255,.14); stroke-width:6; }
+        .li-ring .pr{ fill:none; stroke:var(--color-acc); stroke-width:6; stroke-linecap:round;
+          stroke-dasharray:276.46; stroke-dashoffset:276.46;
+          filter:drop-shadow(0 0 3px var(--color-acc));
+          animation:liRing 2.7s cubic-bezier(.5,0,.3,1) both; }
+        .li-tri{ position:absolute; left:53%; top:50%; width:0; height:0; transform:translate(-50%,-50%);
+          border-left:.6em solid var(--color-acc); border-top:.38em solid transparent; border-bottom:.38em solid transparent;
+          filter:drop-shadow(0 0 4px var(--color-acc)); }
+
+        /* the burst that turns into the spotlight */
+        .li-burst{ position:absolute; left:50%; top:50%; width:.6em; height:.6em; margin:-.3em 0 0 -.3em;
+          border-radius:50%; z-index:3; pointer-events:none; opacity:0;
+          background:radial-gradient(circle,#fff 0%, var(--color-acc) 40%, transparent 70%);
+          animation:liBurst 2.7s ease-out both; }
+
+        /* phase 2 — premiere spotlight sweeping in + light cone from above */
+        .li-spot{ position:absolute; left:50%; top:50%; width:3.4em; height:3.4em; margin:-1.7em 0 0 -1.7em;
+          border-radius:50%; z-index:2; pointer-events:none; mix-blend-mode:screen; filter:blur(2px); opacity:0;
+          background:radial-gradient(circle, rgba(255,245,220,.85) 0%,
+            color-mix(in srgb, var(--color-acc) 40%, transparent) 34%, transparent 66%);
+          animation:liSpot 2.7s cubic-bezier(.4,.1,.2,1) both; }
+        .li-beam{ position:absolute; left:50%; top:-1.1em; width:2.4em; height:3em; margin-left:-1.2em;
+          transform-origin:50% 0; z-index:1; pointer-events:none; opacity:0;
+          background:linear-gradient(180deg, rgba(255,245,220,.4), transparent 82%);
+          clip-path:polygon(42% 0,58% 0,100% 100%,0 100%); filter:blur(2px);
+          animation:liBeam 2.7s cubic-bezier(.4,.1,.2,1) both; }
+
+        /* the logo lights up + a glossy shine sweeps across */
+        .li-logo{ position:relative; z-index:5; display:inline-flex;
+          animation:liLogo 2.7s cubic-bezier(.2,.7,.25,1) both; }
+        .li-logo::after{ content:""; position:absolute; inset:-.15em -.4em; pointer-events:none; mix-blend-mode:screen;
+          background:linear-gradient(105deg, transparent 40%, rgba(255,255,255,.5) 50%, transparent 60%);
+          transform:translateX(-140%); animation:liShine 2.7s ease-out both; }
+
+        @keyframes 
