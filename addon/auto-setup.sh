@@ -1,22 +1,26 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # auto-setup.sh - run ONCE:  bash ~/repo/addon/auto-setup.sh
-# After this, the phone checks the network every 30 minutes and updates Dhaka Movie by itself
-# whenever you move to another network (or every 12 hours).
-
-echo "Installing the scheduler..."
-pkg install -y cronie termux-services >/dev/null 2>&1 || pkg install -y cronie termux-services
+# After this, Android itself starts the update check every 30 minutes, even when Termux is closed
+# and after the phone restarts (Android job scheduler, needs the free "Termux:API" app).
+# On a new network (or every 12 hours) it updates Dhaka Movie by itself.
 
 chmod +x "$HOME/repo/addon/auto.sh"
-LINE="*/30 * * * * bash $HOME/repo/addon/auto.sh"
-( crontab -l 2>/dev/null | grep -v 'addon/auto.sh'; echo "$LINE" ) | crontab -
+echo "Installing tools..."
+pkg install -y termux-api >/dev/null 2>&1 || pkg install -y termux-api
 
-# start now, and also every time Termux opens
-pgrep crond >/dev/null || crond
-sv-enable crond >/dev/null 2>&1
-grep -q 'pgrep crond' "$HOME/.bashrc" 2>/dev/null || echo 'pgrep crond >/dev/null || crond' >> "$HOME/.bashrc"
-
-echo
-echo "DONE. Automatic updates are on."
-echo "Every 30 minutes the phone checks the network; on a new network it updates by itself."
+if timeout 20 termux-job-scheduler --pending >/dev/null 2>&1; then
+  termux-job-scheduler --cancel-all >/dev/null 2>&1
+  termux-job-scheduler --job-id 6222 --script "$HOME/repo/addon/auto.sh" \
+    --period-ms 1800000 --network any --persisted true --battery-not-low false >/dev/null
+  # no longer needed: the old way that needed Termux open
+  crontab -l 2>/dev/null | grep -v 'addon/auto.sh' | crontab - 2>/dev/null
+  echo
+  echo "DONE. Android will run the check every 30 minutes, even with Termux closed."
+else
+  echo
+  echo "The Termux:API app is missing. Install it from the same place you got Termux"
+  echo "(F-Droid: search Termux:API), open it once, then run this again:"
+  echo "   bash ~/repo/addon/auto-setup.sh"
+  exit 1
+fi
 echo "To see what it did:  tail -n 30 ~/dhaka-auto.log"
-echo "The first check runs within 30 minutes."
