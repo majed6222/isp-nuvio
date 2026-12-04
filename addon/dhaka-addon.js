@@ -62,7 +62,11 @@ const sizeOf = new Map();      // video url -> bytes (when the folder page shows
 
 // ---------- helpers ----------
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const enc = (url) => 'dm.' + Buffer.from(url).toString('base64url');
+// very long addresses would make file names too long for the phone, so those get a short fixed code instead
+const enc = (url) => {
+  const b = 'dm.' + Buffer.from(url).toString('base64url');
+  return b.length <= 220 ? b : 'dm.h' + require('crypto').createHash('sha256').update(url).digest('hex').slice(0, 40);
+};
 function dec(id) {
   try { return Buffer.from(String(id).replace(/^dm\./, ''), 'base64url').toString(); } catch (e) { return ''; }
 }
@@ -668,7 +672,12 @@ function loadIndex() {
   try {
     const j = JSON.parse(fs.readFileSync(CFG.indexFile, 'utf8'));
     index = j.items || []; byId = {};
-    index.forEach((e) => { e.id = enc(e.url); byId[e.id] = e; });
+    const moved = {};
+    index.forEach((e) => { const nid = enc(e.url); if (nid !== e.id) moved[e.id] = nid; e.id = nid; byId[e.id] = e; });
+    if (Object.keys(moved).length) index.forEach((e) => {
+      if (e.dup && moved[e.dup]) e.dup = moved[e.dup];
+      if (e.mirrors) e.mirrors = e.mirrors.map((m) => moved[m] || m);
+    });
     return j.at || 0;
   } catch (e) { return 0; }
 }
