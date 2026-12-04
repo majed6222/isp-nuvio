@@ -9,12 +9,12 @@ STATE="$HOME/.dhaka-auto-net"
 # only one update at a time (a folder as the lock; a lock older than 6 hours is stale)
 LOCKD="$HOME/.dhaka-auto.lockdir"
 if ! mkdir "$LOCKD" 2>/dev/null; then
-  [ -n "$(find "$LOCKD" -maxdepth 0 -mmin +360 2>/dev/null)" ] && rm -rf "$LOCKD" && mkdir "$LOCKD" 2>/dev/null || exit 0
+  [ -n "$(find "$LOCKD" -maxdepth 0 -mmin +360 2>/dev/null)" ] && rm -rf "$LOCKD" && mkdir "$LOCKD" 2>/dev/null || { echo "An update is already running. Progress: tail -f ~/dhaka-auto.log"; exit 0; }
 fi
 trap 'rm -rf "$LOCKD"' EXIT
 
 NET=$(curl -s -m 15 https://ipinfo.io/org 2>/dev/null | tr -d '\r\n')
-[ -z "$NET" ] && exit 0                     # no internet right now: try again later
+[ -z "$NET" ] && { echo "No internet right now; will try again later."; exit 0; }
 LAST_NET=$(sed -n 1p "$STATE" 2>/dev/null)
 LAST_RUN=$(sed -n 2p "$STATE" 2>/dev/null)
 NOW=$(date +%s)
@@ -25,7 +25,7 @@ NOW=$(date +%s)
 CODE=$(md5sum "$HOME/repo/addon/dhaka-addon.js" 2>/dev/null | cut -c1-32)
 LAST_CODE=$(sed -n 3p "$STATE" 2>/dev/null)
 
-if [ "$NET" = "$LAST_NET" ] && [ "$CODE" = "$LAST_CODE" ] && [ $((NOW - LAST_RUN)) -lt 43200 ]; then exit 0; fi
+if [ "$NET" = "$LAST_NET" ] && [ "$CODE" = "$LAST_CODE" ] && [ $((NOW - LAST_RUN)) -lt 43200 ]; then echo "Nothing to do: same network, same code, last update less than 12 hours ago."; exit 0; fi
 
 RUN="$HOME/.dhaka-auto-run.txt"
 {
@@ -39,8 +39,7 @@ RUN="$HOME/.dhaka-auto-run.txt"
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"
   if [ $RC -eq 0 ]; then printf '%s\n%s\n%s\n' "$NET" "$NOW" "$CODE" > "$STATE"; fi
-} > "$RUN" 2>&1
-cat "$RUN" >> "$LOG"
+} 2>&1 | tee "$RUN" >> "$LOG"      # the log fills while it works
 
 # a phone notification with what happened
 NEWT=$(grep -o 'New since last time: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
