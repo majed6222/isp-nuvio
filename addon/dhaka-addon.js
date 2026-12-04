@@ -844,10 +844,10 @@ async function crawlEmbyGeneric(srv, add) {
   let found = 0;
   for (const x of await all('Movie', 'Path,ProviderIds,ProductionYear,MediaSources')) {
     const tid = parseInt((x.ProviderIds || {}).Tmdb, 10) || 0;
-    add('movie', srv.base + '/Items/' + x.Id, catFor('movie', x.Path || ''), true, null, () => Object.assign({}, extra0, {
+    add('movie', srv.base + '/Items/' + x.Id, catFor('movie', x.Path || ''), true, null, (e) => { if (tid && !e.tid) e.tid = tid; return Object.assign({}, extra0, {
       name: x.Name, year: x.ProductionYear ? String(x.ProductionYear) : '', tmdbHint: tid || undefined,
       files: [{ file: fileOf(x), url: play(x.Id), size: sizeOfItem(x) }]
-    }));
+    }); });
     found++;
   }
   const shows = await all('Series', 'Path,ProviderIds,ProductionYear');
@@ -859,10 +859,10 @@ async function crawlEmbyGeneric(srv, add) {
       const list = bySeries[sh.Id] || [];
       if (!list.length) continue;
       const tid = parseInt((sh.ProviderIds || {}).Tmdb, 10) || 0;
-      add('series', srv.base + '/Items/' + sh.Id, catFor('series', sh.Path || ''), false, null, () => Object.assign({}, extra0, {
+      add('series', srv.base + '/Items/' + sh.Id, catFor('series', sh.Path || ''), false, null, (e) => { if (tid && !e.tid) e.tid = tid; return Object.assign({}, extra0, {
         name: sh.Name, year: sh.ProductionYear ? String(sh.ProductionYear) : '', tmdbHint: tid || undefined,
         eps: list.map((x) => ({ file: fileOf(x), url: play(x.Id), season: x.ParentIndexNumber || 1, episode: x.IndexNumber, size: sizeOfItem(x) }))
-      }));
+      }); });
       found++;
     }
   }
