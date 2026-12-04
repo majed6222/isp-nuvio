@@ -63,3 +63,19 @@ into our own app (see `../APP-BLUEPRINT.md`), and what we must not copy.
 - Worth taking as ideas: tab set chosen from the server (change rows without an app update); Kids and Fight Zone
   (WWE/UFC) sections; Downloads tab with offline manager; PiP; "ShortTV" style vertical clips for trailers.
 - Not to take: its content, CDN, ads/trackers, payment system; nothing from its code.
+
+## xhuvom/BDIX-Media-Streaming-App "BDIX TV" v1.0 (GitHub, GPL-3.0, Aug 2026)
+- Small open-source Kotlin Android TV app (Compose for TV, Media3/ExoPlayer, OkHttp + Jsoup, Coil), ~3,300 lines.
+- Three fixed sources written into the code: DhakaFlix folder mirrors (172.16.50.7/9/12/14 `DHAKA-FLIX-N/...`),
+  CTG Fun (movie.ctgfun.com, ftp.ctgfun.com), JagoBD live TV (tokenized web pages shown in a full-screen WebView).
+- Live recursive search while browsing, OMDb (shared demo key) for posters, local SQLite index.
+- No scanning, no other servers, no merging across servers, no TMDB details, no auto updates.
+- Useful for us: its DhakaFlix/CTG Fun folder roots (added to bdix-list.txt); a clean, readable Compose-for-TV +
+  Media3 code base (GPL) to study when we build the app (GPL code may not be copied into a non-GPL app).
+
+## Sarker Net media hub (sarkernet.com/tv, an ISP portal)
+- One page per ISP that lists its own services and partner BDIX portals: SN FTP 100.100.100.6, SN Emby :8096,
+  Live TV 10.6.6.2 and 100.100.100.2, Cloud FTP 172.19.178.179, DhakaFlix 172.16.50.4, Circle (main/hd/new),
+  Discovery FTP, FTPBD, Showtime, TimePassBD, 11Plus Play, WOW Movies, Movies World, Moviehaat, CTG Movies
+  (all added to bdix-list.txt). Own "SN TV" live TV APK.
+- Idea: ISP portal pages like this are the best source of new servers; the scan already follows portal links.
