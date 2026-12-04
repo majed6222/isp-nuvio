@@ -239,8 +239,8 @@ async function manifest() {
       { type: 'series', id: 'dm-search-series', name: 'Dhaka Search', extra: [{ name: 'search', isRequired: true }] }
     ]);
   m.resources = ['catalog', 'meta', 'stream', 'subtitles'];
-  m.version = '3.5.1';
-  m.description = 'Every movie and series on server1.dhakamovie.com and Taltola FTP, with search, trending, top rated and genres.';
+  m.version = '3.6.0';
+  m.description = 'Every movie, series and live TV channel on your ISP and BDIX servers, with search, trending, top rated and genres.';
   return m;
 }
 
@@ -319,7 +319,7 @@ module.exports = async (req, res) => {
       } catch (err) {}
     }
     if (['catalog', 'meta', 'stream'].indexOf(seg[0]) >= 0) {
-      const url = PAGES + '/' + seg.map(encodeURIComponent).join('/') + '.json';
+      const url = PAGES + '/' + seg.map((x) => { let d = x; try { d = decodeURIComponent(x); } catch (e) {} return encodeURIComponent(d); }).join('/') + '.json';
       const r = await fetch(url);
       if (r.status === 404) {
         return send(200, seg[0] === 'catalog' ? { metas: [] } : seg[0] === 'meta' ? { meta: null } : { streams: [] }, 60);

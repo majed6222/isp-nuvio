@@ -247,7 +247,7 @@ const yearNum = (d) => parseInt(String(d || '').slice(0, 4), 10) || 0;
 // everything extra we keep for one title: rating, genres, cast with photos, trailers, franchise, seasons, original language
 async function fetchDetails(e, kind, id) {
   const more = kind === 'tv' ? 'content_ratings' : 'release_dates';
-  const d = await getJson('https://api.themoviedb.org/3/' + kind + '/' + id + '?api_key=' + CFG.tmdbKey + '&append_to_response=credits,videos,external_ids,recommendations,' + more);
+  const d = await getJson('https://api.themoviedb.org/3/' + kind + '/' + id + '?api_key=' + CFG.tmdbKey + '&append_to_response=credits,videos,external_ids,recommendations,' + more + '&include_video_language=en,hi,bn,ta,te,ml,kn,ko,ja,null');
   if (!d || d.status_code) return false;
   const crew = (d.credits && d.credits.crew) || [];
   const cast = (d.credits && d.credits.cast) || [];
@@ -384,6 +384,20 @@ async function tmdbPoster(e) {
     await fetchDetails(e, kind, h.id);
     return;
   }
+  // still nothing: ask Stremio's Cinemeta and IMDb's own search, then turn the IMDb id into a TMDB id
+  const deep = await deepMatch(e, kind, queries, wy);
+  if (deep) {
+    const j = await getJson('https://api.themoviedb.org/3/' + kind + '/' + deep + '?api_key=' + CFG.tmdbKey);
+    if (j && j.id) {
+      e.poster = j.poster_path ? 'https://image.tmdb.org/t/p/w342' + j.poster_path : '';
+      e.background = j.backdrop_path ? 'https://image.tmdb.org/t/p/w780' + j.backdrop_path : '';
+      e.description = j.overview || '';
+      e.tid = j.id;
+      e.matchedBy = 'imdb';
+      await fetchDetails(e, kind, j.id);
+      if (e.poster) return;
+    }
+  }
   // second source for series: TVmaze (no key needed)
   if (e.type === 'series') {
     const j = await getJson('https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(q));
@@ -399,6 +413,36 @@ async function tmdbPoster(e) {
       }
     }
   }
+}
+
+// Cinemeta (Stremio's catalog) and IMDb suggestions know many titles TMDB search misses
+// (other spellings, Bangla/Hindi transliterations). A hit gives an IMDb id; TMDB's /find turns it into a TMDB id.
+async function deepMatch(e, kind, queries, wy) {
+  const want = queries.map(normT).filter(Boolean);
+  const ok = (name, year) => {
+    const n = normT(name), y = parseInt(year, 10) || 0;
+    if (wy && y && Math.abs(y - wy) > 1) return false;
+    if (want.some((w) => w === n)) return !!(wy ? y : true);
+    return !!(wy && y && want.some((w) => w.split(' ').length >= 2 && (overlap(w, n) >= 0.8 || 1 - lev(w, n) / Math.max(w.length, n.length) >= 0.85)));
+  };
+  const ids = [];
+  for (const q of queries.slice(0, 2)) {
+    const cm = await getJson('https://v3-cinemeta.strem.io/catalog/' + (kind === 'tv' ? 'series' : 'movie') + '/top/search=' + encodeURIComponent(q) + '.json');
+    ((cm && cm.metas) || []).slice(0, 8).forEach((m) => { if (m.imdb_id && ok(m.name, String(m.releaseInfo || m.year || '').slice(0, 4))) ids.push(m.imdb_id); });
+    if (ids.length) break;
+    const sg = await getJson('https://v3.sg.media-imdb.com/suggestion/x/' + encodeURIComponent(q.toLowerCase()) + '.json');
+    ((sg && sg.d) || []).slice(0, 8).forEach((m) => {
+      const isTv = /tv(series|miniseries)/i.test(m.qid || '');
+      if (m.id && /^tt/.test(m.id) && isTv === (kind === 'tv') && ok(m.l, m.y)) ids.push(m.id);
+    });
+    if (ids.length) break;
+  }
+  for (const imdb of ids.slice(0, 2)) {
+    const f = await getJson('https://api.themoviedb.org/3/find/' + imdb + '?api_key=' + CFG.tmdbKey + '&external_source=imdb_id');
+    const r = f && (kind === 'tv' ? f.tv_results : f.movie_results);
+    if (r && r[0] && r[0].id) return r[0].id;
+  }
+  return 0;
 }
 
 function save() {
@@ -541,6 +585,8 @@ async function scanBdix() {
       const media = /\.(mkv|mp4|avi)["']|movie|film|series|tv[ _-]?show|season|hindi|english|bangla|bengali|anim|hollywood|bollywood|tamil|telugu|korean|dubbed/i.test(t);
       const loose = r.status === 200 && !listing && dirs >= 3 && /(19|20)\d\d|movie|series|season|\.(mkv|mp4)/i.test(t) && !/<script[^>]+src=/i.test(t);
       rec.kind = (listing || loose) && dirs >= 1 && media ? 'listing' : (listing ? 'listing-nomedia' : 'web');
+      // live TV servers and IPTV playlists (read for the "Dhaka Live TV" row)
+      if (r.status === 200 && (t.trimStart().startsWith('#EXTM3U') || /channel_logo|\/api\/channels|LiveTV/i.test(t))) rec.live = 1;
       // h5ai folders are drawn by JavaScript, so the page itself shows no links: ask its API
       if (r.status === 200 && /h5ai/i.test(t) && rec.kind !== 'listing') {
         const h = { dirs: [], files: [], subs: [] };
@@ -925,6 +971,17 @@ async function buildIndex(incremental) {
     await Promise.all(Array.from({ length: 8 }, async () => {
       while (i < todo.length) { const e = todo[i++]; await tmdbPoster(e); if (i % 200 === 0) { save(); console.log('  posters: ' + i + ' / ' + todo.length); } }
     }));
+    // titles still without a poster: try again once a week (new films reach TMDB / IMDb later), 300 per run
+    const week = 7 * 24 * 3600 * 1000;
+    const again = index.filter((e) => !e.poster && !e.dup && e.posterTried && Date.now() - (e.retryAt || 0) > week).slice(0, 300);
+    if (again.length) {
+      console.log('Looking again for posters and details of ' + again.length + ' titles...');
+      let j = 0, got = 0;
+      await Promise.all(Array.from({ length: 6 }, async () => {
+        while (j < again.length) { const e = again[j++]; await tmdbPoster(e); e.retryAt = Date.now(); if (e.poster) got++; }
+      }));
+      console.log('Found ' + got + ' more.');
+    }
     linkMirrors();
     save();
   } catch (e) { state.error = String(e.message || e); }
@@ -1146,7 +1203,7 @@ function manifest() {
   });
   return {
     id: 'org.ispserver.dhakamovie',
-    version: '1.4.0',
+    version: '1.5.0',
     name: 'Dhaka Movie (ISP)',
     description: 'Every movie and series on server1.dhakamovie.com and Taltola FTP, straight from your ISP network.',
     resources: ['catalog', 'meta', 'stream'],
@@ -1504,6 +1561,69 @@ function writeLinks(outDir, all) {
   console.log('Links for the Nuvio plugin: ' + n + ' titles (' + changed + ' changed).');
 }
 
+// ---------- Live TV (like Janala): channels of ISP live TV servers and BDIX IPTV playlists ----------
+// 172.17.50.112 (the owner's ISP Live TV) plus any live TV / .m3u server the BDIX scan finds on this network.
+// Channels from servers not reachable now are kept from last time (dhaka-live.json).
+const LIVE_FILE = path.join(path.dirname(CFG.indexFile), 'dhaka-live.json');
+const LIVE_SOURCES = (process.env.LIVE_SOURCES || 'http://172.17.50.112/').split(',').map((x) => x.trim()).filter(Boolean);
+async function readChannels(src) {
+  const base = src.replace(/[^/]*$/, '');
+  const abs = (u) => { try { return new URL(String(u), base).href; } catch (e) { return ''; } };
+  const out = [];
+  const j = await getJson(base + 'api/channels');
+  const arr = Array.isArray(j) ? j : ((j && (j.channels || j.data)) || []);
+  if (Array.isArray(arr) && arr.length) {
+    arr.slice(0, 2000).forEach((o) => {
+      const url = o && (o.url || o.stream || o.link);
+      const name = o && (o.name || o.title);
+      if (url && name) out.push({ name: String(name).trim(), url: abs(url), logo: o.logo ? abs(o.logo) : '', cat: String(o.category || o.group || 'Live TV').trim() });
+    });
+    if (out.length) return out;
+  }
+  const txt = await getText(src);
+  if (txt && txt.trimStart().startsWith('#EXTM3U')) {
+    let cur = null;
+    txt.split(/\r?\n/).forEach((line) => {
+      const l = line.trim();
+      if (l.startsWith('#EXTINF')) cur = { name: l.slice(l.lastIndexOf(',') + 1).trim(), logo: (l.match(/tvg-logo="([^"]*)"/) || [])[1] || '', cat: (l.match(/group-title="([^"]*)"/) || [])[1] || 'Live TV' };
+      else if (l && !l.startsWith('#') && cur) { out.push({ name: cur.name, url: abs(l), logo: cur.logo ? abs(cur.logo) : '', cat: cur.cat }); cur = null; }
+    });
+  }
+  return out.slice(0, 3000);
+}
+async function writeLive(outDir, w) {
+  let saved = {};
+  try { saved = JSON.parse(fs.readFileSync(LIVE_FILE, 'utf8')); } catch (e) {}
+  const kb = loadBdix();
+  const srcs = LIVE_SOURCES.concat(Object.keys(kb).filter((u) => kb[u].live && !kb[u].dead));
+  for (const src of Array.from(new Set(srcs))) {
+    const ch = await readChannels(src);
+    if (ch.length) { saved[src] = { at: Date.now(), label: /172\.17\.50\.112/.test(src) ? 'ISP Live TV' : hostLabel(src), channels: ch }; console.log('Live TV: ' + ch.length + ' channels from ' + hostLabel(src)); }
+  }
+  fs.writeFileSync(LIVE_FILE, JSON.stringify(saved));
+  const all = [];
+  Object.keys(saved).forEach((src) => (saved[src].channels || []).forEach((c) => all.push(Object.assign({ src, label: saved[src].label }, c))));
+  if (!all.length) return null;
+  // one card per channel name; the same channel from several servers = several links
+  const byName = new Map();
+  all.forEach((c) => { const k = c.name.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, ''); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(c); });
+  const metas = [];
+  const cats = new Set();
+  byName.forEach((list, k) => {
+    const c = list[0];
+    const id = 'dmtv.' + Buffer.from(k || c.name).toString('base64url').slice(0, 120);
+    const meta = { id, type: 'tv', name: c.name, poster: c.logo || undefined, posterShape: 'square', logo: c.logo || undefined, genres: [c.cat], description: c.cat + ' · ' + list.map((x) => x.label).join(', ') };
+    cats.add(c.cat);
+    metas.push(meta);
+    w('meta/tv/' + id + '.json', { meta });
+    w('stream/tv/' + id + '.json', { streams: list.map((x) => ({ name: x.label, title: x.name + (x.cat ? '\n' + x.cat : ''), url: x.url, behaviorHints: { notWebReady: true } })) });
+  });
+  metas.sort((a, b) => a.name.localeCompare(b.name));
+  w('catalog/tv/dm-live.json', { metas });
+  Array.from(cats).forEach((g) => w('catalog/tv/dm-live/genre=' + g.replace(/[\/]/g, '-') + '.json', { metas: metas.filter((m) => m.genres[0] === g) }));
+  return { type: 'tv', id: 'dm-live', name: 'Dhaka Live TV', extra: [{ name: 'genre', options: Array.from(cats).map((g) => g.replace(/[\\/]/g, '-')).sort(), isRequired: false }] };
+}
+
 async function exportSite(outDir) {
   tidMap = null;
   const fullIndex = index;   // the whole list, even when only some folders or years are exported
@@ -1526,9 +1646,12 @@ async function exportSite(outDir) {
   fs.writeFileSync(path.join(outDir, '.nojekyll'), '');
   const man = manifest();
   man.catalogs.forEach((c) => { c.extra = c.extra.filter((x) => x.name !== 'search'); });   // a static site cannot search
+  const live = await writeLive(outDir, w);
+  if (live) { man.catalogs.unshift(live); man.types = man.types.concat(['tv']); man.idPrefixes = man.idPrefixes.concat(['dmtv.']); }
   w('manifest.json', man);
   // catalog pages
   for (const c of man.catalogs) {
+    if (c.type === 'tv') continue;
     const cat = c.id.replace('dm-' + c.type + '-', '');
     const items = catItems(c.type, cat);
     const pages = Math.max(1, Math.ceil(items.length / CFG.pageSize));

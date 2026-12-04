@@ -17,6 +17,10 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   token), and auto BDIX servers from `addon/bdix-list.txt` (1,161 addresses, "url  # name").
   Readers: Apache/nginx autoindex, h5ai (API), Emby/Jellyfin with a public no-password user, own-made movie websites
   (generic spider: collects video links from pages), portal pages (follows server links), file servers behind sites.
+- Matching: TMDB search → Cinemeta + IMDb suggestion → TMDB /find (deepMatch); titles still without a poster are
+  retried weekly (300 per run). Trailers asked in en/hi/bn/ta/te/ml/kn/ko/ja.
+- Live TV ("Dhaka Live TV" row, type tv, ids dmtv.*): 172.17.50.112 api/channels + live/m3u servers found by the scan;
+  last channels kept in ~/dhaka-live.json.
 - Data published on GitHub Pages `https://majed6222.github.io/isp-nuvio/` (folder `docs/`):
   `manifest.json`, `catalog/…`, `meta/…`, `stream/…` (Stremio addon format, ids `dm.<base64url(url)>` or `dm.h<sha256>`
   for long addresses), `search-index.json` (rows: id,type,name,year,posterTail,cat,rating,genres,tid,added,alt,
