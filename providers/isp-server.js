@@ -422,13 +422,87 @@ function fromLinks(list) {
   });
 }
 
+// ---------- live search on Emby / Jellyfin servers (like Janala): no waiting for the phone's update ----------
+// servers.json lists the Emby/Jellyfin servers with a public no-password user. The ones that answer on this
+// network are searched right now for the title (by its TMDB id), and their links are added.
+var EMBY_LOGIN = {};
+function loadServers() {
+  var p = fetch(CONFIG.linksBase.replace(/links\/$/, '') + 'servers.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  return withTimeout(p, 6000, null).then(function (j) { return (j && j.emby) || []; });
+}
+function embyCall(srv, path, token, body) {
+  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.3.0"' + (token ? ', Token="' + token + '"' : '');
+  var p = fetch(srv.base + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth, 'Authorization': auth }, body: body ? JSON.stringify(body) : undefined })
+    .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  return withTimeout(p, 5000, null);
+}
+function embyLogin(srv) {
+  var c = EMBY_LOGIN[srv.base];
+  if (c && Date.now() - c.t < 3600000) return Promise.resolve(c.v);
+  return embyCall(srv, '/Users/AuthenticateByName', '', { Username: srv.user, Pw: '' }).then(function (j) {
+    var v = j && j.AccessToken ? { token: j.AccessToken, uid: j.User.Id } : null;
+    EMBY_LOGIN[srv.base] = { v: v, t: Date.now() };
+    return v;
+  });
+}
+function embySearch(srv, info, tid, mediaType, season, episode) {
+  return embyLogin(srv).then(function (L) {
+    if (!L) return [];
+    var type = mediaType === 'tv' ? 'Series' : 'Movie';
+    var q = '/Users/' + L.uid + '/Items?Recursive=true&IncludeItemTypes=' + type + '&SearchTerm=' + encodeURIComponent(info.title) + '&Fields=ProviderIds,ProductionYear,MediaSources,Path&Limit=20';
+    return embyCall(srv, q, L.token).then(function (j) {
+      var items = (j && j.Items) || [];
+      var hit = items.filter(function (x) { return String((x.ProviderIds || {}).Tmdb || '') === String(tid); })[0] ||
+        items.filter(function (x) { return x.ProductionYear && info.year && Math.abs(x.ProductionYear - info.year) <= 1 && String(x.Name).toLowerCase() === String(info.title).toLowerCase(); })[0];
+      if (!hit) return [];
+      var play = function (x) { return srv.base + '/Videos/' + x.Id + '/stream?static=true&api_key=' + L.token; };
+      var one = function (x) {
+        var ms = (x.MediaSources && x.MediaSources[0]) || {};
+        var size = ms.Size ? (ms.Size / 1073741824).toFixed(1) + ' GB' : '';
+        var file = String(x.Path || '').split(/[\\/]/).pop() || x.Name;
+        var q = guessQuality(file);
+        return { name: srv.name + '\n' + [q, size].filter(Boolean).join(' \u00b7 '), title: file, url: play(x) };
+      };
+      if (mediaType !== 'tv') return [one(hit)];
+      return embyCall(srv, '/Shows/' + hit.Id + '/Episodes?UserId=' + L.uid + '&Season=' + season + '&Fields=MediaSources,Path', L.token).then(function (e) {
+        return ((e && e.Items) || []).filter(function (x) { return x.IndexNumber === Number(episode) && (x.ParentIndexNumber || 1) === Number(season); }).map(one);
+      });
+    });
+  }).catch(function () { return []; });
+}
+function liveEmby(tid, mediaType, season, episode) {
+  return Promise.all([loadServers(), tmdbBasic(tid, mediaType)]).then(function (r) {
+    var servers = r[0], info = r[1];
+    if (!servers.length || !info) return [];
+    return Promise.all(servers.slice(0, 12).map(function (srv) {
+      return reachable(originOf(srv.base), srv.base + '/System/Info/Public').then(function (ok) { return ok ? embySearch(srv, info, tid, mediaType, season, episode) : []; });
+    })).then(function (lists) { return [].concat.apply([], lists); });
+  }).catch(function () { return []; });
+}
+function tmdbBasic(tid, mediaType) {
+  if (!tid) return Promise.resolve(null);
+  var key = (typeof TMDB_API_KEY !== 'undefined' && TMDB_API_KEY) || CONFIG.tmdbApiKey;
+  var p = fetch('https://api.themoviedb.org/3/' + (mediaType === 'tv' ? 'tv/' : 'movie/') + tid + '?api_key=' + key)
+    .then(function (r) { return r.json(); })
+    .then(function (j) { return j && (j.title || j.name) ? { title: j.title || j.name, year: parseInt(String(j.release_date || j.first_air_date || '').slice(0, 4), 10) || 0 } : null; })
+    .catch(function () { return null; });
+  return withTimeout(p, 6000, null);
+}
+// the same Emby item from the list file and from the live search: keep one
+function embyKey(u) { var m = String(u).match(/^(https?:\/\/[^\/]+).*\/Videos\/([^\/]+)\//i); return m ? (m[1] + '|' + m[2]).toLowerCase() : String(u); }
+
 function getStreams(tmdbId, mediaType, season, episode) {
   return resolveTid(tmdbId, mediaType).then(function (tid) {
-    return loadLinks(tid, mediaType).then(function (j) {
+    return Promise.all([loadLinks(tid, mediaType), liveEmby(tid, mediaType, season, episode)]).then(function (r) {
+      var j = r[0], live = r[1] || [];
       var list = null;
       if (j && mediaType === 'tv') list = (j.episodes || {})[season + ':' + episode] || null;
       else if (j) list = j.streams || null;
-      if (list && list.length) return fromLinks(list);
+      list = list || [];
+      var have = {};
+      list.forEach(function (st) { have[embyKey(st.url)] = 1; });
+      live.forEach(function (st) { if (!have[embyKey(st.url)]) { have[embyKey(st.url)] = 1; list.push(st); } });
+      if (list.length) return fromLinks(list);
       return searchServers(tmdbId, mediaType, season, episode);   // title not in the list yet: look on Dhaka Movie directly
     });
   }).catch(function () { return searchServers(tmdbId, mediaType, season, episode); });

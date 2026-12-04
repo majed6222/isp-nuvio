@@ -568,11 +568,11 @@ async function scanBdix() {
   if (!urls.length) { console.log('BDIX list not found (' + (BDIX_LIST || 'addon/bdix-list.txt') + '), skipped.'); return []; }
   console.log('Checking ' + urls.length + ' BDIX server addresses on this network (about 2 minutes)...');
   let i = 0, alive = 0;
-  do await Promise.all(Array.from({ length: 48 }, async () => {
+  do await Promise.all(Array.from({ length: 96 }, async () => {
     while (i < urls.length) {
       const u0 = urls[i++];
       const u = /\.[a-z0-9]{2,4}$|\?/i.test(u0) ? u0 : u0.replace(/\/?$/, '/');
-      const r = await peekUrl(u, 5000);
+      const r = await peekUrl(u, 3500);
       const rec = known[u] || {};
       known[u] = rec;
       if (!r) { rec.dead = Date.now(); continue; }
@@ -964,7 +964,28 @@ function linkMirrors() {
   return n;
 }
 
-async function buildIndex(incremental) {
+// posters and details for titles that have none yet, then the weekly second try
+async function postersPhase() {
+    // posters, a few at a time
+  const todo = index.filter((e) => !e.posterTried && !e.dup);
+  let i = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (i < todo.length) { const e = todo[i++]; await tmdbPoster(e); e.retryAt = Date.now(); if (i % 200 === 0) { save(); console.log('  posters: ' + i + ' / ' + todo.length); } }
+  }));
+  // titles still without a poster: try again once a week (new films reach TMDB / IMDb later), 300 per run
+  const week = 7 * 24 * 3600 * 1000;
+  const again = index.filter((e) => !e.poster && !e.dup && e.posterTried && Date.now() - (e.retryAt || 0) > week).slice(0, 300);
+  if (again.length) {
+    console.log('Looking again for posters and details of ' + again.length + ' titles...');
+    let j = 0, got = 0;
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (j < again.length) { const e = again[j++]; await tmdbPoster(e); e.retryAt = Date.now(); if (e.poster) got++; }
+    }));
+    console.log('Found ' + got + ' more.');
+  }
+}
+
+async function buildIndex(incremental, skipPosters) {
   if (state.crawling) return;
   state.crawling = true; state.started = Date.now(); state.error = '';
   const fresh = {};
@@ -1027,23 +1048,7 @@ async function buildIndex(incremental) {
     }
     const items = Object.values(fresh);
     if (items.length) { index = items; byId = fresh; linkMirrors(); save(); }
-    // posters, a few at a time
-    const todo = index.filter((e) => !e.posterTried && !e.dup);
-    let i = 0;
-    await Promise.all(Array.from({ length: 8 }, async () => {
-      while (i < todo.length) { const e = todo[i++]; await tmdbPoster(e); if (i % 200 === 0) { save(); console.log('  posters: ' + i + ' / ' + todo.length); } }
-    }));
-    // titles still without a poster: try again once a week (new films reach TMDB / IMDb later), 300 per run
-    const week = 7 * 24 * 3600 * 1000;
-    const again = index.filter((e) => !e.poster && !e.dup && e.posterTried && Date.now() - (e.retryAt || 0) > week).slice(0, 300);
-    if (again.length) {
-      console.log('Looking again for posters and details of ' + again.length + ' titles...');
-      let j = 0, got = 0;
-      await Promise.all(Array.from({ length: 6 }, async () => {
-        while (j < again.length) { const e = again[j++]; await tmdbPoster(e); e.retryAt = Date.now(); if (e.poster) got++; }
-      }));
-      console.log('Found ' + got + ' more.');
-    }
+    if (!skipPosters) await postersPhase();
     linkMirrors();
     save();
   } catch (e) { state.error = String(e.message || e); }
@@ -1796,6 +1801,12 @@ async function exportSite(outDir) {
   await Promise.all(Array.from({ length: CFG.parallel }, one));
   writeSearch();
   writeLinks(outDir, fullIndex);
+  // Emby / Jellyfin servers with a public no-password user: the plugin searches them live on your network
+  try {
+    const kb = loadBdix(), list = {};
+    Object.keys(kb).forEach((u) => { const k = kb[u]; if (k.kind === 'emby' && k.embyBase && k.embyUser !== undefined) list[k.embyBase] = { base: k.embyBase, user: k.embyUser, name: k.name || hostLabel(k.embyBase) }; });
+    w('servers.json', { emby: Object.values(list) });
+  } catch (e) {}
   index = fullIndex; save();
   console.log('Finished. ' + total + ' titles written to ' + outDir);
 }
@@ -1968,29 +1979,39 @@ if (process.argv[2] === 'why') {
   console.log('Finished. ' + n + ' stream files checked, ' + changed + ' changed.');
   process.exit(0);
 } else if (process.argv[2] === 'update') {
-  // one command: look for new titles, export them, and upload to GitHub
+  // one command, two steps: 1) new servers and links -> GitHub at once (you can watch within minutes),
+  // 2) posters and details for the new titles -> GitHub again
   const out = process.argv[3] || 'site';
   loadIndex();
+  const { execSync } = require('child_process');
+  const upload = (msg) => {
+    if (process.argv[4] === 'nopush') return;
+    const run = (c, cwd) => { try { console.log('> ' + c); execSync(c, { cwd, stdio: 'inherit' }); return true; } catch (err) { return false; } };
+    let top;
+    try { top = execSync('git rev-parse --show-toplevel', { cwd: path.resolve(out) }).toString().trim(); } catch (err) { console.log('The folder ' + out + ' is not inside a git repository, so nothing was uploaded.'); return; }
+    run('git add -A', top);
+    run('git commit -q -m "' + msg + '"', top);
+    run('git pull --no-rebase --no-edit', top);
+    console.log(run('git push', top) ? 'Uploaded (' + msg + '). Wait about a minute, then open Nuvio.' : 'Upload failed. Run: cd ' + top + ' and then git push');
+  };
   (async () => {
     console.log('Looking for new titles on the server...');
-    await buildIndex(true);
+    await buildIndex(true, true);
     console.log('Titles in list: ' + index.length + '. New since last time: ' + (state.newCount || 0));
     if (state.error) console.log('Note: ' + state.error);
+    console.log('Step 1 of 2: links');
+    await exportSite(out);
+    upload('update links');
+    const waiting = index.filter((e) => !e.posterTried && !e.dup).length;
+    console.log('Step 2 of 2: posters and details (' + waiting + ' new titles)');
+    await postersPhase();
+    linkMirrors(); save();
     if (state.newCount && await haveFfprobe()) {
       console.log('Checking the audio tracks of the new titles...');
       await probeTitles(index.filter((e) => e.added && Date.now() - e.added < 6 * 3600 * 1000));
     }
     await exportSite(out);
-    if (process.argv[4] !== 'nopush') {
-      const { execSync } = require('child_process');
-      const run = (c, cwd) => { try { console.log('> ' + c); execSync(c, { cwd, stdio: 'inherit' }); return true; } catch (err) { return false; } };
-      let top;
-      try { top = execSync('git rev-parse --show-toplevel', { cwd: path.resolve(out) }).toString().trim(); } catch (err) { console.log('The folder ' + out + ' is not inside a git repository, so nothing was uploaded.'); process.exit(0); }
-      run('git add -A', top);
-      run('git commit -m "update titles"', top);
-      run('git pull --no-rebase --no-edit', top);
-      console.log(run('git push', top) ? 'Uploaded. Wait about a minute, then open Nuvio.' : 'Upload failed. Run: cd ' + top + ' and then git push');
-    }
+    upload('update posters');
     process.exit(0);
   })();
 } else if (process.argv[2] === 'export') {

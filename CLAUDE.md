@@ -36,7 +36,10 @@ push to GitHub yourself, and keep anything they must do to a single short step.
 - Every auto run pushes `status/last-run.txt` (+ `status/run-<Day>.txt`): counts, server names, problems — read it
   to check real results before asking the owner for screenshots.
 - `providers/isp-server.js` + `manifest.json` — Nuvio local scraper "ISP Local Server" (runs on the device): reads
-  links/<tmdb>.json, checks which servers and files answer on the current network, shows only those. TMDB key
+  links/<tmdb>.json, checks which servers and files answer on the current network, shows only those; also searches
+  live (by TMDB id) the Emby/Jellyfin servers in docs/servers.json that answer here (token made on the device).
+- update runs in two steps: 1) crawl + links → push ("update links"), 2) posters/details → push ("update posters").
+  Scan: 96 at a time, 3.5 s timeout. Website reader: ≤600 pages / 8 min per site, stops after 120 pages without videos. TMDB key
   18c5a939865f2d093d1bcda9b234b58b must always stay in it.
 
 ## Rules
