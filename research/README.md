@@ -1,0 +1,81 @@
+# Research: other Bangladesh movie apps (for the owner's future app)
+
+Notes from looking inside two apps the owner shared (December 2026). What they do, what is worth building
+into our own app (see `../APP-BLUEPRINT.md`), and what we must not copy.
+
+| | Janala (v-, Capacitor web app) | AsiaFun v2.8.0 (Kotlin, Cloudstream fork) | Ours today (Nuvio + addon + Termux engine) |
+|---|---|---|---|
+| Scans BDIX on the device | yes, in the app, 1–2 min | partly (built-in providers) | phone Termux, automatic every 30 min |
+| Server types | autoindex, h5ai, emby, jellyfin, cms, flixhub, softin, portal, livetv, m3u | CircleFTP / CyberFTP / DhakaFlix / Dhaka FTP providers, emby/jellyfin, folder listings | all Janala types + generic website spider + JSON/API sites + /api/v2 sites |
+| Metadata | Cinemeta | TMDB, AniList, Kitsu | TMDB + Cinemeta + IMDb + OMDb, cast photos, trailers, collections |
+| Same title on many servers | per server | per provider | one card, every server's links, duplicates hidden |
+| Player | libVLC (native plugin) | Media3/ExoPlayer + FFmpeg | Nuvio's player |
+| Live TV | ISP api/channels + m3u | own backend (`/api/device/tv`, `/sports`) | ISP api/channels + m3u, Dhaka Live TV + Dhaka Sports rows |
+| Downloads / offline | no | yes (download manager, offline subtitles) | no (Nuvio) |
+| Bangla subtitles | OpenSubtitles | AI Bangla subtitles from own backend (`/api/device/subtitle-ai`) | OpenSubtitles, server .srt |
+| Anime | — | AniList/Kitsu airing schedule ("New episodes this week") | — |
+| Business | free, open data, crowd-shared server list (Cloudflare Worker) | paid subscription, device accounts, own server | free, owner's own |
+| International piracy hosts | no | yes (streamtape, voe, mixdrop, vegamovies…) | no — never add |
+
+## Worth building into our app
+1. **In-app scanning** (Janala): scan on the TV itself; links always match the network.
+2. **Player** (AsiaFun): Media3/ExoPlayer + FFmpeg extension (all audio codecs), audio/subtitle track switch,
+   playback speed, next-episode countdown, "Resume Ep N", PiP.
+3. **Downloads for offline** (AsiaFun): per-quality, Wi-Fi-only option, offline subtitles, download season.
+4. **Continue Watching, My List, Up next, history** (both).
+5. **Anime area** (AsiaFun): AniList/Kitsu metadata, "Airing now / next", "New episodes this week".
+6. **Bangla subtitles**: translate English subtitles to Bangla (needs a translation service; do it in the app).
+7. **Sports**: live sports channels row + match schedule.
+8. **Chromecast** (AsiaFun uses play-services-cast).
+9. **QR / phone pairing, voice search, Bangla UI** (Janala).
+10. **Crowd-shared server directory** (Janala, opt-in): only addresses, never passwords.
+11. **Remote config** (AsiaFun hosts.json on GitHub raw): server list / readers updated without an app update.
+
+## Data we already use
+- Janala's 1,076 known BDIX addresses → merged into `addon/bdix-list.txt` (names as labels).
+- AsiaFun's download-site watermark words (katmoviehd, vegamovies, hdhub4u, mlbd, yts, telegram notes…) →
+  `SITE_TAGS` / `dropSiteTags()` in `addon/dhaka-addon.js` (cleaner names → more TMDB matches).
+- Site patterns (public conventions, no code copied): flixhub `/watch/movie/<slug>` + `/stream/movie/<slug>`;
+  cms `view.php?id` / `tview.php?id` / `load_more_movies.php?offset`; softin `dashboard.php?session=` +
+  `player.php?session=&play=`; livetv `api/channels`; `/api/v2/movies|series|search|stream/<id>` (CircleFTP-style).
+
+## Kept for later (not used yet)
+- AsiaFun's adult-OTT name list (for a "family mode" filter that hides such titles):
+  ullu, moodx, atrangii, nuefliks, cineprime, xprime, rabbit movies, goodflix, hotshots, hotmasti, chikooflix,
+  electecity, balloons, gullugullu, voovi, shotflix, fliz, gupchup, primeshots, primeflix, kooku, hunters,
+  besharams, tadka prime, hothit, digimovieplex, eightshots, yessma, huntcinema, kangan.
+  (The owner chose not to add this filter now — offer it with profiles / kids mode in the app.)
+
+## Never copy
+- AsiaFun's extractors for international piracy file hosts (streamtape, voe, mixdrop, vidhide, …).
+- AsiaFun's backend (162.4.113.54 `/api/device/...`): their paid service; not ours to use.
+- Any code from either app: we take ideas and public URL patterns only.
+
+## MovieBox v4.0.04 (looked at December 2026)
+- A large commercial streaming platform (aoneroom / Transsion app family), not a BDIX app: all video comes from its own
+  internet CDN, so it uses mobile/broadband data, not free ISP-local speed. No BDIX code at all.
+- Remote-configured tabs (`assets/appTab.json`): Home (Fight Zone, Trending, Nollywood, Movie, TV, ShortTV, Live,
+  Anime, Kids, Education, Music, Free Novels), NovelHub, Fight Zone, Downloads, Me; a community area
+  (Explore / Images / Nearby posts).
+- Downloads with an offline manager and P2P sharing, many subtitle languages, picture-in-picture, short-drama
+  vertical player ("ShortTV"), mini-apps and games, payments (Paynicorn), very heavy ads (Mintegral, Pangle/TikTok,
+  Hisavana, AdColony, Facebook) and analytics; code protected with a packer (SecShell).
+- Worth taking as ideas: tab set chosen from the server (change rows without an app update); Kids and Fight Zone
+  (WWE/UFC) sections; Downloads tab with offline manager; PiP; "ShortTV" style vertical clips for trailers.
+- Not to take: its content, CDN, ads/trackers, payment system; nothing from its code.
+
+## xhuvom/BDIX-Media-Streaming-App "BDIX TV" v1.0 (GitHub, GPL-3.0, Aug 2026)
+- Small open-source Kotlin Android TV app (Compose for TV, Media3/ExoPlayer, OkHttp + Jsoup, Coil), ~3,300 lines.
+- Three fixed sources written into the code: DhakaFlix folder mirrors (172.16.50.7/9/12/14 `DHAKA-FLIX-N/...`),
+  CTG Fun (movie.ctgfun.com, ftp.ctgfun.com), JagoBD live TV (tokenized web pages shown in a full-screen WebView).
+- Live recursive search while browsing, OMDb (shared demo key) for posters, local SQLite index.
+- No scanning, no other servers, no merging across servers, no TMDB details, no auto updates.
+- Useful for us: its DhakaFlix/CTG Fun folder roots (added to bdix-list.txt); a clean, readable Compose-for-TV +
+  Media3 code base (GPL) to study when we build the app (GPL code may not be copied into a non-GPL app).
+
+## Sarker Net media hub (sarkernet.com/tv, an ISP portal)
+- One page per ISP that lists its own services and partner BDIX portals: SN FTP 100.100.100.6, SN Emby :8096,
+  Live TV 10.6.6.2 and 100.100.100.2, Cloud FTP 172.19.178.179, DhakaFlix 172.16.50.4, Circle (main/hd/new),
+  Discovery FTP, FTPBD, Showtime, TimePassBD, 11Plus Play, WOW Movies, Movies World, Moviehaat, CTG Movies
+  (all added to bdix-list.txt). Own "SN TV" live TV APK.
+- Idea: ISP portal pages like this are the best source of new servers; the scan already follows portal links.

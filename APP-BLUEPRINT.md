@@ -14,6 +14,8 @@ better for Bangladesh BDIX users. Written so a future Claude session can start b
 | Jellyfin/Plex | Library server, transcoding, audio/subtitle tracks, watch state | Track switching (MKV audio/subs), resume points, library view |
 | Janala (BD) | Scans BDIX servers on the device itself, many server types, live TV, voice search, QR add, Bangla UI, libVLC player, crowd-shared server list | On-device scanning (no Termux), live TV, voice/QR, Bangla-first UI, shared server directory |
 
+See `research/README.md` for what Janala and AsiaFun do (features, server types, what to take, what never to copy).
+
 ## 2. Where the current system (isp-nuvio) is already ahead
 - TMDB matching across servers: one card per title, links from every server on it, duplicate links removed.
 - Rich pages: cast photos, trailers, collections, recommendations, certification, Rotten Tomatoes/Metacritic (OMDb),

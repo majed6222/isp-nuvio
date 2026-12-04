@@ -148,8 +148,19 @@ async function h5aiList(url, out) {
   } catch (e) {}
 }
 
+// download-site / uploader watermarks in file names ("[KatmovieHD]", "www.vegamovies.nl", "Join @telegram")
+const SITE_TAGS = /movielinkbd|\bmlbd\b|vegamovies|hdhub4u|katmovie ?hd|mkvcinemas|mkvmoviespoint|moviesmod|bollyflix|psarips|\byts(?:\.[a-z]{2,3})?\b|rarbg|ftpbd|circleftp|dhakaftp|samftp|samonline|cyberftp|toonworld4all|rareanimes|tamilrockers|tamilblasters|filmyzilla|filmywap|moviesverse|9xmovies|worldfree4u|khatrimaza|skymovieshd|hdmovies4u|mkvking|pahe(?:\.(?:in|ph|li))?|justnirob|ganool|pirates?bay/i;
+function dropSiteTags(s) {
+  s = String(s);
+  // a bracket / brace / parenthesis holding a site name or a "join / visit / telegram" note
+  s = s.replace(/[\[({][^\])}]{0,60}[\])}]/g, (m) => (SITE_TAGS.test(m) || /join|visit|follow|telegram|t\.me|@|downloaded from|download from|www\.|\.(com|net|org|in|me|cc|nl|ws|to|lol)\b/i.test(m) ? ' ' : m));
+  // "www.site.xx - ", "Downloaded from site", "Join @channel"
+  s = s.replace(/\bwww\.[^\s]+\s*-?\s*/ig, ' ').replace(/\b(downloaded|download) from\s+\S+/ig, ' ').replace(/\b(join|follow|visit)\s+@?\S+/ig, (m) => (/[@.]|telegram|channel/i.test(m) ? ' ' : m));
+  s = s.replace(new RegExp('(^|[\\s._-])(' + SITE_TAGS.source + ')(?=$|[\\s._-])', 'ig'), ' ');
+  return s.replace(/\s+/g, ' ').trim() || String(s);
+}
 function cleanName(raw) {
-  let s = safeDecode(raw).replace(/\.(mkv|mp4|avi|webm|m3u8|ts|mov)$/i, '');
+  let s = dropSiteTags(safeDecode(raw)).replace(/\.(mkv|mp4|avi|webm|m3u8|ts|mov)$/i, '');
   s = s.replace(/\(\s*(?:TV[ -]?Series|Series|Movie)?[ -]*(?:19|20)\d\d[^)]*\)/ig, ' ');
   s = s.replace(/[._]+/g, ' ').replace(/-{2,}/g, ' ').replace(/\s-\s/g, ' - ');
   s = s.replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
@@ -559,7 +570,7 @@ async function scanBdix() {
     });
   } catch (e) {}
   const nameOf = (u) => names[String(u).replace(/\/$/, '').toLowerCase()] || '';
-  const skipHost = [CFG.base, FS10.files, FS10.emby].map((u) => { try { return new URL(u).host; } catch (e) { return ''; } });
+  const skipHost = [CFG.base, FS10.files, FS10.emby, 'http://dhakamovie.com/', 'http://www.dhakamovie.com/'].map((u) => { try { return new URL(u).host; } catch (e) { return ''; } });
   // servers found through links on other servers' pages last time are checked again too
   Object.keys(known).forEach((u) => { if (known[u].from) urls.push(u); });
   urls = Array.from(new Set(urls.map((u) => u.split('#')[0]).filter((u) => { try { return skipHost.indexOf(new URL(u).host) < 0; } catch (e) { return false; } })));
@@ -568,11 +579,11 @@ async function scanBdix() {
   if (!urls.length) { console.log('BDIX list not found (' + (BDIX_LIST || 'addon/bdix-list.txt') + '), skipped.'); return []; }
   console.log('Checking ' + urls.length + ' BDIX server addresses on this network (about 2 minutes)...');
   let i = 0, alive = 0;
-  do await Promise.all(Array.from({ length: 48 }, async () => {
+  do await Promise.all(Array.from({ length: 96 }, async () => {
     while (i < urls.length) {
       const u0 = urls[i++];
       const u = /\.[a-z0-9]{2,4}$|\?/i.test(u0) ? u0 : u0.replace(/\/?$/, '/');
-      const r = await peekUrl(u, 5000);
+      const r = await peekUrl(u, 3500);
       const rec = known[u] || {};
       known[u] = rec;
       if (!r) { rec.dead = Date.now(); continue; }
@@ -597,6 +608,7 @@ async function scanBdix() {
       if (rec.kind === 'web') {
         const em = await findEmby(u);
         if (em) Object.assign(rec, em);
+        rec.final = r.url || u;
         rec.site = rec.kind === 'web' && r.status === 200 && looksLikeMovieSite(rec, t);
         rec.origin = (() => { try { return new URL(r.url || u).origin + '/'; } catch (e) { return u; } })();
       }
@@ -622,7 +634,15 @@ async function scanBdix() {
   fs.writeFileSync(BDIX_FILE, JSON.stringify(known, null, 1));
   // Emby / Jellyfin servers with a public no-password user (the user their own login page offers)
   const embyNow = {};
-  Object.keys(known).forEach((u) => { const k = known[u]; if (k.kind === 'emby' && !k.dead && k.embyUser !== undefined) embyNow[k.embyBase] = k; });
+  const embyHost = {};
+  Object.keys(known).forEach((u) => {
+    const k = known[u];
+    if (k.kind !== 'emby' || k.dead || k.embyUser === undefined) return;
+    let h = k.embyBase; try { h = new URL(k.embyBase).host; } catch (e) {}
+    if (embyHost[h] && embyHost[h].length <= k.embyBase.length) return;    // the same server found through several addresses
+    if (embyHost[h]) delete embyNow[embyHost[h]];
+    embyHost[h] = k.embyBase; embyNow[k.embyBase] = k;
+  });
   const embyList = Object.keys(embyNow).map((b) => ({ kind: 'emby', url: b, base: b, user: embyNow[b].embyUser, key: keyOf(b), label: embyNow[b].name || hostLabel(b) }));
   const now = Object.keys(known).filter((u) => known[u].kind === 'listing' && !known[u].dead);
   // an address and its own sub-folder both in the list: read once (the shorter one)
@@ -657,7 +677,7 @@ function looksLikeMovieSite(rec, txt) {
   const title = ((txt.match(/<title[^>]*>([^<]*)/i) || [])[1] || '');
   if (PARKED.test(title) || /domain may be for sale/i.test(txt)) return false;
   const words = (txt.match(/\b(movies?|films?|series|tv shows?|season|episode|hollywood|bollywood|download|watch)\b/gi) || []).length;
-  return new RegExp(VIDEO_URL.source, 'i').test(txt) || MOVIE_SITE.test(title) || words >= 6;
+  return !!siteKind(txt, rec.final || '') || new RegExp(VIDEO_URL.source, 'i').test(txt) || MOVIE_SITE.test(title) || words >= 6;
 }
 // JSON answers: every object that holds a video address and a title/name gives one named video
 function jsonVideos(txt, base) {
@@ -697,13 +717,248 @@ function apiPaths(txt) {
   }
   return Array.from(out);
 }
-async function crawlWebsite(srv, add, rememberRoot) {
+// ---------- known BDIX movie-site types (same patterns the Janala app reads) ----------
+// flixhub: /movies, /tv-shows?page=N, items /watch/movie/<slug>, files /stream/movie/<slug>
+// cms:     view.php?id=N / tview.php?id=N, load_more_movies.php?offset=N, player.php / play.php pages with the files
+// softin:  dashboard.php?session=<given to the ISP's own customers>&category=N, player.php?session=..&play=ID
+// Each title is remembered, so later updates only open the new ones (at most SITE_NEW per site per run).
+function pageLinks(html, base) {
+  const out = [];
+  const re = /<a\s[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]{0,600}?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    let href; try { href = new URL(m[1].replace(/&amp;/g, '&'), base).href; } catch (e) { continue; }
+    const inner = m[2];
+    const alt = ((inner.match(/alt\s*=\s*["']([^"']+)["']/i) || [])[1] || '').trim();
+    const text = inner.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
+    out.push({ href, text, alt });
+  }
+  return out;
+}
+function videosIn(html, base) {
+  const out = new Set();
+  (String(html).match(VIDEO_URL) || []).forEach((v) => out.add(v.replace(/\\\//g, '/').replace(/\\u0026/g, '&')));
+  let m; const re = new RegExp(REL_VIDEO.source, 'gi');
+  while ((m = re.exec(html))) { try { out.add(new URL(m[1].replace(/&amp;/g, '&'), base).href); } catch (e) {} }
+  const src = /<source[^>]+src\s*=\s*["']([^"']+)["']/gi;
+  while ((m = src.exec(html))) { try { out.add(new URL(m[1].replace(/&amp;/g, '&'), base).href); } catch (e) {} }
+  jsonVideos(html, base).forEach((x) => out.add(x.url));
+  return Array.from(out);
+}
+function siteKind(html, url) {
+  if (/dashboard\.php\?session=|player\.php\?session=/i.test(html) || /dashboard\.php/i.test(url)) return 'softin';
+  if (/\/watch\/(movie|series|tv)\//i.test(html)) return 'flixhub';
+  if (/load_more_movies\.php|(?:view|tview)\.php\?id=\d+/i.test(html)) return 'cms';
+  return '';
+}
+async function crawlSiteKind(kind, srv, add, known, first) {
+  const origin = new URL(first.url || srv.url).origin;
+  const base = (first.url || srv.url);
+  const extra = { src: srv.key, srcLabel: srv.label };
+  const maxNew = parseInt(process.env.SITE_NEW || '1500', 10);
+  const until = Date.now() + parseInt(process.env.SITE_MAX_MIN || '20', 10) * 60000;
+  const items = new Map();      // ref -> { ref, title, year, type, cat }
+  let opened = 0, reused = 0, fresh = 0;
+  const idFor = (ref) => origin + '/#' + kind + '=' + encodeURIComponent(ref);
+  const keep = (ref) => { const k = known && known[enc(idFor(ref))]; return k && srcOf(k) === srv.key && ((k.files && k.files.length) || (k.eps && k.eps.length)) ? k : null; };
+  const putTitle = (it, files, eps) => {
+    const name = cleanName(tidyName(it.title)) || it.title;
+    add(it.type, idFor(it.ref), catFor(it.type, (it.cat || '') + ' ' + it.title), false, null, () => Object.assign({}, extra, { name, year: it.year || yearOf(it.title), files: files || undefined, eps: eps || undefined }));
+  };
+  const reuse = (it) => { const k = keep(it.ref); if (!k) return false; putTitle(it, k.files, k.eps); reused++; return true; };
+  // ---- 1. list the titles
+  if (kind === 'flixhub') {
+    const sections = new Map([[origin + '/movies', 'Movies'], [origin + '/tv-shows', 'TV Series']]);
+    pageLinks(first.txt, base).forEach((l) => { if (/\/(movies|tv-shows|kidztime)(\?category=[^#]*)?$/i.test(l.href) && l.text.length < 40) sections.set(l.href, l.text); });
+    const grab = (html, cat) => {
+      let n = 0;
+      pageLinks(html, base).forEach((l) => {
+        const m = l.href.match(/\/watch\/(movie|series|tv)\/([^/?#]+)/i);
+        if (!m || items.has(l.href)) return;
+        const title = (l.alt || l.text.replace(/\b(FHD|HD|4K|CAM)\b/g, '')).trim();
+        if (!title) return;
+        items.set(l.href, { ref: l.href, slug: m[2], title, year: (l.text.match(/\b(19|20)\d{2}\b/) || [])[0] || '', type: m[1].toLowerCase() === 'movie' ? 'movie' : 'series', cat });
+        n++;
+      });
+      return n;
+    };
+    grab(first.txt, '');
+    for (const [u, cat] of sections) {
+      for (let p = 1; p <= 500 && Date.now() < until; p++) {
+        const r = await peekUrl(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'page=' + p, 10000);
+        opened++;
+        if (!r || !grab(r.txt, cat)) break;
+      }
+    }
+  } else if (kind === 'cms') {
+    const grab = (html, cat) => {
+      let n = 0;
+      pageLinks(html, base).forEach((l) => {
+        const m = l.href.match(/(t?view)\.php\?id=(\d+)/i);
+        if (!m || items.has(l.href)) return;
+        const title = (l.alt || l.text.replace(/\b(19|20)\d{2}\b.*$/, '').replace(/^\s*#?\d+\s+/, '')).trim();
+        if (!title || title.length > 200) return;
+        items.set(l.href, { ref: l.href, title, year: (l.text.match(/\b(19|20)\d{2}\b/) || [])[0] || '', type: m[1].toLowerCase() === 'tview' || /tv|series|show/i.test(cat) ? 'series' : 'movie', cat });
+        n++;
+      });
+      return n;
+    };
+    grab(first.txt, '');
+    if (/load_more_movies\.php/i.test(first.txt)) {
+      for (let off = 0; off < 20000 && Date.now() < until; off += 24) {
+        const r = await peekUrl(new URL('load_more_movies.php?offset=' + off, base).href, 10000);
+        opened++;
+        if (!r || !grab(r.txt, '')) break;
+      }
+    }
+    const cats = new Map();
+    pageLinks(first.txt, base).forEach((l) => { if (l.href.indexOf(origin) === 0 && /category|tcategory|genre|type=/i.test(l.href) && l.text && l.text.length < 60) cats.set(l.href, l.text); });
+    for (const [u, cat] of cats) {
+      for (let p = 1; p <= 300 && Date.now() < until; p++) {
+        const r = await peekUrl(p === 1 ? u : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'page=' + p, 10000);
+        opened++;
+        if (!r || !grab(r.txt, cat)) break;
+      }
+    }
+  } else if (kind === 'softin') {
+    // the server gives a session code to its own customers (in its address or page); no password involved
+    const sess = ((first.url || '').match(/[?&]session=([A-Za-z0-9]{16,128})/) || first.txt.match(/[?&]session=([A-Za-z0-9]{16,128})/) || [])[1];
+    if (!sess) { console.log(srv.label + ': this site gives no session code on this network, skipped.'); return true; }
+    srv.session = sess;
+    const dash = (cat, p) => origin + '/dashboard.php?session=' + sess + '&category=' + cat + (p > 1 ? '&page=' + p : '');
+    const r0 = await peekUrl(dash(0, 1), 10000);
+    const cats = new Map();
+    pageLinks((r0 && r0.txt) || '', origin + '/').forEach((l) => { const m = l.href.match(/[?&]category=(\d+)/); if (m && m[1] !== '0') cats.set(m[1], l.text.replace(/[\d,]+$/, '').trim()); });
+    const grab = (html, cat) => {
+      let n = 0;
+      pageLinks(html, origin + '/').forEach((l) => {
+        const m = l.href.match(/player\.php\?[^#]*play=(\d+)/);
+        if (!m || items.has(m[1])) return;
+        const title = l.alt || l.text;
+        if (!title) return;
+        items.set(m[1], { ref: m[1], title, year: (title.match(/\b(19|20)\d{2}\b/) || [])[0] || '', type: /S\d{1,2}E\d|season|serial|tv show|wwe|award/i.test(title + ' ' + cat) ? 'series' : 'movie', cat });
+        n++;
+      });
+      return n;
+    };
+    grab((r0 && r0.txt) || '', 'Latest');
+    for (const [c, cat] of cats) {
+      if (/software|games?|e-?books?|anti ?virus|browser|developer|office|utility|^os$/i.test(cat)) continue;
+      for (let p = 1; p <= 400 && Date.now() < until; p++) { const r = await peekUrl(dash(c, p), 10000); opened++; if (!r || !grab(r.txt, cat)) break; }
+    }
+  }
+  console.log('  ' + srv.label + ' (' + kind + '): ' + items.size + ' titles listed');
+  // ---- 2. files for each title (titles known from last time are not opened again)
+  const todo = [];
+  items.forEach((it) => { if (!reuse(it)) todo.push(it); });
+  const work = todo.slice(0, maxNew);
+  let i = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (i < work.length && Date.now() < until) {
+      const it = work[i++];
+      let files = [], eps = [];
+      try {
+        if (kind === 'flixhub' && it.type === 'movie') {
+          files = [{ file: it.title + '.mp4', url: origin + '/stream/movie/' + it.slug }];
+        } else if (kind === 'flixhub') {
+          const r = await peekUrl(it.ref, 10000); opened++;
+          const vids = new Set(videosIn((r && r.txt) || '', it.ref));
+          (((r && r.txt) || '').match(/["'](\/stream\/[^"']+)["']/g) || []).forEach((s) => vids.add(new URL(s.slice(1, -1), it.ref).href));
+          vids.forEach((v) => { const pe = parseEpisode(safeDecode(v.split('/').pop()), v); if (pe.episode != null) eps.push({ file: safeDecode(v.split('?')[0].split('/').pop()), url: v, season: pe.season || 1, episode: pe.episode }); });
+        } else if (kind === 'cms') {
+          const r = await peekUrl(it.ref, 10000); opened++;
+          const html = (r && r.txt) || '';
+          let vids = videosIn(html, it.ref);
+          const players = pageLinks(html, it.ref).map((l) => l.href.split('#')[0]).filter((h) => /player\.php|play\.php|watch|stream/i.test(h) && h.indexOf(origin) === 0 && h !== it.ref);
+          for (const pl of Array.from(new Set(players)).slice(0, it.type === 'series' ? 60 : 4)) {
+            const pr = await peekUrl(pl, 10000); opened++;
+            const pv = videosIn((pr && pr.txt) || '', pl);
+            const q = new URL(pl).searchParams, ep = Number(q.get('ep') || q.get('episode'));
+            if (it.type === 'series' && ep && pv[0]) eps.push({ file: safeDecode(pv[0].split('?')[0].split('/').pop()), url: pv[0], season: Number(q.get('season')) || 1, episode: ep });
+            else vids = vids.concat(pv);
+          }
+          vids = Array.from(new Set(vids));
+          if (it.type === 'series' && !eps.length) vids.forEach((v) => { const f = safeDecode(v.split('?')[0].split('/').pop()); const pe = parseEpisode(f, v); if (pe.episode != null) eps.push({ file: f, url: v, season: pe.season || 1, episode: pe.episode }); });
+          if (!eps.length) files = vids.map((v) => ({ file: safeDecode(v.split('?')[0].split('/').pop()), url: v }));
+        } else if (kind === 'softin') {
+          const r = await peekUrl(origin + '/player.php?session=' + srv.session + '&play=' + it.ref, 10000); opened++;
+          const vids = videosIn((r && r.txt) || '', origin + '/');
+          if (it.type === 'series' && vids.length > 1) vids.forEach((v, k) => { const f = safeDecode(v.split('?')[0].split('/').pop()); const pe = parseEpisode(f, v); eps.push({ file: f, url: v, season: pe.season || 1, episode: pe.episode != null ? pe.episode : k + 1 }); });
+          else files = vids.map((v) => ({ file: safeDecode(v.split('?')[0].split('/').pop()), url: v }));
+        }
+      } catch (e) {}
+      if (eps.length) { it.type = 'series'; putTitle(it, null, eps); fresh++; }
+      else if (files.length) { putTitle(it, files.slice(0, 12), null); fresh++; }
+    }
+  }));
+  console.log(srv.label + ': ' + items.size + ' titles on the site, ' + fresh + ' new read, ' + reused + ' from last time' +
+    (todo.length > work.length ? ', ' + (todo.length - work.length) + ' left for next time' : '') + ' (' + opened + ' pages)');
+  return true;
+}
+
+// ---------- JSON API sites (CircleFTP / CyberFTP / DhakaFlix style: /api/v2/movies, /api/v2/stream/<id>) ----------
+// The exact answers of these servers are not known yet, so the reader is careful: it reads whatever list it gets,
+// and keeps a short sample of each answer in ~/dhaka-api-samples.txt (copied to status/ for Claude to check).
+const API_SAMPLES = path.join(path.dirname(CFG.indexFile), 'dhaka-api-samples.txt');
+function apiSample(label, url, txt) {
+  try { fs.appendFileSync(API_SAMPLES, '===== ' + new Date().toISOString() + ' ' + label + ' ' + url.replace(/(api_key|token|session)=[^&]+/ig, '$1=HIDDEN') + '\n' + String(txt || '').slice(0, 1500).replace(/(api_key|token|session)["'=:]+\s*["']?[A-Za-z0-9._-]{8,}/ig, '$1=HIDDEN') + '\n\n'); } catch (e) {}
+}
+const listOf = (j) => (Array.isArray(j) ? j : (j && (j.data || j.results || j.items || j.movies || j.posts || j.content || (j.data && j.data.items))) || []);
+async function crawlApiV2(srv, add, origin) {
+  const probe = await peekUrl(origin + '/api/v2/movies?page=1', 10000);
+  apiSample(srv.label, origin + '/api/v2/movies?page=1', probe && probe.txt);
+  let j0; try { j0 = probe && probe.status === 200 ? JSON.parse(probe.txt) : null; } catch (e) { j0 = null; }
+  if (!listOf(j0).length) return false;
+  console.log('  ' + srv.label + ': reading its /api/v2 list');
+  const extra = { src: srv.key, srcLabel: srv.label };
+  const until = Date.now() + 20 * 60000;
+  let n = 0, pages = 0;
+  for (const kind of ['movies', 'series']) {
+    for (let p = 1; p <= 400 && Date.now() < until; p++) {
+      const r = p === 1 && kind === 'movies' ? probe : await peekUrl(origin + '/api/v2/' + kind + '?page=' + p, 10000);
+      pages++;
+      let j; try { j = r && r.status === 200 ? JSON.parse(r.txt) : null; } catch (e) { j = null; }
+      if (p === 1 && kind === 'series') apiSample(srv.label, origin + '/api/v2/series?page=1', r && r.txt);
+      const items = listOf(j);
+      if (!items.length) break;
+      items.forEach((it) => {
+        const id = it.id || it._id || it.slug;
+        const title = it.title || it.name;
+        if (!id || !title) return;
+        const year = String(it.year || it.release_year || it.releaseYear || it.release_date || '').slice(0, 4);
+        const named = jsonVideos(JSON.stringify(it), origin + '/');
+        const isTv = kind === 'series' || /series|tv/i.test(String(it.type || it.category || ''));
+        const files = named.length ? named.map((x) => ({ file: safeDecode(x.url.split('?')[0].split('/').pop()), url: x.url }))
+          : [{ file: title + (year ? ' ' + year : '') + '.mkv', url: origin + '/api/v2/stream/' + id }];
+        const tmdb = parseInt(it.tmdb_id || it.tmdbId || it.tmdb, 10) || 0;
+        if (isTv) {
+          const eps = [];
+          files.forEach((f, k) => { const pe = parseEpisode(f.file, f.url); if (pe.episode != null) eps.push({ file: f.file, url: f.url, season: pe.season || 1, episode: pe.episode }); });
+          if (!eps.length) return;      // episodes of this kind of list are not known yet: see the samples
+          add('series', origin + '/#api=' + encodeURIComponent(id), catFor('series', title + ' ' + (it.category || '')), false, null, (e) => { if (tmdb && !e.tid) e.tid = tmdb; return Object.assign({}, extra, { name: title, year, eps, tmdbHint: tmdb || undefined }); });
+        } else {
+          add('movie', origin + '/#api=' + encodeURIComponent(id), catFor('movie', title + ' ' + (it.category || '')), false, null, (e) => { if (tmdb && !e.tid) e.tid = tmdb; return Object.assign({}, extra, { name: title, year, files, tmdbHint: tmdb || undefined }); });
+        }
+        n++;
+      });
+    }
+  }
+  console.log(srv.label + ': ' + n + ' titles from its API (' + pages + ' pages)');
+  return true;
+}
+
+async function crawlWebsite(srv, add, rememberRoot, known) {
   const start = srv.url;
   let origin;
   try { origin = new URL(start).origin; } catch (e) { return false; }
   const first = await peekUrl(start, 10000);
   if (!first || first.status >= 400) { console.log(srv.label + ': no answer now, its titles from last time are kept.'); return false; }
   console.log('Reading website ' + srv.label + ' ...');
+  if (/circleftp|cyberftp|dflix|dhakaflix/i.test(srv.url + ' ' + srv.label) || /\/api\/v2\//.test(first.txt)) {
+    if (await crawlApiV2(srv, add, origin)) return true;
+  }
+  const kind = siteKind(first.txt, first.url || start);
+  if (kind) return crawlSiteKind(kind, srv, add, known, first);
   // limits, so one big or useless site cannot hold up the whole update:
   // at most 600 pages / 8 minutes per site; give up after 120 pages without a single video link
   const maxPages = parseInt(process.env.WEB_MAX_PAGES || '600', 10);
@@ -964,7 +1219,28 @@ function linkMirrors() {
   return n;
 }
 
-async function buildIndex(incremental) {
+// posters and details for titles that have none yet, then the weekly second try
+async function postersPhase() {
+    // posters, a few at a time
+  const todo = index.filter((e) => !e.posterTried && !e.dup);
+  let i = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (i < todo.length) { const e = todo[i++]; await tmdbPoster(e); e.retryAt = Date.now(); if (i % 200 === 0) { save(); console.log('  posters: ' + i + ' / ' + todo.length); } }
+  }));
+  // titles still without a poster: try again once a week (new films reach TMDB / IMDb later), 300 per run
+  const week = 7 * 24 * 3600 * 1000;
+  const again = index.filter((e) => !e.poster && !e.dup && e.posterTried && Date.now() - (e.retryAt || 0) > week).slice(0, 300);
+  if (again.length) {
+    console.log('Looking again for posters and details of ' + again.length + ' titles...');
+    let j = 0, got = 0;
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (j < again.length) { const e = again[j++]; await tmdbPoster(e); e.retryAt = Date.now(); if (e.poster) got++; }
+    }));
+    console.log('Found ' + got + ' more.');
+  }
+}
+
+async function buildIndex(incremental, skipPosters) {
   if (state.crawling) return;
   state.crawling = true; state.started = Date.now(); state.error = '';
   const fresh = {};
@@ -1012,7 +1288,7 @@ async function buildIndex(incremental) {
       for (const srv of list) {
         try {
           const ok = srv.kind === 'emby' ? await crawlEmbyGeneric(srv, add)
-            : srv.kind === 'site' ? await crawlWebsite(srv, add, rememberRoot)
+            : srv.kind === 'site' ? await crawlWebsite(srv, add, rememberRoot, incremental ? byId : null)
             : await crawlGeneric(srv, add, incremental ? byId : null);
           if (ok) done.add(srv.key);
         } catch (err) { console.log(srv.label + ': ' + (err.message || err)); }
@@ -1027,23 +1303,7 @@ async function buildIndex(incremental) {
     }
     const items = Object.values(fresh);
     if (items.length) { index = items; byId = fresh; linkMirrors(); save(); }
-    // posters, a few at a time
-    const todo = index.filter((e) => !e.posterTried && !e.dup);
-    let i = 0;
-    await Promise.all(Array.from({ length: 8 }, async () => {
-      while (i < todo.length) { const e = todo[i++]; await tmdbPoster(e); if (i % 200 === 0) { save(); console.log('  posters: ' + i + ' / ' + todo.length); } }
-    }));
-    // titles still without a poster: try again once a week (new films reach TMDB / IMDb later), 300 per run
-    const week = 7 * 24 * 3600 * 1000;
-    const again = index.filter((e) => !e.poster && !e.dup && e.posterTried && Date.now() - (e.retryAt || 0) > week).slice(0, 300);
-    if (again.length) {
-      console.log('Looking again for posters and details of ' + again.length + ' titles...');
-      let j = 0, got = 0;
-      await Promise.all(Array.from({ length: 6 }, async () => {
-        while (j < again.length) { const e = again[j++]; await tmdbPoster(e); e.retryAt = Date.now(); if (e.poster) got++; }
-      }));
-      console.log('Found ' + got + ' more.');
-    }
+    if (!skipPosters) await postersPhase();
     linkMirrors();
     save();
   } catch (e) { state.error = String(e.message || e); }
@@ -1683,6 +1943,10 @@ async function writeLive(outDir, w) {
   metas.sort((a, b) => a.name.localeCompare(b.name));
   w('catalog/tv/dm-live.json', { metas });
   Array.from(cats).forEach((g) => w('catalog/tv/dm-live/genre=' + g.replace(/[\/]/g, '-') + '.json', { metas: metas.filter((m) => m.genres[0] === g) }));
+  // a separate Sports row: sports / cricket / football channels from every live server
+  const SPORT = /sport|cricket|football|soccer|\bt ?sports\b|\bgtv\b|gazi tv|ptv sports|star sports|sony (ten|six|sports)|willow|bein|eurosport|ten sports|a ?sports|fifa|wwe|nba|ipl|bpl|\bespn\b|sky sports|fox sports|dazn|setanta/i;
+  const sports = metas.filter((m) => SPORT.test(m.name + ' ' + (m.genres || []).join(' ')));
+  w('catalog/tv/dm-sports.json', { metas: sports });
   return { type: 'tv', id: 'dm-live', name: 'Dhaka Live TV', extra: [{ name: 'genre', options: Array.from(cats).map((g) => g.replace(/[\\/]/g, '-')).sort(), isRequired: false }] };
 }
 
@@ -1709,7 +1973,11 @@ async function exportSite(outDir) {
   const man = manifest();
   man.catalogs.forEach((c) => { c.extra = c.extra.filter((x) => x.name !== 'search'); });   // a static site cannot search
   const live = await writeLive(outDir, w);
-  if (live) { man.catalogs.unshift(live); man.types = man.types.concat(['tv']); man.idPrefixes = man.idPrefixes.concat(['dmtv.']); }
+  if (live) {
+    man.catalogs.unshift(live);
+    if (fs.existsSync(path.join(outDir, 'catalog/tv/dm-sports.json')) && JSON.parse(fs.readFileSync(path.join(outDir, 'catalog/tv/dm-sports.json'), 'utf8')).metas.length) man.catalogs.unshift({ type: 'tv', id: 'dm-sports', name: 'Dhaka Sports', extra: [] });
+    man.types = man.types.concat(['tv']); man.idPrefixes = man.idPrefixes.concat(['dmtv.']);
+  }
   w('manifest.json', man);
   // catalog pages
   for (const c of man.catalogs) {
@@ -1796,6 +2064,12 @@ async function exportSite(outDir) {
   await Promise.all(Array.from({ length: CFG.parallel }, one));
   writeSearch();
   writeLinks(outDir, fullIndex);
+  // Emby / Jellyfin servers with a public no-password user: the plugin searches them live on your network
+  try {
+    const kb = loadBdix(), list = {};
+    Object.keys(kb).forEach((u) => { const k = kb[u]; if (k.kind === 'emby' && k.embyBase && k.embyUser !== undefined) list[k.embyBase] = { base: k.embyBase, user: k.embyUser, name: k.name || hostLabel(k.embyBase) }; });
+    w('servers.json', { emby: Object.values(list) });
+  } catch (e) {}
   index = fullIndex; save();
   console.log('Finished. ' + total + ' titles written to ' + outDir);
 }
@@ -1968,29 +2242,39 @@ if (process.argv[2] === 'why') {
   console.log('Finished. ' + n + ' stream files checked, ' + changed + ' changed.');
   process.exit(0);
 } else if (process.argv[2] === 'update') {
-  // one command: look for new titles, export them, and upload to GitHub
+  // one command, two steps: 1) new servers and links -> GitHub at once (you can watch within minutes),
+  // 2) posters and details for the new titles -> GitHub again
   const out = process.argv[3] || 'site';
   loadIndex();
+  const { execSync } = require('child_process');
+  const upload = (msg) => {
+    if (process.argv[4] === 'nopush') return;
+    const run = (c, cwd) => { try { console.log('> ' + c); execSync(c, { cwd, stdio: 'inherit' }); return true; } catch (err) { return false; } };
+    let top;
+    try { top = execSync('git rev-parse --show-toplevel', { cwd: path.resolve(out) }).toString().trim(); } catch (err) { console.log('The folder ' + out + ' is not inside a git repository, so nothing was uploaded.'); return; }
+    run('git add -A', top);
+    run('git commit -q -m "' + msg + '"', top);
+    run('git pull --no-rebase --no-edit', top);
+    console.log(run('git push', top) ? 'Uploaded (' + msg + '). Wait about a minute, then open Nuvio.' : 'Upload failed. Run: cd ' + top + ' and then git push');
+  };
   (async () => {
     console.log('Looking for new titles on the server...');
-    await buildIndex(true);
+    await buildIndex(true, true);
     console.log('Titles in list: ' + index.length + '. New since last time: ' + (state.newCount || 0));
     if (state.error) console.log('Note: ' + state.error);
+    console.log('Step 1 of 2: links');
+    await exportSite(out);
+    upload('update links');
+    const waiting = index.filter((e) => !e.posterTried && !e.dup).length;
+    console.log('Step 2 of 2: posters and details (' + waiting + ' new titles)');
+    await postersPhase();
+    linkMirrors(); save();
     if (state.newCount && await haveFfprobe()) {
       console.log('Checking the audio tracks of the new titles...');
       await probeTitles(index.filter((e) => e.added && Date.now() - e.added < 6 * 3600 * 1000));
     }
     await exportSite(out);
-    if (process.argv[4] !== 'nopush') {
-      const { execSync } = require('child_process');
-      const run = (c, cwd) => { try { console.log('> ' + c); execSync(c, { cwd, stdio: 'inherit' }); return true; } catch (err) { return false; } };
-      let top;
-      try { top = execSync('git rev-parse --show-toplevel', { cwd: path.resolve(out) }).toString().trim(); } catch (err) { console.log('The folder ' + out + ' is not inside a git repository, so nothing was uploaded.'); process.exit(0); }
-      run('git add -A', top);
-      run('git commit -m "update titles"', top);
-      run('git pull --no-rebase --no-edit', top);
-      console.log(run('git push', top) ? 'Uploaded. Wait about a minute, then open Nuvio.' : 'Upload failed. Run: cd ' + top + ' and then git push');
-    }
+    upload('update posters');
     process.exit(0);
   })();
 } else if (process.argv[2] === 'export') {

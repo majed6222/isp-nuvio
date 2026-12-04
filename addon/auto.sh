@@ -15,6 +15,10 @@ trap 'rm -rf "$LOCKD"' EXIT
 
 NET=$(curl -s -m 15 https://ipinfo.io/org 2>/dev/null | tr -d '\r\n')
 [ -z "$NET" ] && { echo "No internet right now; will try again later."; exit 0; }
+# mobile data (Grameenphone, Robi/Airtel, Banglalink, Teletalk): BDIX servers do not open there and it costs data
+if echo "$NET" | grep -qiE "grameenphone|robi|axiata|airtel|banglalink|teletalk|orascom"; then
+  echo "On mobile data ($NET): no update. It runs again on Wi-Fi."; exit 0
+fi
 LAST_NET=$(sed -n 1p "$STATE" 2>/dev/null)
 LAST_RUN=$(sed -n 2p "$STATE" 2>/dev/null)
 NOW=$(date +%s)
@@ -64,6 +68,7 @@ mkdir -p "$HOME/repo/status"
   grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
 } | sed -E 's/(api_key|token|Token)=[^ &"]+/\1=HIDDEN/g' > "$HOME/repo/status/last-run.txt"
 cp "$HOME/repo/status/last-run.txt" "$HOME/repo/status/run-$(date '+%a').txt"
+[ -f "$HOME/dhaka-api-samples.txt" ] && tail -n 300 "$HOME/dhaka-api-samples.txt" > "$HOME/repo/status/api-samples.txt"
 (cd "$HOME/repo" && git add status && git commit -q -m "auto run report" && git pull -q --no-rebase --no-edit && git push -q) >/dev/null 2>&1
 
 # keep the log small

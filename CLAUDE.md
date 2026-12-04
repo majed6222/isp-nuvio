@@ -31,12 +31,21 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   identical links. Cards of TMDB-matched titles carry the IMDb id (tt…) so Nuvio opens its rich page and asks the
   network-aware plugin for links (Vercel env CARD_IDS=dm turns this off). Env ADDON_STREAMS=plugin would hide addon
   links for plugin-covered titles.
+- Known BDIX site types read like Janala: flixhub (/watch/movie/…), cms (view.php?id / load_more_movies.php),
+  softin (dashboard.php?session= given to the ISP's customers); titles remembered, ≤1500 new per site per run.
+- /api/v2 sites (CircleFTP/CyberFTP/DhakaFlix style) read through their JSON list; answers sampled to
+  ~/dhaka-api-samples.txt → status/api-samples.txt (check these to finish that reader). SITE_TAGS cleans names.
+- Live TV also writes a "Dhaka Sports" row (sports channels).
+- auto.sh skips mobile data (Grameenphone/Robi/Airtel/Banglalink/Teletalk); owner turns Wi-Fi off at night.
 - Website spider also reads JSON data answers / Next.js __NEXT_DATA__ and the api/.json/.php addresses found in the
   site's scripts (sites that draw pages with JavaScript).
 - Every auto run pushes `status/last-run.txt` (+ `status/run-<Day>.txt`): counts, server names, problems — read it
   to check real results before asking the owner for screenshots.
 - `providers/isp-server.js` + `manifest.json` — Nuvio local scraper "ISP Local Server" (runs on the device): reads
-  links/<tmdb>.json, checks which servers and files answer on the current network, shows only those. TMDB key
+  links/<tmdb>.json, checks which servers and files answer on the current network, shows only those; also searches
+  live (by TMDB id) the Emby/Jellyfin servers in docs/servers.json that answer here (token made on the device).
+- update runs in two steps: 1) crawl + links → push ("update links"), 2) posters/details → push ("update posters").
+  Scan: 96 at a time, 3.5 s timeout. Website reader: ≤600 pages / 8 min per site, stops after 120 pages without videos. TMDB key
   18c5a939865f2d093d1bcda9b234b58b must always stay in it.
 
 ## Rules
@@ -46,4 +55,5 @@ push to GitHub yourself, and keep anything they must do to a single short step.
 - Commit with the attribution lines from the session; push with `git -c push.negotiate=true push`.
 
 ## Next big project
-See `APP-BLUEPRINT.md`: the owner's own movie app (Nuvio + Stremio + Cloudstream + Netflix + Janala in one).
+See `APP-BLUEPRINT.md`: the owner's own movie app (Nuvio + Stremio + Cloudstream + Netflix + Janala in one),
+and `research/README.md` (Janala + AsiaFun findings).
