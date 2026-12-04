@@ -579,11 +579,11 @@ async function scanBdix() {
   if (!urls.length) { console.log('BDIX list not found (' + (BDIX_LIST || 'addon/bdix-list.txt') + '), skipped.'); return []; }
   console.log('Checking ' + urls.length + ' BDIX server addresses on this network (about 2 minutes)...');
   let i = 0, alive = 0;
-  do await Promise.all(Array.from({ length: 96 }, async () => {
+  do await Promise.all(Array.from({ length: 64 }, async () => {
     while (i < urls.length) {
       const u0 = urls[i++];
       const u = /\.[a-z0-9]{2,4}$|\?/i.test(u0) ? u0 : u0.replace(/\/?$/, '/');
-      const r = await peekUrl(u, 3500);
+      const r = await peekUrl(u, 5000);
       const rec = known[u] || {};
       known[u] = rec;
       if (!r) { rec.dead = Date.now(); continue; }
@@ -1938,6 +1938,26 @@ async function readChannels(src) {
     }
   }
   if (txt && !txt.trimStart().startsWith('#EXTM3U')) {
+    // a player page whose channel list is written inside its own scripts (video.js playlist: name + src .m3u8)
+    const scriptTexts = [txt];
+    { const sre0 = /<script[^>]+src\s*=\s*["']([^"']+)["']/gi; let s0; const got = new Set();
+      while ((s0 = sre0.exec(txt)) && got.size < 10) { try { const su = new URL(s0[1], base).href; if (!got.has(su)) { got.add(su); const js = await getText(su); if (js) scriptTexts.push(js); } } catch (e) {} } }
+    const fromJs = [];
+    scriptTexts.forEach((js) => {
+      // objects with up to one level of nested objects ({name:'..', sources:[{src:'..m3u8'}], thumbnail:[{..}]})
+      const re = /\{(?:[^{}]|\{[^{}]*\})*\}/g;
+      let m;
+      while ((m = re.exec(js)) && fromJs.length < 3000) {
+        const block = m[0];
+        if (block.length > 4000 || !/\.m3u8/.test(block)) continue;
+        const url = (block.match(/["'`]([^"'`\s]+\.m3u8[^"'`\s]*)["'`]/) || [])[1];
+        const name = (block.match(/(?:name|title|label|channel(?:_?name)?)\s*[:=]\s*["'`]([^"'`]{1,80})["'`]/i) || [])[1];
+        const logo = (block.match(/(?:thumbnail|poster|logo|image|img)[^"'`]{0,40}["'`]([^"'`\s]+\.(?:png|jpe?g|webp|gif|svg))["'`]/i) || [])[1];
+        const cat = (block.match(/(?:category|group|genre)\s*[:=]\s*["'`]([^"'`]{1,40})["'`]/i) || [])[1];
+        if (url && name) fromJs.push({ name: name.trim(), url: abs(url), logo: logo ? abs(logo) : '', cat: (cat || 'Live TV').trim() });
+      }
+    });
+    if (fromJs.length >= 2) return fromJs;
     // a live TV page drawn by JavaScript: look in its scripts for the data address that lists the channels
     const seen = new Set();
     const cands = apiPaths(txt);
