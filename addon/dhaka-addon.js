@@ -148,8 +148,19 @@ async function h5aiList(url, out) {
   } catch (e) {}
 }
 
+// download-site / uploader watermarks in file names ("[KatmovieHD]", "www.vegamovies.nl", "Join @telegram")
+const SITE_TAGS = /movielinkbd|\bmlbd\b|vegamovies|hdhub4u|katmovie ?hd|mkvcinemas|mkvmoviespoint|moviesmod|bollyflix|psarips|\byts(?:\.[a-z]{2,3})?\b|rarbg|ftpbd|circleftp|dhakaftp|samftp|samonline|cyberftp|toonworld4all|rareanimes|tamilrockers|tamilblasters|filmyzilla|filmywap|moviesverse|9xmovies|worldfree4u|khatrimaza|skymovieshd|hdmovies4u|mkvking|pahe(?:\.(?:in|ph|li))?|justnirob|ganool|pirates?bay/i;
+function dropSiteTags(s) {
+  s = String(s);
+  // a bracket / brace / parenthesis holding a site name or a "join / visit / telegram" note
+  s = s.replace(/[\[({][^\])}]{0,60}[\])}]/g, (m) => (SITE_TAGS.test(m) || /join|visit|follow|telegram|t\.me|@|downloaded from|download from|www\.|\.(com|net|org|in|me|cc|nl|ws|to|lol)\b/i.test(m) ? ' ' : m));
+  // "www.site.xx - ", "Downloaded from site", "Join @channel"
+  s = s.replace(/\bwww\.[^\s]+\s*-?\s*/ig, ' ').replace(/\b(downloaded|download) from\s+\S+/ig, ' ').replace(/\b(join|follow|visit)\s+@?\S+/ig, (m) => (/[@.]|telegram|channel/i.test(m) ? ' ' : m));
+  s = s.replace(new RegExp('(^|[\\s._-])(' + SITE_TAGS.source + ')(?=$|[\\s._-])', 'ig'), ' ');
+  return s.replace(/\s+/g, ' ').trim() || String(s);
+}
 function cleanName(raw) {
-  let s = safeDecode(raw).replace(/\.(mkv|mp4|avi|webm|m3u8|ts|mov)$/i, '');
+  let s = dropSiteTags(safeDecode(raw)).replace(/\.(mkv|mp4|avi|webm|m3u8|ts|mov)$/i, '');
   s = s.replace(/\(\s*(?:TV[ -]?Series|Series|Movie)?[ -]*(?:19|20)\d\d[^)]*\)/ig, ' ');
   s = s.replace(/[._]+/g, ' ').replace(/-{2,}/g, ' ').replace(/\s-\s/g, ' - ');
   s = s.replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
@@ -885,6 +896,57 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   return true;
 }
 
+// ---------- JSON API sites (CircleFTP / CyberFTP / DhakaFlix style: /api/v2/movies, /api/v2/stream/<id>) ----------
+// The exact answers of these servers are not known yet, so the reader is careful: it reads whatever list it gets,
+// and keeps a short sample of each answer in ~/dhaka-api-samples.txt (copied to status/ for Claude to check).
+const API_SAMPLES = path.join(path.dirname(CFG.indexFile), 'dhaka-api-samples.txt');
+function apiSample(label, url, txt) {
+  try { fs.appendFileSync(API_SAMPLES, '===== ' + new Date().toISOString() + ' ' + label + ' ' + url.replace(/(api_key|token|session)=[^&]+/ig, '$1=HIDDEN') + '\n' + String(txt || '').slice(0, 1500).replace(/(api_key|token|session)["'=:]+\s*["']?[A-Za-z0-9._-]{8,}/ig, '$1=HIDDEN') + '\n\n'); } catch (e) {}
+}
+const listOf = (j) => (Array.isArray(j) ? j : (j && (j.data || j.results || j.items || j.movies || j.posts || j.content || (j.data && j.data.items))) || []);
+async function crawlApiV2(srv, add, origin) {
+  const probe = await peekUrl(origin + '/api/v2/movies?page=1', 10000);
+  apiSample(srv.label, origin + '/api/v2/movies?page=1', probe && probe.txt);
+  let j0; try { j0 = probe && probe.status === 200 ? JSON.parse(probe.txt) : null; } catch (e) { j0 = null; }
+  if (!listOf(j0).length) return false;
+  console.log('  ' + srv.label + ': reading its /api/v2 list');
+  const extra = { src: srv.key, srcLabel: srv.label };
+  const until = Date.now() + 20 * 60000;
+  let n = 0, pages = 0;
+  for (const kind of ['movies', 'series']) {
+    for (let p = 1; p <= 400 && Date.now() < until; p++) {
+      const r = p === 1 && kind === 'movies' ? probe : await peekUrl(origin + '/api/v2/' + kind + '?page=' + p, 10000);
+      pages++;
+      let j; try { j = r && r.status === 200 ? JSON.parse(r.txt) : null; } catch (e) { j = null; }
+      if (p === 1 && kind === 'series') apiSample(srv.label, origin + '/api/v2/series?page=1', r && r.txt);
+      const items = listOf(j);
+      if (!items.length) break;
+      items.forEach((it) => {
+        const id = it.id || it._id || it.slug;
+        const title = it.title || it.name;
+        if (!id || !title) return;
+        const year = String(it.year || it.release_year || it.releaseYear || it.release_date || '').slice(0, 4);
+        const named = jsonVideos(JSON.stringify(it), origin + '/');
+        const isTv = kind === 'series' || /series|tv/i.test(String(it.type || it.category || ''));
+        const files = named.length ? named.map((x) => ({ file: safeDecode(x.url.split('?')[0].split('/').pop()), url: x.url }))
+          : [{ file: title + (year ? ' ' + year : '') + '.mkv', url: origin + '/api/v2/stream/' + id }];
+        const tmdb = parseInt(it.tmdb_id || it.tmdbId || it.tmdb, 10) || 0;
+        if (isTv) {
+          const eps = [];
+          files.forEach((f, k) => { const pe = parseEpisode(f.file, f.url); if (pe.episode != null) eps.push({ file: f.file, url: f.url, season: pe.season || 1, episode: pe.episode }); });
+          if (!eps.length) return;      // episodes of this kind of list are not known yet: see the samples
+          add('series', origin + '/#api=' + encodeURIComponent(id), catFor('series', title + ' ' + (it.category || '')), false, null, (e) => { if (tmdb && !e.tid) e.tid = tmdb; return Object.assign({}, extra, { name: title, year, eps, tmdbHint: tmdb || undefined }); });
+        } else {
+          add('movie', origin + '/#api=' + encodeURIComponent(id), catFor('movie', title + ' ' + (it.category || '')), false, null, (e) => { if (tmdb && !e.tid) e.tid = tmdb; return Object.assign({}, extra, { name: title, year, files, tmdbHint: tmdb || undefined }); });
+        }
+        n++;
+      });
+    }
+  }
+  console.log(srv.label + ': ' + n + ' titles from its API (' + pages + ' pages)');
+  return true;
+}
+
 async function crawlWebsite(srv, add, rememberRoot, known) {
   const start = srv.url;
   let origin;
@@ -892,6 +954,9 @@ async function crawlWebsite(srv, add, rememberRoot, known) {
   const first = await peekUrl(start, 10000);
   if (!first || first.status >= 400) { console.log(srv.label + ': no answer now, its titles from last time are kept.'); return false; }
   console.log('Reading website ' + srv.label + ' ...');
+  if (/circleftp|cyberftp|dflix|dhakaflix/i.test(srv.url + ' ' + srv.label) || /\/api\/v2\//.test(first.txt)) {
+    if (await crawlApiV2(srv, add, origin)) return true;
+  }
   const kind = siteKind(first.txt, first.url || start);
   if (kind) return crawlSiteKind(kind, srv, add, known, first);
   // limits, so one big or useless site cannot hold up the whole update:
@@ -1878,6 +1943,10 @@ async function writeLive(outDir, w) {
   metas.sort((a, b) => a.name.localeCompare(b.name));
   w('catalog/tv/dm-live.json', { metas });
   Array.from(cats).forEach((g) => w('catalog/tv/dm-live/genre=' + g.replace(/[\/]/g, '-') + '.json', { metas: metas.filter((m) => m.genres[0] === g) }));
+  // a separate Sports row: sports / cricket / football channels from every live server
+  const SPORT = /sport|cricket|football|soccer|\bt ?sports\b|\bgtv\b|gazi tv|ptv sports|star sports|sony (ten|six|sports)|willow|bein|eurosport|ten sports|a ?sports|fifa|wwe|nba|ipl|bpl|\bespn\b|sky sports|fox sports|dazn|setanta/i;
+  const sports = metas.filter((m) => SPORT.test(m.name + ' ' + (m.genres || []).join(' ')));
+  w('catalog/tv/dm-sports.json', { metas: sports });
   return { type: 'tv', id: 'dm-live', name: 'Dhaka Live TV', extra: [{ name: 'genre', options: Array.from(cats).map((g) => g.replace(/[\\/]/g, '-')).sort(), isRequired: false }] };
 }
 
@@ -1904,7 +1973,11 @@ async function exportSite(outDir) {
   const man = manifest();
   man.catalogs.forEach((c) => { c.extra = c.extra.filter((x) => x.name !== 'search'); });   // a static site cannot search
   const live = await writeLive(outDir, w);
-  if (live) { man.catalogs.unshift(live); man.types = man.types.concat(['tv']); man.idPrefixes = man.idPrefixes.concat(['dmtv.']); }
+  if (live) {
+    man.catalogs.unshift(live);
+    if (fs.existsSync(path.join(outDir, 'catalog/tv/dm-sports.json')) && JSON.parse(fs.readFileSync(path.join(outDir, 'catalog/tv/dm-sports.json'), 'utf8')).metas.length) man.catalogs.unshift({ type: 'tv', id: 'dm-sports', name: 'Dhaka Sports', extra: [] });
+    man.types = man.types.concat(['tv']); man.idPrefixes = man.idPrefixes.concat(['dmtv.']);
+  }
   w('manifest.json', man);
   // catalog pages
   for (const c of man.catalogs) {

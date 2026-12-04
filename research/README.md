@@ -1,0 +1,52 @@
+# Research: other Bangladesh movie apps (for the owner's future app)
+
+Notes from looking inside two apps the owner shared (December 2026). What they do, what is worth building
+into our own app (see `../APP-BLUEPRINT.md`), and what we must not copy.
+
+| | Janala (v-, Capacitor web app) | AsiaFun v2.8.0 (Kotlin, Cloudstream fork) | Ours today (Nuvio + addon + Termux engine) |
+|---|---|---|---|
+| Scans BDIX on the device | yes, in the app, 1–2 min | partly (built-in providers) | phone Termux, automatic every 30 min |
+| Server types | autoindex, h5ai, emby, jellyfin, cms, flixhub, softin, portal, livetv, m3u | CircleFTP / CyberFTP / DhakaFlix / Dhaka FTP providers, emby/jellyfin, folder listings | all Janala types + generic website spider + JSON/API sites + /api/v2 sites |
+| Metadata | Cinemeta | TMDB, AniList, Kitsu | TMDB + Cinemeta + IMDb + OMDb, cast photos, trailers, collections |
+| Same title on many servers | per server | per provider | one card, every server's links, duplicates hidden |
+| Player | libVLC (native plugin) | Media3/ExoPlayer + FFmpeg | Nuvio's player |
+| Live TV | ISP api/channels + m3u | own backend (`/api/device/tv`, `/sports`) | ISP api/channels + m3u, Dhaka Live TV + Dhaka Sports rows |
+| Downloads / offline | no | yes (download manager, offline subtitles) | no (Nuvio) |
+| Bangla subtitles | OpenSubtitles | AI Bangla subtitles from own backend (`/api/device/subtitle-ai`) | OpenSubtitles, server .srt |
+| Anime | — | AniList/Kitsu airing schedule ("New episodes this week") | — |
+| Business | free, open data, crowd-shared server list (Cloudflare Worker) | paid subscription, device accounts, own server | free, owner's own |
+| International piracy hosts | no | yes (streamtape, voe, mixdrop, vegamovies…) | no — never add |
+
+## Worth building into our app
+1. **In-app scanning** (Janala): scan on the TV itself; links always match the network.
+2. **Player** (AsiaFun): Media3/ExoPlayer + FFmpeg extension (all audio codecs), audio/subtitle track switch,
+   playback speed, next-episode countdown, "Resume Ep N", PiP.
+3. **Downloads for offline** (AsiaFun): per-quality, Wi-Fi-only option, offline subtitles, download season.
+4. **Continue Watching, My List, Up next, history** (both).
+5. **Anime area** (AsiaFun): AniList/Kitsu metadata, "Airing now / next", "New episodes this week".
+6. **Bangla subtitles**: translate English subtitles to Bangla (needs a translation service; do it in the app).
+7. **Sports**: live sports channels row + match schedule.
+8. **Chromecast** (AsiaFun uses play-services-cast).
+9. **QR / phone pairing, voice search, Bangla UI** (Janala).
+10. **Crowd-shared server directory** (Janala, opt-in): only addresses, never passwords.
+11. **Remote config** (AsiaFun hosts.json on GitHub raw): server list / readers updated without an app update.
+
+## Data we already use
+- Janala's 1,076 known BDIX addresses → merged into `addon/bdix-list.txt` (names as labels).
+- AsiaFun's download-site watermark words (katmoviehd, vegamovies, hdhub4u, mlbd, yts, telegram notes…) →
+  `SITE_TAGS` / `dropSiteTags()` in `addon/dhaka-addon.js` (cleaner names → more TMDB matches).
+- Site patterns (public conventions, no code copied): flixhub `/watch/movie/<slug>` + `/stream/movie/<slug>`;
+  cms `view.php?id` / `tview.php?id` / `load_more_movies.php?offset`; softin `dashboard.php?session=` +
+  `player.php?session=&play=`; livetv `api/channels`; `/api/v2/movies|series|search|stream/<id>` (CircleFTP-style).
+
+## Kept for later (not used yet)
+- AsiaFun's adult-OTT name list (for a "family mode" filter that hides such titles):
+  ullu, moodx, atrangii, nuefliks, cineprime, xprime, rabbit movies, goodflix, hotshots, hotmasti, chikooflix,
+  electecity, balloons, gullugullu, voovi, shotflix, fliz, gupchup, primeshots, primeflix, kooku, hunters,
+  besharams, tadka prime, hothit, digimovieplex, eightshots, yessma, huntcinema, kangan.
+  (The owner chose not to add this filter now — offer it with profiles / kids mode in the app.)
+
+## Never copy
+- AsiaFun's extractors for international piracy file hosts (streamtape, voe, mixdrop, vidhide, …).
+- AsiaFun's backend (162.4.113.54 `/api/device/...`): their paid service; not ours to use.
+- Any code from either app: we take ideas and public URL patterns only.
