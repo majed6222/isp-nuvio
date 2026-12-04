@@ -1,7 +1,0 @@
-URL: http://citycloudbd.com
-FINAL: http://citycloudbd.com/
-STATUS: 200
-SERVER: 
-TYPE: text/html
-
-<!DOCTYPE html><html><head><script>window.onload=function(){window.location.href="/lander"}</script></head></html>

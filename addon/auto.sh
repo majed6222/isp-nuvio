@@ -16,7 +16,12 @@ LAST_RUN=$(sed -n 2p "$STATE" 2>/dev/null)
 NOW=$(date +%s)
 [ -z "$LAST_RUN" ] && LAST_RUN=0
 
-if [ "$NET" = "$LAST_NET" ] && [ $((NOW - LAST_RUN)) -lt 43200 ]; then exit 0; fi
+# new code from Claude on GitHub also starts an update (so fixes arrive without typing anything)
+(cd "$HOME/repo" && git pull -q --no-rebase --no-edit) >/dev/null 2>&1
+CODE=$(md5sum "$HOME/repo/addon/dhaka-addon.js" 2>/dev/null | cut -c1-32)
+LAST_CODE=$(sed -n 3p "$STATE" 2>/dev/null)
+
+if [ "$NET" = "$LAST_NET" ] && [ "$CODE" = "$LAST_CODE" ] && [ $((NOW - LAST_RUN)) -lt 43200 ]; then exit 0; fi
 
 {
   echo
@@ -28,7 +33,7 @@ if [ "$NET" = "$LAST_NET" ] && [ $((NOW - LAST_RUN)) -lt 43200 ]; then exit 0; f
   RC=$?
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"
-  if [ $RC -eq 0 ]; then printf '%s\n%s\n' "$NET" "$NOW" > "$STATE"; fi
+  if [ $RC -eq 0 ]; then printf '%s\n%s\n%s\n' "$NET" "$NOW" "$CODE" > "$STATE"; fi
 } >> "$LOG" 2>&1
 
 # keep the log small

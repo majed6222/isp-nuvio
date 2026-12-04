@@ -481,11 +481,15 @@ async function scanBdix() {
   let urls = [];
   try { urls = fs.readFileSync(BDIX_LIST, 'utf8').split(/\r?\n/).map((x) => x.trim()).filter((x) => /^https?:\/\//i.test(x)); } catch (e) {}
   const skipHost = [CFG.base, FS10.files, FS10.emby].map((u) => { try { return new URL(u).host; } catch (e) { return ''; } });
+  // servers found through links on other servers' pages last time are checked again too
+  Object.keys(known).forEach((u) => { if (known[u].from) urls.push(u); });
   urls = Array.from(new Set(urls.map((u) => u.split('#')[0]).filter((u) => { try { return skipHost.indexOf(new URL(u).host) < 0; } catch (e) { return false; } })));
+  const queued = new Set(urls.map((u) => u.replace(/\/$/, '').toLowerCase()));
+  let discovered = 0;
   if (!urls.length) { console.log('BDIX list not found (' + (BDIX_LIST || 'addon/bdix-list.txt') + '), skipped.'); return []; }
   console.log('Checking ' + urls.length + ' BDIX server addresses on this network (about 2 minutes)...');
   let i = 0, alive = 0;
-  await Promise.all(Array.from({ length: 48 }, async () => {
+  do await Promise.all(Array.from({ length: 48 }, async () => {
     while (i < urls.length) {
       const u0 = urls[i++];
       const u = /\.[a-z0-9]{2,4}$|\?/i.test(u0) ? u0 : u0.replace(/\/?$/, '/');
@@ -507,8 +511,25 @@ async function scanBdix() {
         const em = await findEmby(u);
         if (em) Object.assign(rec, em);
       }
+      // portal pages ("Main", "HD", "New" server buttons...): follow their links to other servers once
+      if (rec.kind === 'web' && r.status === 200 && !rec.from && discovered < 300) {
+        const re = /href\s*=\s*["'](https?:\/\/[^"'#\s]+)["'][^>]*>([^<]{0,60})/gi;
+        let m;
+        while ((m = re.exec(t)) && discovered < 300) {
+          let v; try { v = new URL(m[1]); } catch (e) { continue; }
+          const txt = (v.host + ' ' + v.pathname + ' ' + m[2]).toLowerCase();
+          if (/facebook|google|youtube|cloudflare|bootstrap|jquery|fonts\.|twitter|instagram|t\.me|whatsapp|wa\.me|apple\.com|microsoft|github|linkedin|tiktok|telegram|play\.|\.apk|speedtest|fast\.com/.test(txt)) continue;
+          if (!/ftp|server|movie|media|flix|cdn|file|fs\d|emby|jelly|stream|plex|\bhd\b|main|new|tv|series|anime|data|\d+\.\d+\.\d+\.\d+/.test(txt)) continue;
+          const nu = v.origin + (v.pathname.length > 1 ? v.pathname : '/');
+          const k2 = nu.replace(/\/$/, '').toLowerCase();
+          if (queued.has(k2) || skipHost.indexOf(v.host) >= 0) continue;
+          queued.add(k2); urls.push(nu); discovered++;
+          known[nu] = Object.assign(known[nu] || {}, { from: u });
+        }
+      }
     }
   }));
+  while (i < urls.length);
   fs.writeFileSync(BDIX_FILE, JSON.stringify(known, null, 1));
   // Emby / Jellyfin servers with a public no-password user (the user their own login page offers)
   const embyNow = {};
@@ -519,6 +540,7 @@ async function scanBdix() {
   const roots = Array.from(new Set(now.map((u) => known[u].root || u))).sort((a, b) => a.length - b.length);
   const pick = [];
   roots.forEach((r) => { if (!pick.some((p) => r.indexOf(p) === 0)) pick.push(r); });
+  if (discovered) console.log('Found ' + discovered + ' more server addresses through links on server pages.');
   console.log('Answering here: ' + alive + ' of ' + urls.length + '. Open folder listings with videos: ' + pick.length +
     (pick.length ? ' (' + pick.map(hostLabel).slice(0, 12).join(', ') + (pick.length > 12 ? ' ...' : '') + ')' : ''));
   const embyLogin = Object.keys(known).filter((u) => known[u].kind === 'emby-login' && !known[u].dead).length;
