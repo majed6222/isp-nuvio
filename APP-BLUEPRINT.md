@@ -1,0 +1,68 @@
+# Blueprint: the owner's own movie app
+
+Goal: one Android phone + Android TV app that does what Nuvio, Stremio, Cloudstream, Netflix and Janala do,
+better for Bangladesh BDIX users. Written so a future Claude session can start building straight away.
+
+## 1. What each existing app does best (what to take)
+
+| App | Best at | Take into our app |
+|---|---|---|
+| Netflix | Polish: profiles, continue watching, auto-play next, skip intro/recap, previews on hover, downloads, adaptive quality, very fast start | The whole UX bar: instant home, rows that learn, trailer backdrops, next-episode countdown, per-profile history |
+| Stremio | Open addon protocol (catalog/meta/stream/subtitles), Cinemeta metadata, sync across devices | Speak the Stremio protocol in and out: install any Stremio addon, and publish our library as an addon |
+| Nuvio | Stremio addons + on-device JS scrapers, TMDB-rich pages, Trakt, good TV UI | On-device scrapers (plugins) and TMDB enrichment; Trakt/Simkl sync |
+| Cloudstream | Extension repositories that scrape many websites, downloads, Chromecast | A plugin repository for site readers that the app updates by itself |
+| Jellyfin/Plex | Library server, transcoding, audio/subtitle tracks, watch state | Track switching (MKV audio/subs), resume points, library view |
+| Janala (BD) | Scans BDIX servers on the device itself, many server types, live TV, voice search, QR add, Bangla UI, libVLC player, crowd-shared server list | On-device scanning (no Termux), live TV, voice/QR, Bangla-first UI, shared server directory |
+
+## 2. Where the current system (isp-nuvio) is already ahead
+- TMDB matching across servers: one card per title, links from every server on it, duplicate links removed.
+- Rich pages: cast photos, trailers, collections, recommendations, certification, Rotten Tomatoes/Metacritic (OMDb),
+  RPDB posters, real audio languages (ffprobe / Emby), quality/HDR/size labels.
+- Generic website spider and file-server discovery behind websites; h5ai, autoindex, Emby/Jellyfin, portals.
+- Network-aware links (plugin checks servers and each file on the device).
+- Full automation on the phone: network change → update → GitHub → every device, with a notification.
+
+## 3. Gaps to close in the new app
+1. Scanning inside the app (Janala-style): run the engine on the TV/phone itself, no Termux, links always match the
+   network the device is on — including titles opened from our own rows.
+2. Live TV (172.17.50.112 and BDIX IPTV/m3u, EPG) in the same app.
+3. Player: libVLC or ExoPlayer+FFmpeg — MKV audio/subtitle switching, external subs, speed, skip intro, next episode,
+   resume across devices.
+4. Profiles, kids mode, watch history, downloads for offline, Chromecast.
+5. Crowd-shared directory (opt-in): only server addresses (never passwords) shared between users, so a new network
+   is known instantly.
+6. Remaining site types: session sites (dashboard.php?session=), PHP CMS sites (view.php?id=), stream sites
+   (/watch/movie/), Cloudflare-protected sites (only through an in-app WebView the user opens).
+
+## 4. Architecture
+```
+            ┌──────────────────────── App (Android phone + TV) ────────────────────────┐
+            │ UI: React Native (react-native-tvos) or Kotlin Compose for TV            │
+            │ Player: libVLC (all codecs, track switching) / ExoPlayer fallback        │
+            │ Engine (shared JS, from addon/dhaka-addon.js):                           │
+            │   scanner → readers (autoindex, h5ai, emby/jellyfin, website spider,    │
+            │   portal, m3u/livetv, cms, session) → TMDB matcher → local DB (SQLite)   │
+            │ Network watcher: on change → rescan in background (WorkManager)         │
+            │ Addon client: any Stremio addon + Nuvio-style JS plugins                │
+            └───────────────┬───────────────────────────────────────┬─────────────────┘
+                            │ optional                              │
+               GitHub Pages / Vercel (today's data, shared        Trakt / Simkl sync,
+               directory, OTA plugin updates)                      OpenSubtitles, TMDB, OMDb
+```
+- Keep today's data formats (`search-index.json`, `links/…`, Stremio meta/stream) as the exchange format, so the app
+  can start from what exists and old Nuvio/Stremio installs keep working.
+- Engine split: `engine/readers/*.js`, `engine/match.js` (TMDB), `engine/store.js` (SQLite on device, JSON in Termux).
+
+## 5. Build order (each step is a usable release)
+1. Engine as a library (no behaviour change): split dhaka-addon.js into modules; tests with the mock servers.
+2. App v0.1 (TV + phone): home rows, search, title page, player (libVLC), reads today's GitHub data + on-device
+   reachability. Install via APK from GitHub Releases, self-update.
+3. v0.2: engine runs in the app (background scan on network change) — Termux no longer needed.
+4. v0.3: live TV + EPG, voice search, QR/phone pairing.
+5. v0.4: Stremio addons + plugin repository (Cloudstream-style), Trakt sync, profiles, downloads.
+6. v0.5: Netflix polish — previews, skip intro (chapter/silence detection), next-episode, recommendations from
+   history, Bengali/English UI switch.
+
+## 6. Needed from the owner when building
+- A PC is not needed: builds run on GitHub Actions (Android APK), the owner installs the APK from the Releases page.
+- One-time: allow GitHub Actions on the repo; Android TV "install unknown apps" for the file manager / browser.

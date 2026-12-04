@@ -116,9 +116,36 @@ async function list(url) {
       if (sm) sizeOf.set(full, Math.round(parseFloat(sm[1]) * ({ '': 1, K: 1024, M: 1048576, G: 1073741824, T: 1099511627776 })[sm[2].toUpperCase()]));
     } else if (SUB_RE.test(full)) out.subs.push({ name, url: full });
   }
+  if (!out.dirs.length && !out.files.length && /h5ai/i.test(html)) await h5aiList(url, out);
   if (listCache.size > 3000) listCache.clear();
   listCache.set(url, out);
   return out;
+}
+// h5ai folder pages (common on BDIX servers) are drawn by JavaScript: ask h5ai's own API instead
+async function h5aiList(url, out) {
+  try {
+    const u = new URL(url);
+    if (!u.pathname.endsWith('/')) u.pathname += '/';
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
+    const r = await fetch(u.origin + u.pathname + '?', { method: 'POST', signal: ctl.signal,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ action: 'get', items: { href: u.pathname, what: 1 } }) });
+    clearTimeout(t);
+    const j = await r.json();
+    (j.items || []).forEach((it) => {
+      if (!it || !it.href) return;
+      const href = /%[0-9a-f]{2}/i.test(it.href) ? it.href : encodeURI(it.href);
+      let full; try { full = new URL(href, u.origin).href; } catch (e) { return; }
+      const base = u.origin + u.pathname;
+      if (!full.startsWith(base) || full === base) return;
+      const rest = full.slice(base.length).replace(/\/$/, '');
+      if (!rest || rest.indexOf('/') >= 0) return;            // only direct children
+      const name = lastSeg(full);
+      if (/\/$/.test(full)) out.dirs.push({ name, url: full });
+      else if (VIDEO_RE.test(full)) { out.files.push({ name, url: full }); if (typeof it.size === 'number' && it.size > 0) sizeOf.set(full, it.size); }
+      else if (SUB_RE.test(full)) out.subs.push({ name, url: full });
+    });
+  } catch (e) {}
 }
 
 function cleanName(raw) {
@@ -479,7 +506,15 @@ async function peekUrl(url, ms) {
 async function scanBdix() {
   const known = loadBdix();
   let urls = [];
-  try { urls = fs.readFileSync(BDIX_LIST, 'utf8').split(/\r?\n/).map((x) => x.trim()).filter((x) => /^https?:\/\//i.test(x)); } catch (e) {}
+  const names = {};
+  try {
+    urls = fs.readFileSync(BDIX_LIST, 'utf8').split(/\r?\n/).map((x) => x.trim()).filter((x) => /^https?:\/\//i.test(x)).map((x) => {
+      const m = x.match(/^(\S+)\s*(?:#\s*(.*))?$/);
+      if (m && m[2]) names[m[1].replace(/\/$/, '').toLowerCase()] = m[2].trim();
+      return m ? m[1] : x;
+    });
+  } catch (e) {}
+  const nameOf = (u) => names[String(u).replace(/\/$/, '').toLowerCase()] || '';
   const skipHost = [CFG.base, FS10.files, FS10.emby].map((u) => { try { return new URL(u).host; } catch (e) { return ''; } });
   // servers found through links on other servers' pages last time are checked again too
   Object.keys(known).forEach((u) => { if (known[u].from) urls.push(u); });
@@ -506,6 +541,12 @@ async function scanBdix() {
       const media = /\.(mkv|mp4|avi)["']|movie|film|series|tv[ _-]?show|season|hindi|english|bangla|bengali|anim|hollywood|bollywood|tamil|telugu|korean|dubbed/i.test(t);
       const loose = r.status === 200 && !listing && dirs >= 3 && /(19|20)\d\d|movie|series|season|\.(mkv|mp4)/i.test(t) && !/<script[^>]+src=/i.test(t);
       rec.kind = (listing || loose) && dirs >= 1 && media ? 'listing' : (listing ? 'listing-nomedia' : 'web');
+      // h5ai folders are drawn by JavaScript, so the page itself shows no links: ask its API
+      if (r.status === 200 && /h5ai/i.test(t) && rec.kind !== 'listing') {
+        const h = { dirs: [], files: [], subs: [] };
+        await h5aiList(r.url || u, h);
+        if (h.dirs.length || h.files.length) rec.kind = 'listing';
+      }
       rec.root = listing && r.url && r.url.indexOf(u) !== 0 ? r.url : u;
       if (rec.kind === 'web') {
         const em = await findEmby(u);
@@ -553,9 +594,9 @@ async function scanBdix() {
   Object.keys(known).forEach((u) => { const k = known[u]; if (k.kind === 'web' && k.site && !k.dead && k.origin && (!siteSet[k.origin] || u.length < siteSet[k.origin].length)) siteSet[k.origin] = u; });
   const pickHosts = new Set(pick.concat(Object.keys(embyNow)).map((u) => { try { return new URL(u).host; } catch (e) { return ''; } }));
   const sites = Object.keys(siteSet).filter((o) => { try { return !pickHosts.has(new URL(o).host); } catch (e) { return false; } })
-    .map((o) => ({ kind: 'site', url: siteSet[o], key: keyOf(o), label: hostLabel(siteSet[o]) }));
+    .map((o) => ({ kind: 'site', url: siteSet[o], key: keyOf(o), label: nameOf(siteSet[o]) || hostLabel(siteSet[o]) }));
   console.log('Movie websites to read: ' + sites.length + (sites.length ? ' (' + sites.map((x) => x.label).slice(0, 12).join(', ') + (sites.length > 12 ? ' ...' : '') + ')' : ''));
-  return pick.map((u) => ({ kind: 'listing', url: u, key: keyOf(u), label: hostLabel(u) })).concat(embyList, sites);
+  return pick.map((u) => ({ kind: 'listing', url: u, key: keyOf(u), label: nameOf(u) || hostLabel(u) })).concat(embyList, sites);
 }
 // ---------- movie websites (own-made BDIX sites: IBCCL-FTP, Amaderftp, MathaNosto, CTGMovies ...) ----------
 // No site-specific code: it walks the site's own pages, collects every link to a video file, and groups the

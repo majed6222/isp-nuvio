@@ -1,19 +1,20 @@
-# Public BDIX FTP / media server addresses, collected from community lists on GitHub
-# (tawsiftorabi/bdixscannerweb server_lists, FakeErrorX/BDIX-FTP-TESTER, mimukit/bdix-list).
-# 'node dhaka-addon.js update' checks which of these open on the network you are on, and adds
-# the ones that are plain open folder listings. Add one address per line to include more servers.
+# Public BDIX FTP / media server addresses (one per line; text after # is the server name).
+# Collected from community lists on GitHub (tawsiftorabi/bdixscannerweb, FakeErrorX/BDIX-FTP-TESTER,
+# mimukit/bdix-list) and the server list built into the Janala app.
+# node dhaka-addon.js update checks which answer on the network you are on and reads those it can.
 
-http://10.1.1.1
-http://10.1.1.1/Data
-http://10.10.10.10
+http://10.1.1.1  # BOT-TOLA Cyber Net
+http://10.1.1.1/Data  # Bot-Tola Cyber (Ftpmedia.Net) Net
+http://10.10.10.10  # Creativait Net
 http://10.10.10.10:8080
-http://10.100.100.10
-http://10.100.100.12
-http://10.100.100.13
-http://10.100.100.2
-http://10.100.100.2:8096
-http://10.16.100.202/ftps10
-http://10.16.100.206/ftps3
+http://10.100.100.10  # One Net Communications Limited (Showtime)
+http://10.100.100.12  # One Net Communications Limited (Showtime)
+http://10.100.100.13  # One Net Communications Limited (Showtime)
+http://10.100.100.14
+http://10.100.100.2  # Ekushe Net
+http://10.100.100.2:8096  # Ekushe Net
+http://10.16.100.202/ftps10  # Icc Communication Limited
+http://10.16.100.206/ftps3  # Icc Communication Limited
 http://10.16.100.241/ftps3d1
 http://10.16.100.241/ftps3d10
 http://10.16.100.241/ftps3d3
@@ -23,7 +24,7 @@ http://10.16.100.241/ftps3d6
 http://10.16.100.241/ftps3d7
 http://10.16.100.241/ftps3d8
 http://10.16.100.241/ftps3d9
-http://10.16.100.244
+http://10.16.100.244  # Icc
 http://10.16.100.244/livetv.php
 http://10.16.100.245/ftps2d1
 http://10.16.100.245/ftps2d2
@@ -41,533 +42,626 @@ http://10.16.100.248/ftps6d5
 http://10.16.100.250/ftps10d2
 http://10.16.100.251/ftps11d1
 http://10.16.100.251/ftps11d2
-http://10.20.30.40
-http://10.28.22.2
-http://100.100.100.100
+http://10.20.30.40  # Bas Network
+http://10.20.30.40:8096
+http://10.233.233.12
+http://10.254.254.18
+http://10.28.22.2  # Info Internet Service
+http://100.100.100.100  # Net Cafe
 http://103.102.253.25
 http://103.102.253.250
 http://103.102.27.17
 http://103.102.27.170
-http://103.103.239.66
+http://103.102.27.172
+http://103.103.239.66  # ABCMovies
 http://103.106.238.74
+http://103.106.238.74:80/Data  # Carnival Internet (Nagordola)
+http://103.106.238.74:80/Data4  # Carnival Internet (Nagordola)
 http://103.106.238.74/Data
-http://103.106.238.74:80/Data
-http://103.106.238.74:80/Data4
-http://103.106.59.226:8096/
-http://103.107.160.36
-http://103.107.160.37/FTP/Movies
-http://103.107.160.37/FTP/TVSeries
+http://103.106.59.226:8096/  # AjobNet
+http://103.107.160.36  # Saltsync Limited
+http://103.107.160.37/FTP/Movies  # Saltsync Limited
+http://103.107.160.37/FTP/TVSeries  # Saltsync Limited
 http://103.109.56.11
-http://103.109.56.114
-http://103.109.56.115
-http://103.110.126.146:8000
+http://103.109.56.114  # Skynet Chowmuhani
+http://103.109.56.115  # Skynet Chowmuhani
+http://103.110.126.146:8000  # Ifra Network
 http://103.112.206.1
-http://103.112.63.21
-http://103.113.16.46
-http://103.113.16.46/Data
+http://103.112.63.21  # Barnalinet
+http://103.113.16.46  # GC Global
+http://103.113.16.46/Data  # Global Communication
+http://103.113.224.68
 http://103.114.36.14/
-http://103.115.253.254
-http://103.115.253.254/Data
-http://103.115.82.254
-http://103.117.229.242
-http://103.117.229.242/Data
+http://103.115.253.254  # Star Internet
+http://103.115.253.254/Data  # Star Internet
+http://103.115.82.254  # Enjoy Network
+http://103.117.229.242  # Business Zone Limited
+http://103.117.229.242/Data  # Business Zone Limited
 http://103.117.231.22
 http://103.119.100.54/
-http://103.120.165.196
+http://103.120.165.196  # Discovery Internet
+http://103.126.12.226/allmovies.php
 http://103.126.12.226/allmovies.php?page=1&entries=64&sort=DESC&w=grid
-http://103.132.187.18
-http://103.132.187.18/Data
-http://103.133.175.242/80
-http://103.133.175.242/80/wp-content
-http://103.135.134.226/
-http://103.135.208.2
-http://103.135.208.2/Data
-http://103.14.129.246
-http://103.14.129.246/data
+http://103.132.187.18  # Skyinfo Online (Moviemaja)
+http://103.132.187.18/Data  # Skyinfo Online (Moviemaja)
+http://103.133.142.2
+http://103.133.142.2/ftp/Disk1/Software-E-Books
+http://103.133.142.2/ftp/disk7
+http://103.133.175.242/80  # Greetings Online
+http://103.133.175.242/80/wp-content  # Greetings Online
+http://103.135.134.226/  # Alivenet Bogura FTP
+http://103.135.208.2  # iBox
+http://103.135.208.2/Data  # Icommunication Broadband (Ibox)
+http://103.136.200.246
+http://103.138.183.6
+http://103.14.129.246  # Tajpata
+http://103.14.129.246/data  # Tajpata
 http://103.14.26.22/
 http://103.14.27.27
-http://103.144.200.9
-http://103.151.118.10
-http://103.152.18.18
-http://103.152.18.18/Data
+http://103.144.200.9  # N-Solution (Movie Mela)
+http://103.150.6.2
+http://103.151.118.10  # Itm And Communications
+http://103.152.18.18  # DashNet
+http://103.152.18.18/Data  # Deshnet Broadband
 http://103.153.175.254
-http://103.153.175.254/NAS1
-http://103.156.66.45
-http://103.156.66.58/m4t1
-http://103.17.181.43
-http://103.170.204.84
-http://103.195.1.50
-http://103.195.1.50/Data
-http://103.199.155.150
-http://103.199.155.150/ftpdata
-http://103.2.226.208/
+http://103.153.175.254/NAS1  # Cogent Broadband (Khulnaflix)
+http://103.156.66.45  # Halum
+http://103.156.66.58/m4t1  # Halum
+http://103.166.41.253
+http://103.166.41.254
+http://103.17.181.43  # Vdomela
+http://103.170.204.84  # Circle Network
+http://103.195.1.50  # Seba IT
+http://103.195.1.50/Data  # Seba It
+http://103.199.155.150  # Speed Tech Online (Timenai)
+http://103.199.155.150/ftpdata  # Speed Tech Online (Timenai)
+http://103.2.226.208/  # Small Screen
 http://103.200.36.24
 http://103.200.36.242
-http://103.200.36.250
-http://103.203.93.2/
-http://103.203.94.1:8065
+http://103.200.36.250  # Skyview Online Limited (Timepassbd)
+http://103.203.93.2/  # Ibccl
+http://103.203.94.1:8065  # Intepid Broadband Communication Company Limited
 http://103.203.94.1:8065/web/index.html
 http://103.204.211.51/
-http://103.204.244.70
-http://103.204.244.70/Data/Data
-http://103.205.233.70
-http://103.205.233.70/Data
-http://103.214.156.1
+http://103.204.244.70  # Citycom Network (Citycloud)
+http://103.204.244.70/Data/Data  # Citycom Network (Citycloud)
+http://103.205.233.70  # Amarnet System (Dhakaftp)
+http://103.205.233.70/Data  # Amarnet System (Dhakaftp)
+http://103.214.156.1  # Satrong
+http://103.214.156.2
 http://103.214.200.94
-http://103.219.232.190
-http://103.222.20.150
-http://103.222.20.150/ftpdata
-http://103.229.18.142/
+http://103.219.232.190  # Karsan Net
+http://103.222.20.150  # Explore Online
+http://103.222.20.150/ftpdata  # Explore Online
+http://103.229.18.142/  # Bdix Ftp 2
 http://103.229.80.90
 http://103.231.161.15
 http://103.231.228.22
-http://103.237.37.181
-http://103.25.120.118
+http://103.237.37.181  # Antaranga Dot Com Limited (Dhakamovie)
+http://103.25.120.118  # Evolution
 http://103.25.120.119
-http://103.251.247.147
-http://103.29.127.14
+http://103.251.247.147  # Rongdong
+http://103.29.127.14  # Radiant Communication & Zero Internet
 http://103.3.226.20
-http://103.3.226.208
+http://103.3.226.208  # Smallscreen
 http://103.35.168.21
-http://103.43.148.68
+http://103.43.148.68  # X-Press Technologies Limited (Naturalbd)
 http://103.49.168.10
-http://103.49.168.107
+http://103.49.168.107  # Exord Online (E-Box Live)
 http://103.49.168.172
-http://103.56.6.6
-http://103.56.6.6/Data
-http://103.58.73.10
-http://103.58.73.10:8096
-http://103.58.73.13/
-http://103.58.73.6
-http://103.58.73.7
-http://103.58.73.8
-http://103.58.73.9
+http://103.56.6.6  # Nms Technologies Limited (Jhakkas.Live)
+http://103.56.6.6/Data  # Nms Technologies Limited (Jhakkas.Live)
+http://103.58.73.10  # Business Network (Ftpbd)
+http://103.58.73.10:8096  # Business Network (Ftpbd)
+http://103.58.73.13/  # B Net
+http://103.58.73.6  # Business Network (Ftpbd)
+http://103.58.73.7  # Business Network (Ftpbd)
+http://103.58.73.8  # Business Network (Ftpbd)
+http://103.58.73.9  # Business Network (Ftpbd)
 http://103.70.140.14
-http://103.76.196.90
-http://103.77.252.113
-http://103.80.70.60
-http://103.80.70.60/drive
-http://103.81.104.98
-http://103.81.104.98/DATA/NAS1
-http://103.82.8.194
-http://103.82.8.194/Data
-http://103.85.160.7
-http://103.85.197.10
+http://103.76.196.90  # Dnetbd
+http://103.77.188.2
+http://103.77.252.113  # One Net Communications Limited (Showtime)
+http://103.80.70.60  # S.S Ali & Co. Isp
+http://103.80.70.60/drive  # S.S Ali & Co. Isp
+http://103.81.104.98  # Sk Traders (Cinemabazer)
+http://103.81.104.98/DATA/NAS1  # Sk Traders (Cinemabazer)
+http://103.81.104.98/DATA/NAS1/Games
+http://103.82.8.194  # Fnfonline
+http://103.82.8.194/Data  # Fnfonline
+http://103.84.253.5
+http://103.85.160.7  # Netcode
+http://103.85.196.10
+http://103.85.197.10  # Info Internet Service
 http://103.85.235.25
-http://103.85.235.254
-http://103.85.235.254/storage
+http://103.85.235.254  # Surzo Mama
+http://103.85.235.254/storage  # Sun Online (Surzomama)
 http://103.86.200.7
 http://103.86.200.7/web/index.html
-http://103.87.212.46
+http://103.87.212.46  # BAS network
 http://103.91.144.23
-http://103.91.144.230
-http://103.91.144.230/ftpdata
+http://103.91.144.230  # Unique Internet
+http://103.91.144.230/ftpdata  # Unique Internet
 http://103.91.53.248
-http://103.92.144.230/
-http://103.92.213.55
-http://103.92.213.55/Data
-http://103.96.36.115
-http://11.11.11.11
+http://103.92.144.230/  # Unique FTP
+http://103.92.213.55  # Winnerit
+http://103.92.213.55/Data  # Winnerit
+http://103.96.104.14  # Xplore Cyber & Net (Dhaka Movie Zone)
+http://103.96.104.14/d_drive  # Xplore Cyber & Net (Dhaka Movie Zone)
+http://103.96.36.115  # Zero 4 Communication
+http://11.11.11.11  # Citycom Network (Citycloud)
+http://11.11.11.2
 http://113.212.111.244/
-http://118.179.223.51
-http://12.1.1.1/
-http://12.1.1.2
+http://118.179.223.51  # Amberit
+http://12.1.1.1/  # Barua Local
+http://12.1.1.2  # Pollyflix & Amrbd
 http://12.1.1.2/FTP/
-http://12.1.1.3/
-http://12.1.1.3/flix
-http://124.6.236.254
-http://124.6.236.254/ftpdata1
-http://124.6.236.254:8080
-http://144.48.110.190:8080/
-http://146.196.48.10
-http://146.196.48.9
+http://12.1.1.3/  # Barua Cybernet
+http://12.1.1.3/flix  # Pollyflix & Amrbd
+http://12.12.12.4/xpmovie
+http://123.123.2.2
+http://124.6.236.254  # Bengal Broadband Limited (Free Media)
+http://124.6.236.254:8080  # Bengal Broadband Limited (Free Media)
+http://124.6.236.254/ftpdata1  # Bengal Broadband Limited (Free Media)
+http://144.48.110.190:8080/  # CNet FTP
+http://146.196.48.10  # Taltola Net
+http://146.196.48.9  # Taltola Net
 http://146.196.48.9/web/index.html
-http://15.1.1.1
-http://15.1.1.4
-http://15.1.1.5
+http://15.1.1.1  # Circle Network Local
+http://15.1.1.10
+http://15.1.1.4  # Circle Network
+http://15.1.1.5  # Circle Network
 http://15.1.1.6/
-http://15.20.20.20
-http://160.202.146.220
-http://162.12.215.254
-http://172.102.0.3
-http://172.127.27.102/
-http://172.16.16.16
-http://172.16.16.3
-http://172.16.16.5
-http://172.16.16.6
+http://15.20.20.20  # Elite Communication (Justmovie)
+http://160.202.146.220  # SparkleMovies
+http://162.12.215.254  # Jdix
+http://172.102.0.3  # Sylnet
+http://172.127.27.102/  # Alive Network
+http://172.16.16.16  # Pcv Dot Net
+http://172.16.16.3  # U-Turn Broadband
+http://172.16.16.5  # U-Turn Broadband
+http://172.16.16.6  # U-Turn Broadband
+http://172.16.172.112
 http://172.16.29.250/
+http://172.16.29.28
 http://172.16.50.2
+http://172.16.50.22
 http://172.16.50.4
-http://172.16.50.5
-http://172.16.50.6/
-http://172.16.50.7
+http://172.16.50.5  # SAM Online Local 1 FTP
+http://172.16.50.6/  # SAM Online Local 3 FTP
+http://172.16.50.7  # Sam Online
 http://172.16.50.9/
-http://172.17.17.14:82
-http://172.17.17.17
-http://172.17.17.19
-http://172.17.172.242
-http://172.17.254.2
+http://172.16.85.3
+http://172.17.17.14:82  # Ve Broadband Network
+http://172.17.17.17  # Doly It Corner
+http://172.17.17.19  # Ve Broadband Network
+http://172.17.172.242  # Freedownloadbd
+http://172.17.254.2  # Mc Broadband
 http://172.17.50.112/
-http://172.2.2.2
+http://172.2.2.2  # F4 Internet Solutions
 http://172.2.2.2:80
 http://172.20.0.19
 http://172.20.0.20
-http://172.22.22.100
-http://172.22.22.101
-http://172.22.22.101/home/index.php
-http://172.22.22.105:8096
+http://172.20.1.1
 http://172.22.22.10:32400/web/index.html
+http://172.22.22.100  # Mazeda Network
+http://172.22.22.101  # Majeda Download
+http://172.22.22.101/home
+http://172.22.22.101/home/index.php
+http://172.22.22.105:8096  # Mazeda Network
 http://172.22.22.76/
-http://172.27.100.3
-http://172.27.27.1
-http://172.27.27.1/data
-http://172.27.27.124/s1d1
+http://172.27.100.3  # Dit Net
+http://172.27.27.1  # Starplex
+http://172.27.27.1/data  # Stargate Communications Limited (Starplexbd)
+http://172.27.27.124/s1d1  # Ks Network Limited (Wow Movie Zone)
 http://172.27.27.233
-http://172.27.27.244/2TB1
-http://172.27.27.245/2TB1
-http://172.27.27.248/2TB1
+http://172.27.27.244/2TB1  # Ks Network Limited (Wow Movie Zone)
+http://172.27.27.245/2TB1  # Ks Network Limited (Wow Movie Zone)
+http://172.27.27.248/2TB1  # Ks Network Limited (Wow Movie Zone)
 http://172.27.27.249
 http://172.27.27.250
-http://172.27.27.250/2TB1
+http://172.27.27.250/2TB1  # Ks Network Limited (Wow Movie Zone)
 http://172.27.27.251
-http://172.27.27.251/2TB2
+http://172.27.27.251/2TB2  # Ks Network Limited (Wow Movie Zone)
 http://172.27.27.252
-http://172.27.27.252/2TB2
+http://172.27.27.252/2TB2  # Ks Network Limited (Wow Movie Zone)
 http://172.27.27.253
-http://172.27.27.26//2TB4
+http://172.27.27.26//2TB4  # Ks Network Limited (Wow Movie Zone)
+http://172.27.27.27:8080
+http://172.27.27.3
 http://172.27.27.4
 http://172.27.27.5
-http://172.27.27.83
-http://172.27.27.84
+http://172.27.27.83  # Ks Network Limited (Wow Movie Zone)
+http://172.27.27.84  # Ks Network Limited (Wow Movie Zone)
+http://172.27.27.85
 http://172.28.28.1
 http://172.28.28.10
 http://172.28.28.6
 http://172.30.2.14
+http://172.31.31.31
+http://172.50.50.8
+http://175.41.46.16
 http://178.216.250.167
 http://180.211.219.245
-http://202.4.96.121
-http://202.94.164.102
-http://203.190.8.210
-http://203.83.177.225
-http://203.96.191.70
-http://203.96.191.70/Data
-http://220.152.114.214
+http://202.4.96.121  # Amberit
+http://202.94.164.102  # Ons
+http://203.190.8.210  # Hilsabd Broadband Network
+http://203.83.177.225  # Citech Movies
+http://203.96.191.70  # Extreme Net
+http://203.96.191.70/Data  # Extreme Net
+http://220.152.114.214  # Asma Broadband Network
 http://220.158.235.24
 http://220.158.235.243
 http://220.158.235.244
 http://30.30.30.30/
-http://3netbd.com
-http://43.246.200.82:8081
-http://43.246.200.82:8082
+http://3netbd.com  # 3Net
+http://43.246.200.82:8081  # Earth Zone Internet
+http://43.246.200.82:8082  # Sherpur Network
 http://45.113.238.130
-http://45.118.247.178
-http://45.118.247.178:8096
-http://45.120.114.222/
+http://45.118.247.178  # Mahir Net
+http://45.118.247.178:8096  # Mahir Net
+http://45.120.114.222/  # Bdix Ftp 1
 http://45.120.114.222/HDD5/English%20Movies/
-http://45.123.41.54
-http://45.123.41.54/Data
+http://45.123.41.54  # Radisson Technologies (Flixhub)
+http://45.123.41.54/Data  # Radisson Technologies (Flixhub)
 http://45.127.244.3:81/
-http://45.250.20.19/
-http://45.45.45.45
-http://59.152.101.198
-http://59.152.96.75/
+http://45.250.20.19/  # Talmuri Local FTP
+http://45.45.45.45  # Wetube Network
+http://59.152.101.198  # Race Online Limited (Moviedom & Moviehaat)
+http://59.152.96.75/  # Movie City
 http://59.152.96.75/citynet71/
-http://Moviehaat.Net
-http://abcflixbd.com
-http://abcmoviesbd.com
-http://akkadukka.com
+http://59.153.100.77
+http://7.7.7.7
+http://abcflixbd.com  # Empowering Net (Abcmovies)
+http://abcmoviesbd.com  # Empowering Net (Abcmovies)
+http://abistation.net
+http://akkadukka.com  # Akkadukka
+http://akkadukka.com:8096  # Akkadukka
 http://aklivetv.com
-http://aktube.live
+http://aknetworksbd.com  # Aknetworks
+http://aktube.live  # Aknetworks
 http://alphamediazone.com
-http://alphamediazone.com/moviedom/
-http://amaderftp.net
+http://alphamediazone.com/moviedom/  # Alpha Streaming
+http://amaderftp.net  # Amader Net Add Communication
+http://amarnetsystem.com  # Amarnet System (Dhakaftp)
 http://amrbd.com/
 http://anthousebd.net
-http://arishabd.net
-http://asianftp.com
-http://banglaflix.com.bd/
-http://bdbroadband.com/ftp/
-http://bdcineplex.com
-http://bdiptv.com
+http://arishabd.net  # Arisha Net
+http://asiancommunicationbd.com  # Asian Communication
+http://asianftp.com  # Asian Communication
+http://asmabroadbandnetwork.com  # Asma Broadband Network
+http://banglaflix.com.bd/  # Bangla Flix
+http://bciptv.net
+http://bd-networks.com  # Bd Networks (Movieboxbd)
+http://bdbroadband.com/ftp/  # BD Broadband
+http://bdcineplex.com  # Business Zone Limited
+http://bdiptv.com  # Bdip Tv
+http://bdiptv.net
 http://bdiptv.stream/
-http://bdix.hitechisp.com
-http://bdix.itcnbd.com
-http://bdix.mtbsl.com/server.php
+http://bdix.hitechisp.com  # Hitech Online
+http://bdix.itcnbd.com  # It Connection
+http://bdix.mtbsl.com/server.php  # Mtbsl
+http://bdixtv.info
 http://bdixtv.live/
-http://bdlan.net/
+http://bdlan.net/  # BD Lan
 http://bdmovie24.net
-http://bdmovies.net
-http://bdplex.net
+http://bdmovies.net  # Cloudone Internet
+http://bdplex.net  # bdplex
 http://bdtv.live
-http://beeflix.biz/
-http://binodonmela.net/
+http://beeflix.biz/  # Beeflix
+http://binodonmela.net/  # BinodonMela
 http://bitflixbd.com
-http://blurays2u.smiledotnet.xyz
-http://bmitbd.com
-http://bokasoka.net
-http://bokasoka.net/NAS1
-http://bossbd.live
+http://blurays2u.smiledotnet.xyz  # Brisk Systems Internet
+http://bmitbd.com  # Bmit
+http://bokasoka.net  # Cogent Broadband (Khulnaflix)
+http://bokasoka.net:8080
+http://bokasoka.net/NAS1  # Cogent Broadband (Khulnaflix)
+http://bossbd.live  # Bossbd
 http://c1live.com
 http://c247.se/
-http://candybd.net/
-http://candybd.net/upload/source/movies
-http://cdn.bossbd.net
-http://cdn.linkftp.com
+http://candybd.net/  # CandyBD
+http://candybd.net/upload/source/movies  # Planet 3 Communication (Candybd)
+http://cdn.bossbd.net  # Bossbd
+http://cdn.linkftp.com  # Link Technologies
 http://cdn.mangogamers.com/Mango%20Gamers/
-http://cdn.midiplex.net
-http://cdn.roarmediazone.com/
-http://cdn.roarzone.info/
-http://cdn.s-flix.live
+http://cdn.midiplex.net  # Midiplex
+http://cdn.roarmediazone.com/  # RoarZone FTP
+http://cdn.roarzone.info/  # RoarZone (Boss BD)
+http://cdn.s-flix.live  # Frc Broadband Internet
 http://cdn.serverbd247.com/
-http://cdn1.bossbd.net
-http://cdn2.bossbd.net
-http://cdn2.moviehaat.net:8080/Upload
-http://cdn2.radiantbd.com
-http://cds1.discoveryftp.net
-http://cds2.discoveryftp.net
-http://cds3.discoveryftp.net
-http://chayachobi.net
-http://cineflixbd.xyz
-http://cinemabazar.Net/DATA/NAS1
-http://cinemabazar.net
-http://cinemacity.live
-http://circleftp.net
+http://cdn1.bossbd.net  # Bossbd
+http://cdn2.bossbd.net  # Boss BD FTP
+http://cdn2.moviehaat.net:8080/Upload  # Race Online Limited (Moviedom & Moviehaat)
+http://cdn2.radiantbd.com  # Radiant Communication & Zero Internet
+http://cds1.discoveryftp.net  # Discovery Internet
+http://cds2.discoveryftp.net  # Discovery Internet
+http://cds3.discoveryftp.net  # Discovery Internet
+http://chayachobi.net  # Chaya Chobi
+http://cineflixbd.xyz  # Chocolate Broadband
+http://cineflixbd.xyz/my-movie-plex
+http://cinemabazar.net  # Cinema Bazar
+http://cinemabazar.Net/DATA/NAS1  # Sk Traders (Cinemabazer)
+http://cinemacity.live  # Rainbow Networks
+http://circleftp.net  # Circle Network
 http://citech.net
 http://citycloudbd.com
-http://citynetbd.com
-http://cloudone.com.bd
-http://content2.binodonmela.net
-http://crazyctg.com
+http://citynetbd.com  # Citynet
+http://cloudone.com.bd  # Cloudone Internet
+http://cnc.net.bd  # C&C Communication
+http://cns.net.bd  # Crescent Network Service
+http://come2speed.com  # Speed Tech Online (Timenai)
+http://content2.binodonmela.net  # Amberit
+http://crazyctg.com  # Crazy CTG
+http://creativait.net  # Creativait Net
 http://ctgbox.com/
-http://ctgfun.com/
-http://ctgmovies.com
-http://ctgoz.com
-http://ctgstream.com/
+http://ctgfun.com/  # CTG Fun
+http://ctghall.com
+http://ctgmovies.com  # CTG Movies
+http://ctgoz.com  # Zeroone Online (Ctgoz)
+http://ctgstream.com/  # CTG Stream
 http://ctgtv.live
 http://data.kenecolor.com
-http://db1.movieboxbd.com/RDMS/
+http://db1.movieboxbd.com/RDMS/  # Movie Box FTP
 http://dekhvhai.com/
-http://deshonlinebd.com
-http://dflix.discoveryftp.net
+http://deshonlinebd.com  # Deshonlinebd
+http://dflix.discoveryftp.net  # Discovery Internet
 http://dflix.discoveryftp.net/m
-http://dflix.live
-http://dhakaftp.com
-http://dhakaftp.com/Data
-http://dhakaiptv.com
-http://dhakamovie.com
-http://dhakamovietube.com/tube/
-http://digbazi.net
-http://digbazi.net/drive
-http://diginetbd.net
-http://discoveryftp.net
-http://dl.bitnetbd.com/
-http://download.ectlink.com
-http://downloads.geniousnet.com
+http://dflix.live  # Dflix
+http://dhakaftp.com  # Amarnet System (Dhakaftp)
+http://dhakaftp.com/Data  # Amarnet System (Dhakaftp)
+http://dhakaiptv.com  # Dhaka Download
+http://dhakamovie.com  # Dhaka Movie
+http://dhakamovietube.com/tube/  # Dhaka Movie Tube
+http://digbazi.net  # S.S Ali & Co. Isp
+http://digbazi.net/drive  # S.S Ali & Co. Isp
+http://diginetbd.net  # Diginet Internet
+http://discoveryftp.net  # Discovery Internet
+http://dl.bitnetbd.com/  # Bit Net FTP
+http://dlnsbd.net  # Dl Network Services
+http://download.ectlink.com  # Ectlink
+http://downloads.geniousnet.com  # Genious Net
 http://dugdugilive.com
 http://dugduglive.com
 http://em.dfnbd.net:81/
-http://emby.circleftp.net:8096
-http://emby.rangdhanu.live
-http://evonetbd.com/
-http://exploreonlinebd.net
-http://f4cineplex.myftp.org
-http://fiberx.me
-http://file.khulnaflix.net
-http://file.tajpata.com
+http://emby.circleftp.net
+http://emby.circleftp.net:8096  # Circle Network
+http://emby.rangdhanu.live  # Rangdhanu Live
+http://evolutionnet.info  # Evolution
+http://evonetbd.com/  # Evolution Net
+http://exploreonlinebd.net  # Explore Online
+http://extremenetbd.com  # Extreme Net
+http://ezisbd.com  # Earth Zone Internet
+http://f4cineplex.myftp.org  # F4 Internet Solutions
+http://fcnetbd.net  # Friends Cable Net
+http://fiberx.me  # Fiberx
+http://file.khulnaflix.net  # Cogent Broadband (Khulnaflix)
+http://file.tajpata.com  # Tajpata
 http://file.tajpata.com/downloads/
 http://fileninja.net
-http://fileserver.ebox.live
-http://filmguro.site
-http://flashnetbd.com
-http://flixhub.net
-http://flixhub.net/Data
-http://fn-bd.com/
+http://fileserver.ebox.live  # EBox FTP
+http://filmguro.site  # Filmguro
+http://flashnetbd.com  # Flashnet
+http://flixhub.net  # Radisson Technologies (Flixhub)
+http://flixhub.net/Data  # Radisson Technologies (Flixhub)
+http://fn-bd.com/  # Future.Net (Moviemela)
 http://focusflix.com/ftp
-http://fs.amrbd.com
+http://fs.amrbd.com  # Pollyflix & Amrbd
 http://fs.ats-bd.net/ftp/
-http://fs.ebox.live
-http://fs.evillagectg.com
-http://fs.evonetbd.com
+http://fs.ebox.live  # EBox FS
+http://fs.evillagectg.com  # E-Village CTG
+http://fs.evonetbd.com  # Evolution Net FTP
+http://fs.hasikhushi.net
 http://fs.moviemela.live:8096
-http://fs.nbox.live
-http://fs.rangdhanu.live
+http://fs.nbox.live  # Novus Network
+http://fs.rangdhanu.live  # Rangdhanu Live
 http://fs.rangdhanu.live/FTP1/
-http://fs.satrong.live
-http://fs1.dflix.live
-http://fs1.mebd.net
-http://fs2.amrbd.com
+http://fs.satrong.live  # Satrong
+http://fs1.dflix.live  # Dot Internet
+http://fs1.mebd.net  # Nms Technologies Limited (Jhakkas.Live)
+http://fs2.amrbd.com  # Pollyflix & Amrbd
 http://fs2.ebox.live
-http://ftp.alphamediazone.com
-http://ftp.com.bd
-http://ftp.daffodilnet.com
-http://ftp.mcnbd.com
+http://ftp.alphamediazone.com  # Alpha Media Zone
+http://ftp.com.bd  # Fastway
+http://ftp.daffodilnet.com  # Daffodil Internet
+http://ftp.mcnbd.com  # Millennium Computers & Network
 http://ftp.midiplexhd.com
 http://ftp.sonybd.com
-http://ftp.timepassbd.live
+http://ftp.timepassbd.live  # Timepass FTP
 http://ftp1.aliflailabd.com/
 http://ftp1.circleftp.net
-http://ftp2.circleftp.net
+http://ftp2.circleftp.net  # Circle FTP 2
 http://ftp3.circleftp.net/
-http://ftp4.circleftp.net
-http://ftpbd.com/
-http://ftpbd.net
+http://ftp4.circleftp.net  # Circle Network
+http://ftpbd.com/  # Ftp Bd
+http://ftpbd.net  # FTP BD Net
 http://ftpmovieserver.com
-http://ftpweb.mazedanetworks.net
-http://fun.mcnbd.com
-http://funtime.com.bd
-http://funtimebd.com
+http://ftpweb.mazedanetworks.net  # Mazeda Network
+http://fun.mcnbd.com  # Millennium Computers & Network
+http://funtime.com.bd  # Skynet Chowmuhani
+http://funtimebd.com  # Reign Ict (Funtimebd)
 http://fz.moviemela.live:8096
 http://game.zxonlinebd.com
-http://ghatailonline.net
-http://globalcommunicationbd.com
-http://gpisp.net
-http://greetingsonlinebd.com
-http://halum.net
-http://hd.circleftp.net
+http://ghatailonline.net  # Ghatail Online
+http://globalcommunicationbd.com  # Global Communication
+http://gpisp.net  # Gpisp
+http://greetingsonlinebd.com  # Greetings Online
+http://halum.net  # Halum
+http://hd.circleftp.net  # Circle HD
 http://hdtv.rangdhanu.live
+http://hostxy.com  # Host Xy
 http://httpbin.org/ip
+http://ibds.net.bd  # Infobd24 Systems
 http://iboxbd.live
-http://iboxbd.online
-http://iboxbd.online/Data
+http://iboxbd.online  # Icommunication Broadband (Ibox)
+http://iboxbd.online/Data  # Icommunication Broadband (Ibox)
 http://icc.smiledotnet.xyz
-http://ihub.live
-http://imonlineisp.net
-http://inoxbd.com
+http://ihub.live  # iHub Movie
+http://imonlineisp.net  # Im Online
+http://inoxbd.com  # Inox Net Communication
+http://iptv.itcnbd.com
 http://iptv.ksnetworkbd.com
 http://iptv.mcnbd.com
 http://itbasebd.net/
-http://jhakkas.live
-http://jhakkas.live/Data
-http://kaat.pw
-http://kalponik.net.bd/
-http://karsannet.com
+http://jakianetbd.com  # Jakia Net
+http://jhakkas.live  # Nms Technologies Limited (Jhakkas.Live)
+http://jhakkas.live/Data  # Nms Technologies Limited (Jhakkas.Live)
+http://justmovie.live
+http://kaat.pw  # Saltsync Limited
+http://kalponik.net.bd/  # Kalponik
+http://karsannet.com  # Karsan Net
 http://kawsarit.com
-http://khulnaflix.net
+http://khulna.bid
+http://khulnaflix.net  # Cogent Broadband (Khulnaflix)
 http://khulnaplex.com
-http://khulnaplex.net
-http://khulnaplex.net/Data
+http://khulnaplex.net  # Khulna Plex
+http://khulnaplex.net/Data  # Daulatpur Online (Khulnaplex)
 http://khulnatv.live
-http://lalbatte.net
-http://leadtechnologybd.com
+http://lalbatte.net  # Red Network
+http://leadtechnologybd.com  # Leadtechnology
 http://live.bdlan.net
+http://live.ctgoz.com
 http://live.moviebazar.net
+http://livetv.mirpur.online
 http://livetv.php
 http://loadbaba.com
+http://mahirbd.com  # Mahir Net
 http://mangogamers.com/
-http://mars.bolbd.net
-http://mathanosto.top
-http://mathanosto.top/Data
+http://mars.bolbd.net  # Mars BolBD
+http://mathanosto.top  # Mathanosto
+http://mathanosto.top/Data  # Mathanosto
 http://mathanosto.top/tv/
+http://mcbroadbandbd.com  # Mc Broadband
 http://mcplexbangla.com
-http://media.ctgfun.com
-http://media.dfnbd.net
-http://media.dnfbd.net/
+http://media.ctgfun.com  # Digital Dot Net (Ctgmovies)
+http://media.dfnbd.net  # DFN Media
+http://media.dnfbd.net/  # Dnf Bd
 http://media.ftpbd.net
-http://media.ftpbd.net:8096
-http://media.furiousnet.net
-http://media.netmatrixbd.com
-http://media.radiantbd.com
-http://media.unique24.net
-http://media.zerointernet.net
-http://medialink24.net
-http://megaflix.tv
-http://metromedia.digital/
-http://micnbd.com
-http://midiplex.net
-http://mirpurnetbd.com
-http://movie.basnetbd.com
-http://movie.moviedom.live
-http://movie.moviedom.live/Data
+http://media.ftpbd.net:8096  # Business Network (Ftpbd)
+http://media.furiousnet.net  # Furious Internet
+http://media.netmatrixbd.com  # Net Matrix
+http://media.radiantbd.com  # Radiant Communication & Zero Internet
+http://media.unique24.net  # Unique24 Dot Net
+http://media.xenialbb.net
+http://media.zerointernet.net  # Radiant Communication & Zero Internet
+http://medialink24.net  # MediaLink24
+http://megaflix.tv  # Sunlit Network
+http://metromedia.digital/  # Chittagong Online Limited
+http://micnbd.com  # Micn
+http://midiplex.net  # Midiplex
+http://mirpurnetbd.com  # Mirpur Net
+http://movie.basnetbd.com  # Bas Network
+http://movie.moviedom.live  # Race Online Limited (Moviedom & Moviehaat)
+http://movie.moviedom.live/Data  # Race Online Limited (Moviedom & Moviehaat)
+http://movie.msmonlinebd.com
+http://movie.sambd.net:8096  # Sam Online
 http://movie.sambd.net/
-http://movie.sambd.net:8096
-http://movie.smartnetltd.com
-http://moviebazar.net
-http://movieboxbd.com
-http://moviedom.live
-http://moviemaja.net
-http://moviemaja.net/Data
-http://moviemela.xyz
+http://movie.smartnetltd.com  # Smartnet
+http://moviebazar.net  # City Online Limited (Ibdplex)
+http://movieboxbd.com  # Movie Box BD
+http://moviedom.live  # Race Online Limited (Moviedom & Moviehaat)
+http://Moviehaat.Net  # Movie Haat
+http://moviehaat.net/index.php
+http://moviemaja.net  # Skyinfo Online (Moviemaja)
+http://moviemaja.net/Data  # Skyinfo Online (Moviemaja)
+http://moviemela.xyz  # N-Solution (Movie Mela)
 http://movies.discoveryftp.net
-http://movies.fnfonlinebd.com
-http://movies.kloud.com.bd
+http://movies.fnfonlinebd.com  # Fnfonline
+http://movies.kloud.com.bd  # Kloud Technologies Limited
 http://movies.kloud.com.bd/web/index.html
-http://mtbsl.com
-http://mtub.bdfun.club/
+http://mtbsl.com  # Mtbsl
+http://mtub.bdfun.club/  # MTube
 http://mtube.bdfun.club/
 http://mtv.sports.bdfun.club
 http://mwmbd.com
-http://mybdix.com
-http://mybdplex.com
-http://mymoviebazar.net
-http://mymoviebazar.net/Data
+http://mybdix.com  # My BDIX
+http://mybdplex.com  # Mybdplex
+http://mymoviebazar.net  # Media Online (Moviebazer)
+http://mymoviebazar.net/Data  # Media Online (Moviebazer)
 http://nagordola.live
-http://nbox.live
-http://neefit.net
-http://netcode.live/netcodemedia
-http://new.circleftp.net
+http://nbox.live  # Novus Network
+http://nedasabd.net  # Nedasa Broadband
+http://neefit.net  # Neef It
+http://netcode.live/netcodemedia  # Netcode
+http://nettig.net  # Nettig Internet
+http://new.circleftp.net  # Circle Network
 http://new.naturalbd.com
-http://nsolution.com.bd
-http://old.circleftp.net
-http://osthir.net
+http://nms-bd.com  # Nms Technologies Limited (Jhakkas.Live)
+http://nowhdtime.com.bd  # Now Hd Time
+http://nsolution.com.bd  # N-Solution (Movie Mela)
+http://ok4tv.net
+http://old.circleftp.net  # Circle Network
+http://osthir.net  # Osthir Net
 http://otv.ftpbd.net
-http://pandaclubbd.com/
+http://pandaclubbd.com/  # Pandaclubbd
 http://patalpuri.com
-http://play.ebox.live
-http://play.linkftp.com
-http://play.nbox.live
-http://play.s-flix.live
-http://plexbd.net
-http://plexbd.net/Data
+http://play.ebox.live  # Exord Online (E-Box Live)
+http://play.linkftp.com  # Link Technologies
+http://play.nbox.live  # Novus Network
+http://play.s-flix.live  # Frc Broadband Internet
+http://plexbd.net  # Extreme Net
+http://plexbd.net/Data  # Extreme Net
+http://plus.tv.rangdhanu.live
 http://plusbox.tv
-http://pollyflix.com
+http://plusnetbd.com  # Plusnetbd
+http://pollyflix.com  # Pollyflix & Amrbd
 http://portal.worldbd.net
-http://quickonlineftp.com
+http://projapoti.live
+http://quickonlineftp.com  # Quick Online
 http://rahulenterprise.net
+http://rawshanarainternet.com  # Rawshanara Internet
 http://roarmediazone.com
 http://roarmediazone.com/live-tv.html
-http://s-flix.live
-http://sbnetworkbd.com
+http://romsnetwork.com  # Roms Network
+http://s-flix.live  # Frc Broadband Internet
+http://sbnetworkbd.com  # Sbnetwork
 http://server.paitara.com
-http://server1.ftpbd.net
-http://server1.ftpbd.net/FTP-1
-http://server2.ftpbd.net
-http://server2.ftpbd.net/FTP-2
-http://server3.ftpbd.net
-http://server3.ftpbd.net/FTP-3
-http://server4.ftpbd.net
-http://server4.ftpbd.net/FTP-4
-http://server5.ftpbd.net
-http://server5.ftpbd.net/FTP-5
-http://serverbd247.com
-http://sg-cdn.ihub.live:8787/download/games
-http://skynet.com.bd/FTP
-http://smartonlinebd.com
-http://smiledotnet.xyz
-http://smileit.xyz
-http://smileplex.net:8096/web/home.html
-http://speed4you.net
+http://server1.ftpbd.net  # Business Network (Ftpbd)
+http://server1.ftpbd.net/FTP-1  # Business Network (Ftpbd)
+http://server2.ftpbd.net  # FTP BD Index
+http://server2.ftpbd.net/FTP-2  # Business Network (Ftpbd)
+http://server3.ftpbd.net  # Business Network (Ftpbd)
+http://server3.ftpbd.net/FTP-3  # Business Network (Ftpbd)
+http://server4.ftpbd.net  # Business Network (Ftpbd)
+http://server4.ftpbd.net/FTP-4  # Business Network (Ftpbd)
+http://server5.ftpbd.net  # Business Network (Ftpbd)
+http://server5.ftpbd.net/FTP-5  # Business Network (Ftpbd)
+http://serverbd247.com  # Serverbd247
+http://sg-cdn.ihub.live:8787/download/games  # Inspire Broadband (Ihub)
+http://sisbdisp.com  # Star Internet
+http://skynet.com.bd/FTP  # Skynet
+http://skyviewonlineltd.com  # Skyview Online Limited (Timepassbd)
+http://smartbox.digital
+http://smartonlinebd.com  # Smartonline
+http://smiledotnet.xyz  # Brisk Systems Internet
+http://smileit.xyz  # Smile It & Broadband Service
+http://smileplex.net:8096/web/home.html  # SmilePlex
+http://speed2000bd.com  # Speed Net Communication
+http://speed4you.net  # Speednet Khulna
 http://spidercommunicationbd.com
 http://starflixbd.com
-http://starplexbd.com
-http://starplexbd.com/data
+http://starplexbd.com  # Stargate Communications Limited (Starplexbd)
+http://starplexbd.com/data  # Stargate Communications Limited (Starplexbd)
 http://streaming.xiddigital.com
-http://sunlit.tv
-http://sunplex.net/
-http://supernetsenbag.com
-http://swapnonetwork.net
-http://tetraplex.net.bd
+http://sunlit.tv  # Sunlit Network
+http://sunplex.net/  # SunPlex
+http://supernetsenbag.com  # Supernet
+http://swapnonetwork.net  # Swapno Network
+http://tajpata.com  # Tajpata
+http://tetraplex.net.bd  # Tetrasoft
 http://theintrovision.com
 http://theintrovision.com/download-server/
-http://timenai.com
+http://timenai.com  # Speed Tech Online (Timenai)
 http://timenei.com/
-http://todayvisionbd.com
-http://tokis.xyz
+http://todayvisionbd.com  # Today Vision
+http://tokis.xyz  # Chittagong Multi Channel Limited
 http://torrent.dfnbd.net
 http://tube.dfnbd.net
+http://tuhinenterprise.com  # Tuhin Enterprise
 http://tv.aliflailabd.com
 http://tv.alphamediazone.com/
 http://tv.amrbd.com
 http://tv.anosbd.com
+http://tv.ayanmedia.net
 http://tv.basnetbd.com/
 http://tv.ctgoz.com
 http://tv.dflix.live
@@ -577,6 +671,7 @@ http://tv.ebox.live
 http://tv.flashnetbd.net
 http://tv.fn-bd.com
 http://tv.hitechisp.com/live-tv.html
+http://tv.iboxbd.online
 http://tv.ihub.live/
 http://tv.khulnaflix.net
 http://tv.linktech.net.bd
@@ -584,6 +679,7 @@ http://tv.medialink24.net
 http://tv.megaplexbd.com/
 http://tv.mtbsl.com
 http://tv.mymoviebazar.net
+http://tv.nagordola.live
 http://tv.neobd.net
 http://tv.powernetbd.com
 http://tv.rangdhanu.live
@@ -598,277 +694,473 @@ http://tv.unifiedcore.net/
 http://tv2.ebox.live
 http://tvbd.live/
 http://ubnbd.com
-http://unique24.net
+http://unique24.net  # Unique24 Dot Net
+http://uturnbd.com  # U-Turn Broadband
 http://uturnbd.live
-http://uturninternet.com
-http://vdomela.com
-http://videoelephantbd.com
+http://uturninternet.com  # U-Turn Internet Communication
+http://vdomela.com  # VDO mela
+http://videoelephantbd.com  # Ve Broadband Network
 http://watchliveall.com/
 http://ww1.alibabanetwork.net/
 http://ww12.uniquedownloadbd.com/
-http://www.Bossbd.net
-http://www.Netmatrixbd.com
-http://www.a1cyberlinkbd.com
+http://www.29com.net  # 29Communication
+http://www.a1cyberlinkbd.com  # A1Cyberlink
+http://www.activenetworkbd.com  # Active Network
+http://www.activenetworkbd.com/movieserver.php
+http://www.activenetworkbd.com/movieserverthree.php
+http://www.activenetworkbd.com/movieservertwo.php
 http://www.adharalo.com
-http://www.agcommunication.net
-http://www.alphabroadway.com
+http://www.agcommunication.net  # Ag Communication
+http://www.alphabroadway.com  # Alphamediazone
 http://www.amaze-tv.com
 http://www.antbd.com
-http://www.arafnetbd.com
-http://www.as-bd.net
-http://www.avabdnet.com
+http://www.antbd.net  # Antaranga Dot Com Limited (Dhakamovie)
+http://www.arafnetbd.com  # Araf Net
+http://www.as-bd.net  # Automation System Internet
+http://www.asblink.net  # Asb Link Internet
+http://www.avabdnet.com  # Avabd Network
 http://www.banglafilmhd.net
 http://www.banglanatokhd.com
+http://www.bbl.net.bd  # Bengal Broadband Limited (Free Media)
 http://www.bdbroadband.com/ftp/
-http://www.bdfun.club/
+http://www.bdfun.club/  # BD Fun
 http://www.bdixmedia.com
-http://www.bdlan.net
+http://www.bdlan.net  # Bdlan
+http://www.bdminternet.com  # Bdm Internet
 http://www.bdspeed.com
-http://www.beeflix.biz
-http://www.bhuiyan-online.com
+http://www.beaconlink.net  # Beaconlink
+http://www.beeflix.biz  # Beeflix
+http://www.bhuiyan-online.com  # Bhuiyan Telecom
 http://www.bigfiveglories.com
 http://www.bijoy.net
-http://www.binodonmela.net/
+http://www.binodonmela.net/  # Amberit
 http://www.bioscopelive.com
-http://www.bograonlinebd.com
-http://www.bolmovies.com
+http://www.bitnetbd.com  # Bit Net Broadband
+http://www.bnet-bd.com  # Business Network (Ftpbd)
+http://www.bograonlinebd.com  # Bogra Online
+http://www.bolbd.net  # Baizid Online
+http://www.bolmovies.com  # Bolmovies
+http://www.Bossbd.net  # Bossbd
 http://www.broadbandathome.com
 http://www.brothersitbd.com
-http://www.c1movies.com
-http://www.candybd.net
-http://www.chillbd.net
-http://www.cinebioscope.com
-http://www.cinehub24.com
+http://www.c1movies.com  # Cloudone Internet
+http://www.candybd.net  # Planet 3 Communication (Candybd)
+http://www.chillbd.net  # Unified Core Internet
+http://www.cinebioscope.com  # Cine Bioscope
+http://www.cinehub24.com  # Link3 Internet
+http://www.colbd.com  # Chittagong Online Limited
+http://www.come2speed.com  # Speed Tech Online
 http://www.crazyhd.com
-http://www.ctgflix.com
-http://www.ctghall.com
-http://www.ctghub.com/
-http://www.ctgstream.com
-http://www.ctgtel.net
+http://www.ctgflix.com  # CTG Flix
+http://www.ctghall.com  # CTG Hall
+http://www.ctghub.com/  # CTG Hub
+http://www.ctgstream.com  # E-Village Internet
+http://www.ctgtel.net  # Ctgtel
 http://www.ctgtv.live/
+http://www.cybernetcommunications.net  # Cyber Net Communications
 http://www.dailyvision.tv
-http://www.ddnbd.fun
-http://www.dhakadownload.com
-http://www.dhakamovie.com/
+http://www.ddnbd.fun  # Digital Dot Net (Ctgmovies)
+http://www.dhakadownload.com  # Dhaka Download
+http://www.dhakamovie.com/  # Dhaka Movie
 http://www.dnetbd.com
-http://www.dnftpbd.com/
+http://www.dnftpbd.com/  # Dream Flix
 http://www.doridro.com
-http://www.dotinternetbd.com
+http://www.dotinternetbd.com  # Dot Internet
 http://www.duggilive.com/
-http://www.ebox.live/
-http://www.ectlink.com
-http://www.elaach.com
-http://www.enjoy.net.bd
-http://www.evonetbd.com
+http://www.durantonetworkbd.com  # Duranto Broadband Network
+http://www.ebox.live/  # EBox
+http://www.ectlink.com  # Ectlink
+http://www.elaach.com  # Elaach
+http://www.enjoy.net.bd  # Enjoy Network
+http://www.evillagectg.com  # E-Village Internet
+http://www.evonetbd.com  # Evolution
+http://www.exordonline.com  # Exord Online (E-Box Live)
 http://www.filehippo.com
 http://www.flashnetbd.com
-http://www.fnetctg.com/index.php/bdix-list
-http://www.fnfonlinebd.com
-http://www.focusonlinectg.com
-http://www.freedomonlinebd.com
-http://www.freedownloadbd.com
-http://www.freemediabd.com/
+http://www.fnet.com.bd  # Fibernet Network
+http://www.fnetctg.com/index.php/bdix-list  # Futurenet
+http://www.fnfbd.net  # Fnf Online Ctg
+http://www.fnfonlinebd.com  # Fnfonline
+http://www.focusonlinectg.com  # Focus Online
+http://www.freedomonlinebd.com  # Freedom Online
+http://www.freedownloadbd.com  # Freedownloadbd
+http://www.freemediabd.com/  # Bengal Broadband Limited (Free Media)
 http://www.freemediabd.com/Home/
 http://www.freetorrentbd.com
-http://www.friendsonlinebd.com
+http://www.friendsonlinebd.com  # Friends Online
 http://www.ftpbd.net
 http://www.fullbanglamovie.com
-http://www.funtimebd.com/
-http://www.furiousnet.net
-http://www.furiousnet.net/ftp/
+http://www.funtimebd.com/  # FunTimeBD
+http://www.furiousnet.net  # Furious Internet
+http://www.furiousnet.net/ftp/  # Furious Net FTP
+http://www.futurenet-bd.com  # Future Net Solution
+http://www.geniousnet.com  # Genious Net
 http://www.genvideos.org
+http://www.hilsabd.com  # Hilsabd Broadband Network
+http://www.ibd.net.bd  # Ibd Communication
+http://www.icommunicationbd.net  # Icommunication Broadband (Ibox)
 http://www.ihub.live
-http://www.intrepidbd.com
+http://www.intrepidbd.com  # Intepid Broadband Communication Company Limited
+http://www.itbasebd.com  # Itbase Isp
+http://www.itmandcommunication.com  # Itm And Communications
 http://www.jagobd.com
-http://www.jannatmirinternetservice.com
+http://www.jannatmirinternetservice.com  # Jmis Internet
 http://www.join4films.com
 http://www.kalponik.net.bd/
-http://www.linkinnet.net
-http://www.mariumnetwork.com
-http://www.megaplexbd.com
-http://www.mixonbd.com
+http://www.kazinetwork.net  # Kazi Networks
+http://www.linkinnet.net  # Linkin Net
+http://www.mariumnetwork.com  # Marium Network
+http://www.megaplexbd.com  # Megaplex
+http://www.metaphornet.net  # Metaphor Internet
+http://www.mirpurtech.com  # Mirpur Tech Internet
+http://www.mixonbd.com  # Mixon Online
 http://www.mojaloss.net
 http://www.mojarftp.com/
 http://www.moviemaja.net/
 http://www.moviemaja.net/Data
-http://www.moviemela.live
-http://www.movieserver.net
-http://www.mycybernest.com
-http://www.nagordola.com.bd
-http://www.naturalbd.com
-http://www.netonlinebd.com
+http://www.moviemela.live  # Future.Net (Moviemela)
+http://www.movieserver.net  # Movies by 4D
+http://www.mtnbd.net  # Mtn Broadband
+http://www.mycybernest.com  # Cybernest Network
+http://www.nagordola.com.bd  # Carnival Internet (Nagordola)
+http://www.naturalbd.com  # Natural BD
+http://www.neobd.net  # Netexpress Online
+http://www.net2bd.com  # Horizon & Associates Internet
+http://www.netcitybd.com  # Savar Netcity Internet
+http://www.Netmatrixbd.com  # Netmatrix
+http://www.netonlinebd.com  # Net Online
+http://www.netplusbd.com  # Net Plus Online
 http://www.netvizmedia.net
-http://www.oitbd.net/ftp
-http://www.onnosomoy.com:8096
+http://www.ntech-bd.com  # Ntech Communication
+http://www.oitbd.net  # Octatech Online
+http://www.oitbd.net/ftp  # Octatech Online
+http://www.onesky.com.bd  # One Net Communications Limited (Showtime)
+http://www.onnosomoy.com:8096  # Onnosomoy
 http://www.onnosomoy.com:8096/web/index.html
 http://www.ontohinbd.com
 http://www.paitara.com
 http://www.pegleg.it
 http://www.pipexbd.com
-http://www.plus.net.bd
+http://www.plus.net.bd  # Plusnet Communication
+http://www.plusbox.tv
+http://www.poshbd.net  # Posh Internet
+http://www.prisma.net.bd  # Bengal Broadband Limited (Free Media)
 http://www.quickonlineftp.com
-http://www.rdconlinebd.net
-http://www.roarzone.info
-http://www.showtimebd.com
-http://www.smartflix.digital
-http://www.smartnetltd.com
-http://www.swiftnetbd.com
+http://www.radiantbd.net  # Radiant Communication & Zero Internet
+http://www.rahulenterprise.com.bd  # Rahul Enterprise Internet
+http://www.rdconlinebd.net  # Rdc Online
+http://www.reignict.com.bd  # Reign Ict (Funtimebd)
+http://www.roarzone.info  # Roarzone
+http://www.saturninternetbd.com  # Saturn Internet
+http://www.showtimebd.com  # Showtime BD
+http://www.sktraders.net  # Sk Traders (Cinemabazer)
+http://www.skyinfoonline.net  # Skyinfo Online (Moviemaja)
+http://www.smartflix.digital  # Chittagong Online Limited
+http://www.smartnetltd.com  # Smartnet
+http://www.smartstudio.digital  # Chittagong Online Limited
+http://www.stargatebd.net  # Stargate Communications Limited (Starplexbd)
+http://www.starnetworkbd.com  # Star Network
+http://www.swiftnetbd.com  # Swiftnet
 http://www.tajpata.com
+http://www.takerhatwifi.com  # Takerhat Wifi
 http://www.tepantorbd.com
 http://www.tetrasoftbd.com
-http://www.theintrovisionbd.com/
-http://www.timepassbd.live
-http://www.tnetftp.com
+http://www.theintrovisionbd.com/  # Intro Vision
+http://www.timepassbd.live  # Skyview Online Limited (Timepassbd)
+http://www.tnetftp.com  # Tnet
 http://www.torrentbd.com
+http://www.triangle.com.bd  # Triangle Services Limited (Elaach)
+http://www.tufan.live  # Tuhin Enterprise
 http://www.tvsports.mlhttp://moviehaat.net/index.php
-http://www.uniqueonlinebd.com
+http://www.uniquedownloadbd.com  # Unique Internet
+http://www.uniqueonlinebd.com  # Uniqueonline
 http://www.univisionbd.net
+http://www.updatenetworkbd.com  # Update Network
 http://www.vdobite.com
 http://www.vdomela.com
-http://www.winneritbd.com
-http://www.yournetcommunications.net
+http://www.winneritbd.com  # Winnerit
+http://www.yournetcommunications.net  # Yournet Communication
 http://www.zerodollarmovies.com
-http://www.zerooneonline.net/
-http://www.zipnetbd.com
-http://xenialbb.net
-http://zoomonline.com.bd
-https://Moviescounterhd.club
-https://abibd.com
-https://activembd.com
-https://activembd.com/internet/ftp-server
-https://addanetwork.net
-https://alifanet.com
-https://allserver.yolasite.com/
-https://applelinkbd.net
+http://www.zerooneonline.net/  # Zeroone Online (Ctgoz)
+http://www.zipcyber.com  # Zip Cyber
+http://www.zipnetbd.com  # Zip Net
+http://www.zxonlinebd.com  # Zx Online
+http://xenialbb.net  # Xenial Broadband
+http://xpress.ltd  # X-Press Technologies Limited (Naturalbd)
+http://zero4communication.com  # Zero 4 Communication
+http://zoomonline.com.bd  # Zoom Online
+https://10.16.100.244
+https://103.91.53.248  # Gaibandha Online
+https://15.1.1.1
+https://3rcommunications.com  # 3Rcommunication
+https://abibd.com  # Achiever Broadband Internet
+https://activembd.com  # Active Multimedia
+https://activembd.com/internet/ftp-server  # Active Multimedia
+https://addanetwork.net  # Adda Network
+https://alifanet.com  # Alifanet
+https://allserver.yolasite.com/  # Asian Network
+https://aniknetwork.net  # Anik Computer & Networking (Medialink24.Net)
+https://applelinkbd.net  # Applelink Internet
 https://arafnetbd.com/
-https://asiannetworkbd.net
-https://basnetbd.com
-https://bdflixlive.com
+https://asiannetworkbd.net  # Asian Network
+https://basnetbd.com  # Bas Network
+https://bdflixlive.com  # Bdflix Live
 https://bdix.com.bd/mainweb/list.html
-https://bioscopelive.com/
-https://bondhuitbd.com
-https://bongobd.com/
-https://bonsaihd.live
+https://bdlan.net
+https://bhalukabroadband.com  # Bhaluka Broadband Internet
+https://binimoynet.com  # Binimoy Net
+https://bioscopelive.com/  # Bioscope Live
+https://bondhuitbd.com  # Bondhuit Net
+https://bongobd.com/  # BongoBD
+https://bonsaihd.live  # Bonsaihd
 https://btekbd.com
-https://cnetworkbd.net
-https://crazynetbd.com
-https://cueclub.com.bd
-https://dNetdrive.com
-https://ddnbd.com
-https://digitalbroadband.com.bd
-https://ditbd.net
+https://carnival.com.bd  # Carnival Internet (Nagordola)
+https://ccn5050.wixsite.com/5050  # Chomok Cable Network
+https://ccnetbd.com  # Computer Complex Network (Jdix)
+https://circlenetworkbd.net  # Circle Network
+https://clickonlinebd.com  # Click Online
+https://cloud.plus.net.bd
+https://cnetworkbd.net  # Cnetwork
+https://crazyctg.com
+https://crazynetbd.com  # Crazynet
+https://ctgoz.com  # Smartonline
+https://cueclub.com.bd  # Cueclub Technology
+https://ddnbd.com  # Digital Dot Net (Ctgmovies)
+https://dekhobd.com  # Dekho
+https://deshnetbd.com  # Deshnet Broadband
+https://digitalbroadband.com.bd  # Digital Communcation
+https://ditbd.net  # Dit Net
+https://dnetbd.com  # Dnetbd
+https://dNetdrive.com  # Dnetbd
 https://dnetdrive.com/movies/
-https://dreamnetbd.com
-https://easyitbd.com
+https://dreamnetbd.com  # Dreamnet
+https://dreamnetbd.com/SERVER/FTP_2.html
+https://dreamnetbd.com/SERVER/FTP.html
+https://easyitbd.com  # Easyit
+https://ekushe.net  # Ekushe Net
 https://elaach.com/
-https://epnetbd.com
-https://f4internetsolution.com
-https://fastnetbd.org
-https://fastplex.net
-https://freemoviesfull.net/
+https://epnetbd.com  # Empowering Net (Abcmovies)
+https://f4internetsolution.com  # F4 Internet Solutions
+https://fastnetbd.com  # Fastnet Bd
+https://fastnetbd.org  # Fastnet
+https://fastplex.net  # Fastnet Bd
+https://fiber.colbd.com  # Chittagong Online Limited
+https://fmnetworks.net  # Fm Network
+https://fnfonline.wixsite.com/fnfonline  # Fnfonline
+https://frcbd.net  # Frc Broadband Internet
+https://frcbd.xyz  # Frc Broadband Internet
+https://freemoviesfull.net/  # Free Movies Full
+https://fti.com.bd  # Future Tech Internet
 https://ftp1.bdix.com.bd
 https://ftp2.bdix.com.bd
 https://ftp3.bdix.com.bd
 https://ftp4.bdix.com.bd
 https://ftp5.bdix.com.bd
-https://genvideos.org
-https://goku.to/home
-https://ibdplex.net
+https://gazipurns.com  # Gazipur Network System
+https://gazipurns.webs.com  # Gazipur Network System
+https://gazitv.xyz
+https://genvideos.org  # Elite Communication (Justmovie)
+https://gk-network.net  # Gk Network
+https://goku.to/home  # Gocu
+https://greenbytes.net.bd  # Green Bytes
+https://greenbytes.net.bd/ftp-bdix  # Green Bytes
+https://hasikhushi.net  # Bdconnect.Net Limited (Hasikhushi)
+https://helloitbd.com  # Hello It
+https://helloitbd.com/category/all-server-list  # Hello It
+https://ibdplex.net  # City Online Limited (Ibdplex)
 https://ibds.net.bd
-https://iboxbd.club
-https://ifra.network
-https://infolinkbd.com
-https://internetzonebd.com
-https://ismart.net.bd
-https://itnetzone.com
-https://jonycable.com
-https://kbnonlinebd.net
-https://kmnbd.net
+https://iboxbd.club  # Icommunication Broadband (Ibox)
+https://icc.com.bd  # Icc Communication Limited
+https://iccfios.net  # Icc Communication Limited
+https://icctalk.com  # Icc Communication Limited
+https://ifra.network  # Ifra Network
+https://inetisp.net  # Inet
+https://infointernetservice.com  # Info Internet Service
+https://infolinkbd.com  # Infolink
+https://inspirebroadband.net  # Inspire Broadband (Ihub)
+https://internetzonebd.com  # Internet Zone
+https://iptv.jadoodigital.com
+https://iptv.ksnetworkbd.com
+https://iptv.race.net.bd
+https://ismart.net.bd  # Ismart Broadband
+https://itnetzone.com  # Itnetzone
+https://jellyfin.hasikhushi.net
+https://jhenuk.net  # Jhenuk Dot Net
+https://jonycable.com  # Jonycable Network
+https://kawsarit.net  # Kawsar It
+https://kbnonlinebd.net  # Kbn Online
+https://khulnanet24.com  # Khulna Net 24
+https://kloud.com.bd  # Kloud Technologies Limited
+https://kmnbd.net  # Km Network
+https://ksnetworkbd.com  # Ks Network Limited (Wow Movie Zone)
+https://linktech.net.bd  # Link Technologies
 https://mahirbd.com
 https://mahirbd.com/media.php
+https://manetbd.com  # Ma Network
+https://masternetbd.net  # Master Net
+https://maxnetbd.com  # Xplore Net
 https://media.bdix.com.bd
-https://mlsbd.co/
+https://mediaonlinebd.com  # Media Online (Moviebazer)
+https://megaspeednet.com  # Mega Speed Net
+https://microlinkbd.net  # Microlink Technology
+https://mlsbd.co/  # Mlsbd
+https://mlwbd.mobi  # Mlwbd
 https://mlwbd.pw
+https://moghbazar.net  # Moghbazer Dot Net
 https://mojaloss.net
+https://moon2tv.webs.com  # Moon Cable Tv
 https://movie.bdix.com.bd
-https://movie4kto.net/
-https://movieshd.watch/
-https://msmonlinebd.com
+https://movie4kto.net/  # Movie4K to
+https://movieboxbd.com
+https://moviefreak.xyz  # Moviefreak
+https://Moviescounterhd.club  # Moviecounter
+https://movieshd.watch/  # MoviesHD Watch
+https://msmonlinebd.com  # Msm Online
 https://mymoviebazar.net/movies
-https://mytlinkbd.net
-https://netcomisp.net
-https://onsbd.net
-https://piay.iflix.com/
-https://play.roarmediazone.com/
-https://presslinkbd.net
-https://quetelbd.net
+https://mytlinkbd.net  # Tlink Communication
+https://netcafe-bd.com  # Net Cafe
+https://netcomisp.net  # Netcom Internet
+https://netpoint.com.bd  # Net-Pointbd
+https://new.circleftp.net
+https://nis.com.bd  # Net It Solution
+https://onsbd.net  # Ons
+https://pastebin.com/VpXpmMjQ  # Icc Communication Limited
+https://piay.iflix.com/  # iflix
+https://planet3communication.com  # Planet 3 Communication (Candybd)
+https://play.roarmediazone.com/  # RoarZone Exclusive FTP
+https://presslinkbd.net  # Press Link Communication
+https://progotiit.com  # Progoti It
+https://quetelbd.net  # Quetelbd Internet
+https://ranonline.com.bd  # Ran Online
 https://rapidnetbd.com
 https://rapidnetbd.com/FTP.html
-https://realstation.live
-https://rlcafenet.com
-https://rsnetbd.com
-https://salamonline.com.bd
-https://samftp.com
-https://sardernet.com
-https://skynetonlinebd.net
-https://slnisp.com.bd
-https://snsbd.net
-https://sparklinkbd.com
-https://sparknetbd.com
-https://speednetkhulna.com
-https://speedo.net.bd
-https://srnetworks.webs.com
-https://srnetworks.webs.com/ftp-live-tv
-https://ssonlinebd.com
-https://storage.sunplex.net
-https://supernetbd.com
-https://taltola.net
-https://the-potato.net
-https://touchonline.net.bd
-https://webrangers.net
-https://www.alibabanetwork.net
-https://www.anosbd.com
-https://www.anosbd.com/ftp
-https://www.applenetbd.com
+https://realstation.live  # Realstation Broadband
+https://rlcafenet.com  # Rl Cafe Net
+https://rodelaonlinebd.com  # Rodela Online
+https://rsnetbd.com  # Rs Internet
+https://s-netisp.com  # S-Net
+https://salamonline.com.bd  # Salam Online
+https://sambd.com  # Sam Online
+https://samftp.com  # Sam Online
+https://sardernet.com  # Sarder Communications
+https://scubenetworkbd.com  # Sarker Cable Network
+https://skynetonlinebd.net  # Skynet Online
+https://slnisp.com.bd  # Skylinknet
+https://snsbd.net  # Sns Broadband Network
+https://sparklinkbd.com  # Sparklink
+https://sparknetbd.com  # Sparknet
+https://speedlinkbd.com  # Speed Link Broadband Internet
+https://speednetkhulna.com  # Speednet Khulna
+https://speedo.net.bd  # Speedo Net
+https://srnetworks.webs.com  # Sr Networks
+https://srnetworks.webs.com/ftp-live-tv  # Sr Networks
+https://ssonlinebd.com  # Ss Online
+https://staronline.com.bd  # Staronline
+https://storage.sunplex.net  # Vision Technologies Limited (Sunplex)
+https://sunonlinebd.com  # Sun Online (Surzomama)
+https://sunplex.net  # Vision Technologies Limited (Sunplex)
+https://superlinkbd.xyz  # Superlink It Solution
+https://supernetbd.com  # Supernet
+https://taltola.net  # Taltola Net
+https://talukdernet.com  # Talukder Net
+https://the-potato.net  # Potato Internet
+https://tnetwork.com.bd  # T-Network
+https://touchonline.net.bd  # Touch Online
+https://tsports.site
+https://tv.nbox.live
+https://tv.rangdhanu.live
+https://uniquenetbd.com  # Unique Internet
+https://velocity.net.bd  # Velocity Internet
+https://visiontechnologiesltd.com  # Vision Technologies Limited (Sunplex)
+https://webrangers.net  # Webrangers Net
+https://www.1netbd.com  # One Net Communications Limited (Showtime)
+https://www.4gnetworkbd.com  # 4G Network
+https://www.abnctg.net  # Abn Internet
+https://www.alibabanetwork.net  # Alibaba Network
+https://www.anosbd.com  # Aftab Nagar Online Service
+https://www.anosbd.com/ftp  # Aftab Nagar Online Service
+https://www.antbd.com  # Antaranga Dot Com Limited (Dhakamovie)
+https://www.applenetbd.com  # Applenet Broadband
 https://www.bd7hub.net
-https://www.bmnetworkbd.tk
+https://www.bdconnectctg.net  # Bdconnect.Net Limited (Hasikhushi)
+https://www.bdlan.net
+https://www.bmnetworkbd.tk  # Bm Network
 https://www.bongobd.com
-https://www.bonsaihd.fun/
-https://www.businesszone.com.bd
-https://www.citynet.live
-https://www.cybernetbd.com
-https://www.dolyitcorner.net
+https://www.bonsaihd.fun/  # Bonsai HD
+https://www.briskinternet.com  # Brisk Systems Internet
+https://www.businesszone.com.bd  # Business Zone Limited
+https://www.citechco.net  # Grameen Cybernet Limited (Moviehub)
+https://www.citycomnetwork.com.bd  # Citycom Network (Citycloud)
+https://www.citynet.live  # Citynet Internet
+https://www.cityonlinebd.net  # City Online Limited (Ibdplex)
+https://www.cmclbd.com  # Chittagong Multi Channel Limited
+https://www.cogentbroadband.net  # Cogent Broadband (Khulnaflix)
+https://www.ctghub.com  # Velocity Internet
+https://www.cybernetbd.com  # Cyber Net
+https://www.cygnusall.com  # Cygnus.Net
+https://www.daulatpuronline.com  # Daulatpur Online (Khulnaplex)
+https://www.dfnbd.net  # Dhaka Fiber Net
+https://www.didarit.com  # Didar It
+https://www.discoverynetbd.com  # Discovery Internet
+https://www.dolyitcorner.net  # Doly It Corner
 https://www.dreamonlinebd.com
-https://www.fastcyber.net
-https://www.flixjar.com
-https://www.flynetbd.com
-https://www.gnetinternet.com
-https://www.gnetworkbd.com
-https://www.hkonline.com.bd
-https://www.iflix.com
-https://www.lizaonlinebd.com
-https://www.mazedanetworks.net
+https://www.elite.net.bd  # Elite Communication (Justmovie)
+https://www.fastcyber.net  # Fastcyber Network
+https://www.flixjar.com  # Flixjar
+https://www.flynetbd.com  # Flynet Internet
+https://www.gnetinternet.com  # Gnet Internet
+https://www.gnetworkbd.com  # Galaxy Network
+https://www.gungchil.net  # Gungchil Broadband Internet
+https://www.hkonline.com.bd  # Hk Online
+https://www.iflix.com  # Iflix
+https://www.iranetbd.com  # Iranet
+https://www.itcnbd.com  # It Connection
+https://www.jananibd.com  # Janani Technology
+https://www.lizaonlinebd.com  # Liza Online
+https://www.manikdicommunication.com  # Manikdi Communication
+https://www.mayasoftbd.net  # Mayasoft
+https://www.mazedanetworks.net  # Mazeda Network
+https://www.mcnbd.com  # Millennium Computers & Network
 https://www.mediaplex.net/
 https://www.mlsbd.co/
-https://www.mojaloss.stream
-https://www.netathomebd.com
+https://www.mojaloss.stream  # Moja Loss
+https://www.mojarftp.com  # Mojar FTP
+https://www.naturalbd.com
+https://www.netathomebd.com  # Netathomebd
+https://www.netconnectbd.com  # Net Connect
 https://www.netinfobd.com
-https://www.novusnetworkbd.com
-https://www.powernetbd.com
-https://www.rainbownetworkbd.com
-https://www.rangdhanu.live
-https://www.runwaybroadband.com/media-server
-https://www.sknetcity.com
-https://www.skybizbd.net
+https://www.novusnetworkbd.com  # Novus Network
+https://www.okay.net.bd  # Ok Network & Communications
+https://www.powernetbd.com  # Powernet
+https://www.race.net.bd  # Race Online Limited (Moviedom & Moviehaat)
+https://www.radisson-bd.net  # Radisson Technologies (Flixhub)
+https://www.rainbowd.net  # Rainbow D Net
+https://www.rainbownetworkbd.com  # Rainbow Network
+https://www.rangdhanu.live  # Rangdhanu Live
+https://www.rapid.net.bd  # Rapidnet
+https://www.runwaybroadband.com/media-server  # Runway Broadband
+https://www.sknetcity.com  # Sknetcity
+https://www.skybizbd.net  # Skybiz
+https://www.skylinectg.com  # Skyline Broadband
+https://www.skynet.com.bd  # Skynet Broadband Service
 https://www.skynet.com.bd/ftp/
-https://www.skynetbd.net
-https://www.smiritycable.com
-https://www.smritycable.com/
-https://www.vibebd.com
-https://www.worldbd.net
-https://www.yellownetbd.com
-https://www.yellownetbd.com/ftp
-https://www1.putlockers.cafe/
-https://www6.fmovies.se/
-https://yesnetcommunication.com
-https://zoomonlinebd.net
+https://www.skynetbd.net  # Skynet
+https://www.skynetchowmuhani.com  # Skynet Chowmuhani
+https://www.smiritycable.com  # Smirity Cable
+https://www.smritycable.com/  # Smrity Cable
+https://www.speedplusisp.net/mainweb/index.html  # Speed Plus Internet
+https://www.ssaliisp.net  # S.S Ali & Co. Isp
+https://www.sync.net.bd  # Saltsync Limited
+https://www.tetrasoftbd.com  # Tetrasoft
+https://www.thenetheads.com  # The Net Heads
+https://www.vcbd.net  # Virtual Communication
+https://www.vibebd.com  # Vibe Internet
+https://www.wetube.com.bd  # Wetube Network
+https://www.worldbd.net  # World Communication Internet
+https://www.xplorenetbd.com  # Xplore Net
+https://www.yellownetbd.com  # Yellow Net
+https://www.yellownetbd.com/ftp  # Yellow Net
+https://www1.putlockers.cafe/  # Put Lockers
+https://www6.fmovies.se/  # FMovies
+https://yesnetcommunication.com  # Yesnet Communication
+https://zoomonlinebd.net  # Zoom Online Net

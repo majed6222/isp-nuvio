@@ -1,0 +1,40 @@
+# isp-nuvio — project notes for Claude
+
+Owner: majed6222. Works only from an Android phone (Termux, GitHub web, Vercel web) and a TV running Nuvio.
+Talk to the owner in Bengali (Bangla script), short and plain. One command per line, no curly quotes.
+The owner does not want to type commands per network or be asked repeatedly: do the whole job in one go,
+push to GitHub yourself, and keep anything they must do to a single short step.
+
+## What is running today
+- `addon/dhaka-addon.js` — the engine (Node, runs in Termux on the owner's phone, because BDIX servers only open
+  from the ISP network). `node dhaka-addon.js update repo/docs` = scan servers → crawl → TMDB match → export → git push.
+  Other modes: export, posters [missing], details, omdb, probe, relabel, stats, why <name>, fix "<name>" <tmdb> [tv].
+- `addon/auto.sh` + `addon/auto-setup.sh` — Android job scheduler (termux-job-scheduler, job 6222) runs auto.sh every
+  30 min even with Termux closed: on network change (ipinfo.io/org), on new code from GitHub, or every 12 h it runs the
+  update and shows a phone notification. Log: ~/dhaka-auto.log.
+- Sources: Dhaka Movie (server1.dhakamovie.com, Apache listing), Taltola FTP (146.196.48.10 files, listed through its
+  Emby 146.196.48.9 with the public no-password user "Taltola.Net" — owner agreed; playback uses plain file links, no
+  token), and auto BDIX servers from `addon/bdix-list.txt` (1,161 addresses, "url  # name").
+  Readers: Apache/nginx autoindex, h5ai (API), Emby/Jellyfin with a public no-password user, own-made movie websites
+  (generic spider: collects video links from pages), portal pages (follows server links), file servers behind sites.
+- Data published on GitHub Pages `https://majed6222.github.io/isp-nuvio/` (folder `docs/`):
+  `manifest.json`, `catalog/…`, `meta/…`, `stream/…` (Stremio addon format, ids `dm.<base64url(url)>` or `dm.h<sha256>`
+  for long addresses), `search-index.json` (rows: id,type,name,year,posterTail,cat,rating,genres,tid,added,alt,
+  collection,runtime,complete,people,imdb), `links/movie/<tmdb>.json` {streams} and `links/tv/<tmdb>.json`
+  {episodes:{"s:e":[streams]}} = every link of every server for a TMDB title.
+- `api/addon.js` on Vercel (`https://isp-nuvio-vercel.vercel.app/dm/manifest.json`) — the addon the owner installs:
+  proxies Pages, adds search (fuzzy, Bengali), Trending/Top/Random/All rows, subtitles (OpenSubtitles), RPDB, dedupe of
+  identical links. Env ADDON_STREAMS=plugin would hide links for plugin-covered titles (off: Nuvio does not ask
+  plugins for the addon's own ids).
+- `providers/isp-server.js` + `manifest.json` — Nuvio local scraper "ISP Local Server" (runs on the device): reads
+  links/<tmdb>.json, checks which servers and files answer on the current network, shows only those. TMDB key
+  18c5a939865f2d093d1bcda9b234b58b must always stay in it.
+
+## Rules
+- Use only servers the owner gave or public BDIX lists; never bypass logins; public no-password users are ok;
+  never commit passwords. come2speed.com exposes private files — never read it.
+- Test with mock servers (Node http) before pushing; the real servers cannot be reached from the cloud.
+- Commit with the attribution lines from the session; push with `git -c push.negotiate=true push`.
+
+## Next big project
+See `APP-BLUEPRINT.md`: the owner's own movie app (Nuvio + Stremio + Cloudstream + Netflix + Janala in one).
