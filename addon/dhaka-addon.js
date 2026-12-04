@@ -1887,7 +1887,7 @@ function writeLinks(outDir, all) {
 // 172.17.50.112 (the owner's ISP Live TV) plus any live TV / .m3u server the BDIX scan finds on this network.
 // Channels from servers not reachable now are kept from last time (dhaka-live.json).
 const LIVE_FILE = path.join(path.dirname(CFG.indexFile), 'dhaka-live.json');
-const LIVE_SOURCES = (process.env.LIVE_SOURCES || 'http://172.17.50.112/').split(',').map((x) => x.trim()).filter(Boolean);
+const LIVE_SOURCES = (process.env.LIVE_SOURCES || 'http://172.17.50.112/,http://jatrapala.com/live-tv.html').split(',').map((x) => x.trim()).filter(Boolean);
 async function readChannels(src) {
   const base = src.replace(/[^/]*$/, '');
   const abs = (u) => { try { return new URL(String(u), base).href; } catch (e) { return ''; } };
@@ -1903,6 +1903,40 @@ async function readChannels(src) {
     if (out.length) return out;
   }
   const txt = await getText(src);
+  // a channel list page (like jatrapala.com/live-tv.html): links to one page per channel, each with a player
+  if (txt && !txt.trimStart().startsWith('#EXTM3U')) {
+    const groups = {};
+    pageLinks(txt, src).forEach((l) => {
+      let u; try { u = new URL(l.href); } catch (e) { return; }
+      if (u.host !== new URL(src).host || u.href.split('#')[0] === src) return;
+      const dir = u.pathname.replace(/\/+$/, '').replace(/[^\/]*$/, '');
+      if (!/(live|channel|(^|[\/_-])tv([\/_-]|$))/i.test(dir) || /movie|series|categor|genre|country/i.test(dir)) return;
+      const g = groups[dir] || (groups[dir] = new Map());
+      if (!g.has(u.href.split('#')[0])) g.set(u.href.split('#')[0], (l.alt || l.text || '').slice(0, 60));
+    });
+    const best = Object.values(groups).sort((a, b) => b.size - a.size)[0];
+    if (best && best.size >= 3) {
+      const pages = Array.from(best.entries()).slice(0, 200);
+      const out2 = [];
+      let k = 0;
+      await Promise.all(Array.from({ length: 6 }, async () => {
+        while (k < pages.length) {
+          const [pu, nm] = pages[k++];
+          const r = await peekUrl(pu, 8000);
+          if (!r || !r.txt) continue;
+          let vids = videosIn(r.txt, pu).filter((v) => /\.m3u8|\.mp4|\/live|\/hls/i.test(v));
+          if (!vids.length) {                    // the player sits in an iframe: open it once
+            const fr = (r.txt.match(/<iframe[^>]+src\s*=\s*["']([^"']+)["']/i) || [])[1];
+            if (fr) { try { const fu = new URL(fr, pu).href; const f = await peekUrl(fu, 8000); if (f && f.txt) vids = videosIn(f.txt, fu).filter((v) => /\.m3u8|\.mp4|\/live|\/hls/i.test(v)); } catch (e) {} }
+          }
+          const title = nm || ((r.txt.match(/<title[^>]*>([^<]*)/i) || [])[1] || '').trim();
+          if (vids[0] && title) out2.push({ name: title.replace(/\s*[|\-–].*$/, '').trim() || title, url: vids[0], logo: '', cat: 'Live TV' });
+        }
+      }));
+      if (out2.length) return out2;
+      apiSample('Live TV channel page ' + hostLabel(src), pages[0][0], '');
+    }
+  }
   if (txt && !txt.trimStart().startsWith('#EXTM3U')) {
     // a live TV page drawn by JavaScript: look in its scripts for the data address that lists the channels
     const seen = new Set();
@@ -1945,7 +1979,7 @@ async function writeLive(outDir, w) {
   const srcs = LIVE_SOURCES.concat(Object.keys(kb).filter((u) => kb[u].live && !kb[u].dead));
   for (const src of Array.from(new Set(srcs))) {
     const ch = await readChannels(src);
-    if (ch.length) { saved[src] = { at: Date.now(), label: /172\.17\.50\.112/.test(src) ? 'ISP Live TV' : hostLabel(src), channels: ch }; console.log('Live TV: ' + ch.length + ' channels from ' + hostLabel(src)); }
+    if (ch.length) { saved[src] = { at: Date.now(), label: /172\.17\.50\.112/.test(src) ? 'ISP Live TV' : /jatrapala/i.test(src) ? 'Jatrapala' : hostLabel(src), channels: ch }; console.log('Live TV: ' + ch.length + ' channels from ' + hostLabel(src)); }
   }
   fs.writeFileSync(LIVE_FILE, JSON.stringify(saved));
   const all = [];
