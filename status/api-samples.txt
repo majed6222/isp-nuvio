@@ -1,5 +1,3 @@
-===== 2026-12-04T13:33:58.623Z Live TV page 172.17.50.112 http://172.17.50.112/
-<!doctype html>
 <!--[if lt IE 7]>
 <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang=""> <![endif]-->
 <!--
@@ -279,4 +277,24 @@
         // ALSO detect really old TV platforms
         const ua = navigator.userAgent.toLowerCase();
         const 
+
+===== 2026-12-05T05:53:41.821Z Circle Network http://circleftp.net/api/v2/movies?page=1
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>404 Not Found</title>
+</head><body>
+<h1>Not Found</h1>
+<p>The requested URL /api/v2/movies was not found on this server.</p>
+</body></html>
+
+
+===== 2026-12-05T05:58:58.385Z Circle Network http://circleftp.net/api/v2/movies?page=1
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>404 Not Found</title>
+</head><body>
+<h1>Not Found</h1>
+<p>The requested URL /api/v2/movies was not found on this server.</p>
+</body></html>
+
 
