@@ -14,7 +14,7 @@ var CONFIG = {
   // Links of every server (Dhaka Movie, Taltola FTP and auto-found BDIX servers), made by dhaka-addon.js.
   // Only servers that answer on the network you are on right now are shown.
   linksBase: 'https://majed6222.github.io/isp-nuvio/links/',
-  reachMs: 2500,          // how long to wait for a server to answer
+  reachMs: 5000,          // how long to wait for a server to answer
   reachCacheMs: 180000,   // remember the answer for 3 minutes
   debug: false        // when nothing is found, show "ISP DEBUG" sources that say why
 };
@@ -353,9 +353,14 @@ function originOf(u) { var m = String(u).match(/^(https?:\/\/[^\/]+)/i); return 
 function reachable(origin, testUrl) {
   var c = REACH[origin], now = Date.now();
   if (c && now - c.t < CONFIG.reachCacheMs) return Promise.resolve(c.ok);
+  // HEAD first; some servers refuse HEAD, so a 1-byte GET is the second try
   var p = fetch(testUrl, { method: 'HEAD', headers: { 'User-Agent': 'Mozilla/5.0' } })
     .then(function (r) { return r.status < 500 && r.status !== 404; })
-    .catch(function () { return false; });
+    .catch(function () {
+      return fetch(testUrl, { headers: { 'User-Agent': 'Mozilla/5.0', Range: 'bytes=0-0' } })
+        .then(function (r) { return r.status < 500 && r.status !== 404; })
+        .catch(function () { return false; });
+    });
   return withTimeout(p, CONFIG.reachMs, false).then(function (ok) { REACH[origin] = { ok: ok, t: Date.now() }; return ok; });
 }
 var FILE_OK = {};

@@ -635,7 +635,7 @@ async function scanBdix() {
         while ((m = re.exec(t)) && discovered < 300) {
           let v; try { v = new URL(m[1]); } catch (e) { continue; }
           const txt = (v.host + ' ' + v.pathname + ' ' + m[2]).toLowerCase();
-          if (/facebook|google|youtube|cloudflare|bootstrap|jquery|fonts\.|twitter|instagram|t\.me|whatsapp|wa\.me|apple\.com|microsoft|github|linkedin|tiktok|telegram|play\.|\.apk|speedtest|fast\.com/.test(txt)) continue;
+          if (/facebook|google|youtube|cloudflare|bootstrap|jquery|fonts\.|twitter|instagram|t\.me|whatsapp|wa\.me|apple\.com|microsoft|github|linkedin|tiktok|telegram|play\.|\.apk|speedtest|fast\.com|apache\.org|wordpress|w3\.org|mozilla|amazon|cpanel|whmcs|bkash|nagad|payment|billing|selfcare|domain|hosting|webmail|support|about|contact|privacy|terms|blog|news|career/.test(txt)) continue;
           if (!/ftp|server|movie|media|flix|cdn|file|fs\d|emby|jelly|stream|plex|\bhd\b|main|new|tv|series|anime|data|\d+\.\d+\.\d+\.\d+/.test(txt)) continue;
           const nu = v.origin + (v.pathname.length > 1 ? v.pathname : '/');
           const k2 = nu.replace(/\/$/, '').toLowerCase();
