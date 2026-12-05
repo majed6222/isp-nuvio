@@ -578,6 +578,9 @@ const JUNK_DIR = /(^_h5ai$|^cgi-bin$|^icons?$|^assets?$|^css$|^js$|^images?$|^im
 const hostLabel = (u) => { try { const x = new URL(u); return x.host.replace(/^www\./, '') + (x.pathname.length > 1 ? safeDecode(x.pathname.replace(/\/$/, '')) : ''); } catch (e) { return u; } };
 const keyOf = (u) => 'bx' + require('crypto').createHash('md5').update(String(u)).digest('hex').slice(0, 8);
 function loadBdix() { try { return JSON.parse(fs.readFileSync(BDIX_FILE, 'utf8')); } catch (e) { return {}; } }
+// links that are never movie servers (social sites, shops, help pages, style / script files, big cloud hosts)
+const NOT_SERVER = /facebook|google|youtube|cloudflare|bootstrap|jquery|fonts\.|twitter|instagram|t\.me|whatsapp|wa\.me|apple\.com|microsoft|github|linkedin|tiktok|telegram|play\.|\.apk|speedtest|fast\.com|apache\.org|wordpress|w3\.org|mozilla|amazon|cpanel|whmcs|bkash|nagad|payment|billing|selfcare|domain|hosting|webmail|support|about|contact|privacy|terms|blog|news|career|cloudfront\.net|akamai|\.(?:css|js|png|jpe?g|gif|svg|ico|woff2?|xml|pdf|php\?|aspx?)(?:\?|$|\s)|bugreport|download-apk|sportzfy|iflix\.com|bioscopelive/i;
+const notServer = (u) => { try { const v = new URL(u); return NOT_SERVER.test((v.host + ' ' + v.pathname).toLowerCase()); } catch (e) { return true; } };
 async function peekUrl(url, ms) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms);
@@ -648,7 +651,7 @@ async function scanBdix() {
         while ((m = re.exec(t)) && discovered < 300) {
           let v; try { v = new URL(m[1]); } catch (e) { continue; }
           const txt = (v.host + ' ' + v.pathname + ' ' + m[2]).toLowerCase();
-          if (/facebook|google|youtube|cloudflare|bootstrap|jquery|fonts\.|twitter|instagram|t\.me|whatsapp|wa\.me|apple\.com|microsoft|github|linkedin|tiktok|telegram|play\.|\.apk|speedtest|fast\.com|apache\.org|wordpress|w3\.org|mozilla|amazon|cpanel|whmcs|bkash|nagad|payment|billing|selfcare|domain|hosting|webmail|support|about|contact|privacy|terms|blog|news|career/.test(txt)) continue;
+          if (NOT_SERVER.test(txt)) continue;
           if (!/ftp|server|movie|media|flix|cdn|file|fs\d|emby|jelly|stream|plex|\bhd\b|main|new|tv|series|anime|data|\d+\.\d+\.\d+\.\d+/.test(txt)) continue;
           const nu = v.origin + (v.pathname.length > 1 ? v.pathname : '/');
           const k2 = nu.replace(/\/$/, '').toLowerCase();
@@ -686,7 +689,7 @@ async function scanBdix() {
     (embyLogin ? '. Needing a password (skipped): ' + embyLogin : ''));
   // movie websites (own-made sites): one per site
   const siteSet = {};
-  Object.keys(known).forEach((u) => { const k = known[u]; if (k.kind === 'web' && k.site && !k.dead && k.origin && (!siteSet[k.origin] || u.length < siteSet[k.origin].length)) siteSet[k.origin] = u; });
+  Object.keys(known).forEach((u) => { const k = known[u]; if (k.kind === 'web' && k.site && !k.dead && k.origin && !notServer(u) && (!siteSet[k.origin] || u.length < siteSet[k.origin].length)) siteSet[k.origin] = u; });
   const pickHosts = new Set(pick.concat(Object.keys(embyNow)).map((u) => { try { return new URL(u).host; } catch (e) { return ''; } }));
   const sites = Object.keys(siteSet).filter((o) => { try { return !pickHosts.has(new URL(o).host); } catch (e) { return false; } })
     .map((o) => ({ kind: 'site', url: siteSet[o], key: keyOf(o), label: nameOf(siteSet[o]) || hostLabel(siteSet[o]) }));
