@@ -15,6 +15,11 @@ trap 'rm -rf "$LOCKD"' EXIT
 
 NET=$(curl -s -m 15 https://ipinfo.io/org 2>/dev/null | tr -d '\r\n')
 [ -z "$NET" ] && { echo "No internet right now; will try again later."; exit 0; }
+# the phone no longer keeps the 100,000+ page files: only the code folders are checked out (one time)
+if [ ! -f "$HOME/.dhaka-light-repo" ]; then
+  (cd "$HOME/repo" && git config remote.origin.promisor true && git config remote.origin.partialclonefilter blob:none \
+    && git sparse-checkout set addon api providers data status research && touch "$HOME/.dhaka-light-repo") >/dev/null 2>&1
+fi
 # check every 15 minutes (the shortest Android allows) instead of 30
 if [ ! -f "$HOME/.dhaka-auto-15min" ]; then
   termux-job-scheduler --job-id 6222 --script "$HOME/repo/addon/auto.sh" --period-ms 900000 --network any --persisted true >/dev/null 2>&1 && touch "$HOME/.dhaka-auto-15min"
@@ -42,7 +47,9 @@ RUN="$HOME/.dhaka-auto-run.txt"
   termux-wake-lock 2>/dev/null
   cd "$HOME/repo" && git pull -q --no-rebase --no-edit
   cp "$HOME/repo/addon/dhaka-addon.js" "$HOME/dhaka-addon.js"
-  cd "$HOME" && node dhaka-addon.js update repo/docs
+  # phone part only (reading the servers), at low priority so the phone stays usable;
+  # posters and pages are made on GitHub's servers afterwards
+  cd "$HOME" && PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo
   RC=$?
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"
@@ -69,7 +76,7 @@ fi
 mkdir -p "$HOME/repo/status"
 {
   echo "Run: $(date '+%Y-%m-%d %H:%M')   Network: $ISP"
-  grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
+  grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|File lists read|Packed|Uploaded|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
 } | sed -E 's/(api_key|token|Token)=[^ &"]+/\1=HIDDEN/g' > "$HOME/repo/status/last-run.txt"
 cp "$HOME/repo/status/last-run.txt" "$HOME/repo/status/run-$(date '+%a').txt"
 [ -f "$HOME/dhaka-api-samples.txt" ] && tail -n 300 "$HOME/dhaka-api-samples.txt" > "$HOME/repo/status/api-samples.txt"

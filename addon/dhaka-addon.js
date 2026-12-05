@@ -9,6 +9,8 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+// CLOUD=1: running on GitHub's servers, where the BDIX servers cannot be reached: only data the phone sent is used
+const CLOUD = process.env.CLOUD === '1';
 
 const CFG = {
   base: process.env.BASE || 'http://server1.dhakamovie.com/',
@@ -1403,10 +1405,11 @@ function pickSubs(subs, file, season, episode, isSeries, videoCount) {
 async function showEpisodes(entry) {
   if (showCache.has(entry.id)) return showCache.get(entry.id);
   if (Array.isArray(entry.eps)) {
-    const l = entry.eps.map((x) => ({ file: x.file, url: x.url, season: x.season, episode: x.episode, size: x.size, subs: [] }));
+    const l = entry.eps.map((x) => ({ file: x.file, url: x.url, season: x.season, episode: x.episode, size: x.size, subs: x.subs || [] }));
     showCache.set(entry.id, l);
     return l;
   }
+  if (CLOUD) return [];
   const eps = [];
   const allSubs = [];
   async function walk(url, depth) {
@@ -1447,8 +1450,9 @@ async function movieSubs(entry) {
 
 async function movieFiles(entry) {
   if (entry.isFile) return [entry.files && entry.files[0] ? Object.assign({}, entry.files[0]) : { file: lastSeg(entry.url), url: entry.url }];
+  if (CLOUD && !(entry.files && entry.files.length)) return [];
   if (entry.files && entry.files.length) {
-    const subs = String(entry.url).indexOf('/#') > 0 ? [] : await movieSubs(entry);
+    const subs = CLOUD ? (entry.subs || []) : String(entry.url).indexOf('/#') > 0 ? [] : await movieSubs(entry);
     return entry.files.map((f) => Object.assign({}, f, { subs: pickSubs(subs, f.file, null, null, false, entry.files.length) }));
   }
   const out = [];
@@ -2059,6 +2063,12 @@ async function writeLive(outDir, w) {
   return { type: 'tv', id: 'dm-live', name: 'Dhaka Live TV', extra: [{ name: 'genre', options: Array.from(cats).map((g) => g.replace(/[\\/]/g, '-')).sort(), isRequired: false }] };
 }
 
+// in the cloud a title can be written only when the phone sent its files (movies) or its episode list (series)
+function listedAll(e) {
+  const ok = (x) => x && (x.type === 'movie' ? (x.isFile || (x.files && x.files.length)) : Array.isArray(x.eps));
+  return ok(e) && (e.mirrors || []).every((m) => ok(byId[m]));
+}
+
 async function exportSite(outDir) {
   tidMap = null;
   const fullIndex = index;   // the whole list, even when only some folders or years are exported
@@ -2118,6 +2128,8 @@ async function exportSite(outDir) {
     while (i < index.length) {
       const e = index[i++];
       if (!shown(e)) continue;                               // shown on the page of the same title from Dhaka Movie
+      const keepAsIs = CLOUD && !listedAll(e);              // cloud: no file list for it -> keep its pages as they are
+      if (keepAsIs && !fs.existsSync(path.join(outDir, 'meta', e.type, e.id + '.json'))) continue;
       if (todoSet && !todoSet.has(e.id)) continue;
       const mf = path.join(outDir, 'meta', e.type, e.id + '.json');
       const mirSig = (e.mirrors || []).join(',');
@@ -2137,7 +2149,7 @@ async function exportSite(outDir) {
         if (done % 25 === 0) { const el = (Date.now() - t0) / 1000; console.log(done + ' / ' + total + ' titles done, about ' + Math.round((total - done) * el / done / 60) + ' minutes left'); }
         continue;
       }
-      if (!process.env.REFRESH && !mirChanged && fs.existsSync(mf)) {
+      if (keepAsIs || (!process.env.REFRESH && !mirChanged && fs.existsSync(mf))) {
         // already exported: only refresh the picture and description
         try {
           const j = JSON.parse(fs.readFileSync(mf, 'utf8'));
@@ -2184,7 +2196,97 @@ async function exportSite(outDir) {
   console.log('Finished. ' + total + ' titles written to ' + outDir);
 }
 
-if (process.argv[2] === 'why') {
+// ---------- phone + cloud split ----------
+// crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
+// cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone'];
+if (process.argv[2] === 'crawl') {
+  const zlib = require('zlib');
+  const { execSync } = require('child_process');
+  const repo = path.resolve(process.argv[3] || 'repo');
+  loadIndex();
+  (async () => {
+    console.log('Looking for new titles on the servers (phone part)...');
+    const before = new Set(Object.keys(byId));
+    await buildIndex(true, true);
+    console.log('Titles in list: ' + index.length + '. New since last time: ' + (state.newCount || 0));
+    // file / episode lists the cloud cannot read itself: new titles first, then old ones a few at a time
+    const week = 7 * 24 * 3600 * 1000, max = parseInt(process.env.LIST_MAX || '400', 10);
+    const folder = (e) => String(e.url).indexOf('/#') < 0 && !/\/Items\/[^/]+$/.test(e.url);   // a folder on a file server
+    const needs = index.filter((e) => !e.dup && folder(e) && (e.type === 'series'
+        ? (!Array.isArray(e.eps) || Date.now() - (e.listedAt || 0) > week)
+        : (!e.isFile && !e.subsAt)))
+      .sort((a, b) => (before.has(a.id) ? 1 : 0) - (before.has(b.id) ? 1 : 0)).slice(0, max);
+    let i = 0;
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      while (i < needs.length) {
+        const e = needs[i++];
+        try {
+          if (e.type === 'series') {
+            showCache.delete(e.id);
+            const keep = e.eps; delete e.eps;
+            const l = await showEpisodes(e);
+            if (l.length) { e.eps = l.map((x) => ({ file: x.file, url: x.url, season: x.season, episode: x.episode, size: x.size || sizeOf.get(x.url) || undefined, subs: (x.subs || []).length ? x.subs : undefined })); e.listedAt = Date.now(); }
+            else if (keep) e.eps = keep;
+          } else {
+            if (!(e.files && e.files.length)) { const f = await movieFiles(e); if (f.length) e.files = f.map((x) => ({ file: x.file, url: x.url, size: x.size || sizeOf.get(x.url) || undefined })); }
+            const subs = await movieSubs(e);
+            if (subs.length) e.subs = subs;
+            e.subsAt = Date.now();
+          }
+        } catch (err) {}
+      }
+    }));
+    console.log('File lists read for ' + needs.length + ' titles.');
+    save();
+    const items = index.map((e) => { const o = Object.assign({}, e); delete o.det; return o; });
+    const pack = { at: Date.now(), items, audio: audioMap, bdix: loadBdix(), fixes: loadFixes() };
+    fs.mkdirSync(path.join(repo, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(repo, 'data', 'crawl.json.gz'), zlib.gzipSync(JSON.stringify(pack), { level: 9 }));
+    console.log('Packed ' + items.length + ' titles (' + Math.round(fs.statSync(path.join(repo, 'data', 'crawl.json.gz')).size / 1048576) + ' MB). Uploading...');
+    if (process.argv[4] !== 'nopush') {
+      const run = (c) => { try { execSync(c, { cwd: repo, stdio: 'inherit' }); return true; } catch (err) { return false; } };
+      run('git add data/crawl.json.gz');
+      run('git commit -q -m "phone crawl"');
+      run('git pull -q --no-rebase --no-edit');
+      console.log(run('git push -q') ? 'Uploaded. GitHub now makes the posters and pages (about 10-30 minutes).' : 'Upload failed.');
+    }
+    process.exit(0);
+  })();
+} else if (process.argv[2] === 'cloud') {
+  const zlib = require('zlib');
+  const pack = JSON.parse(zlib.gunzipSync(fs.readFileSync(process.argv[3] || 'data/crawl.json.gz')).toString());
+  const out = process.argv[4] || 'docs';
+  const dir = path.dirname(CFG.indexFile);
+  fs.mkdirSync(dir, { recursive: true });
+  // what the cloud learned last time (posters, details), kept in GitHub's cache
+  const old = {};
+  try { (JSON.parse(fs.readFileSync(CFG.indexFile, 'utf8')).items || []).forEach((e) => { old[e.id] = e; }); } catch (e) {}
+  fs.writeFileSync(path.join(dir, 'dhaka-bdix.json'), JSON.stringify(pack.bdix || {}));
+  fs.writeFileSync(path.join(dir, 'dhaka-fixes.json'), JSON.stringify(pack.fixes || {}));
+  audioMap = pack.audio || {};
+  index = pack.items || []; byId = {};
+  index.forEach((e) => {
+    e.id = enc(e.url);
+    const o = old[e.id];
+    if (o && (!e.tid || !o.tid || e.tid === o.tid)) TMDB_FIELDS.forEach((k) => { if (o[k] !== undefined && (e[k] === undefined || k === 'det' || (k === 'tid' && !e.tid) || (k === 'poster' && !e.poster))) e[k] = o[k]; });
+    byId[e.id] = e;
+  });
+  console.log('Titles from the phone: ' + index.length + ', known from last time: ' + Object.keys(old).length);
+  (async () => {
+    await postersPhase();
+    const todo = index.filter((e) => e.tid && !e.dup && (!e.det || e.det.v !== 3));
+    console.log('Details to fetch: ' + todo.length);
+    let i = 0, n = 0;
+    await Promise.all(Array.from({ length: 12 }, async () => {
+      while (i < todo.length) { const e = todo[i++]; await fetchDetails(e, e.type === 'series' ? 'tv' : 'movie', e.tid); if (++n % 1000 === 0) { console.log('  details ' + n + ' / ' + todo.length); save(); } }
+    }));
+    linkMirrors(); save();
+    await exportSite(out);
+    save();
+    process.exit(0);
+  })();
+} else if (process.argv[2] === 'why') {
   loadIndex();
   const key = String(process.argv[3] || '').toLowerCase();
   (async () => {

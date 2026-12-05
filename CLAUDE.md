@@ -49,6 +49,15 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   Scan: 96 at a time, 3.5 s timeout. Website reader: ≤600 pages / 8 min per site, stops after 120 pages without videos. TMDB key
   18c5a939865f2d093d1bcda9b234b58b must always stay in it.
 
+## Phone + cloud split (since 2026-12-05: the full update made the phone hang)
+- Phone (auto.sh): `PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo` = scan + crawl + file/episode lists
+  (≤400 per run) → `data/crawl.json.gz` (index without TMDB details, audio, bdix, fixes) → push. Phone repo is
+  sparse (no docs/) + partial clone.
+- Cloud: `.github/workflows/build.yml` on that push: `CLOUD=1 node addon/dhaka-addon.js cloud data/crawl.json.gz docs`
+  = posters, details (TMDB fields cached in actions/cache `cloud-cache/`), linkMirrors, export → commit docs.
+  CLOUD=1 never touches BDIX servers; titles without file/episode lists keep their existing pages (listedAll).
+  Log: status/cloud-run.txt. `update` (all on the phone) still works by hand.
+
 ## Rules
 - Use only servers the owner gave or public BDIX lists; never bypass logins; public no-password users are ok;
   never commit passwords. come2speed.com exposes private files — never read it.
