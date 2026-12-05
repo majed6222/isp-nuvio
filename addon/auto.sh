@@ -15,6 +15,10 @@ trap 'rm -rf "$LOCKD"' EXIT
 
 NET=$(curl -s -m 15 https://ipinfo.io/org 2>/dev/null | tr -d '\r\n')
 [ -z "$NET" ] && { echo "No internet right now; will try again later."; exit 0; }
+# check every 15 minutes (the shortest Android allows) instead of 30
+if [ ! -f "$HOME/.dhaka-auto-15min" ]; then
+  termux-job-scheduler --job-id 6222 --script "$HOME/repo/addon/auto.sh" --period-ms 900000 --network any --persisted true >/dev/null 2>&1 && touch "$HOME/.dhaka-auto-15min"
+fi
 # mobile data (Grameenphone, Robi/Airtel, Banglalink, Teletalk): BDIX servers do not open there and it costs data
 if echo "$NET" | grep -qiE "grameenphone|robi|axiata|airtel|banglalink|teletalk|orascom"; then
   echo "On mobile data ($NET): no update. It runs again on Wi-Fi."; exit 0
