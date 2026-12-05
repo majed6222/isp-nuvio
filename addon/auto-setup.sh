@@ -11,7 +11,7 @@ pkg install -y termux-api util-linux >/dev/null 2>&1 || pkg install -y termux-ap
 if timeout 20 termux-job-scheduler --pending >/dev/null 2>&1; then
   termux-job-scheduler --cancel-all >/dev/null 2>&1
   termux-job-scheduler --job-id 6222 --script "$HOME/repo/addon/auto.sh" \
-    --period-ms 1800000 --network unmetered --persisted true --battery-not-low false >/dev/null
+    --period-ms 900000 --network any --persisted true --battery-not-low false >/dev/null
   # no longer needed: the old way that needed Termux open
   crontab -l 2>/dev/null | grep -v 'addon/auto.sh' | crontab - 2>/dev/null
   echo

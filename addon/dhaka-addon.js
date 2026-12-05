@@ -772,7 +772,7 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   const base = (first.url || srv.url);
   const extra = { src: srv.key, srcLabel: srv.label };
   const maxNew = parseInt(process.env.SITE_NEW || '1500', 10);
-  const until = Date.now() + parseInt(process.env.SITE_MAX_MIN || '20', 10) * 60000;
+  const until = Date.now() + parseInt(process.env.SITE_MAX_MIN || '5', 10) * 60000;
   const items = new Map();      // ref -> { ref, title, year, type, cat }
   let opened = 0, reused = 0, fresh = 0;
   const idFor = (ref) => origin + '/#' + kind + '=' + encodeURIComponent(ref);
@@ -978,7 +978,7 @@ async function crawlWebsite(srv, add, rememberRoot, known) {
   // limits, so one big or useless site cannot hold up the whole update:
   // at most 600 pages / 8 minutes per site; give up after 120 pages without a single video link
   const maxPages = parseInt(process.env.WEB_MAX_PAGES || '600', 10);
-  const until = Date.now() + parseInt(process.env.WEB_MAX_MIN || '8', 10) * 60000;
+  const until = Date.now() + parseInt(process.env.WEB_MAX_MIN || '3', 10) * 60000;
   let stopWhy = '';
   const more = () => {
     if (pages >= maxPages) { stopWhy = 'page limit'; return false; }
@@ -1302,7 +1302,20 @@ async function buildIndex(incremental, skipPosters) {
       const list = await scanBdix();
       state.bdixRoots = {};
       const rememberRoot = (root, from) => { state.bdixRoots[root] = from; };
-      for (const srv of list) {
+      // fast servers (folder listings, Emby/Jellyfin) first; movie websites get at most SITES_MIN minutes per run
+      // in total, taking turns: next run starts where this one stopped. Websites not read keep last time's titles.
+      const fast = list.filter((x) => x.kind !== 'site'), sites = list.filter((x) => x.kind === 'site');
+      const turnFile = path.join(path.dirname(CFG.indexFile), 'dhaka-site-turn.txt');
+      let turn = 0; try { turn = parseInt(fs.readFileSync(turnFile, 'utf8'), 10) || 0; } catch (e) {}
+      const ordered = sites.length ? sites.slice(turn % sites.length).concat(sites.slice(0, turn % sites.length)) : [];
+      const sitesUntil = Date.now() + parseInt(process.env.SITES_MIN || '6', 10) * 60000;
+      let readSites = 0;
+      for (const srv of fast.concat(ordered)) {
+        if (srv.kind === 'site') {
+          if (Date.now() > sitesUntil) { console.log('Websites: time for this run used up; ' + (ordered.length - readSites) + ' left for the next runs.'); break; }
+          readSites++;
+          try { fs.writeFileSync(turnFile, String(turn + readSites)); } catch (e) {}
+        }
         try {
           const ok = srv.kind === 'emby' ? await crawlEmbyGeneric(srv, add)
             : srv.kind === 'site' ? await crawlWebsite(srv, add, rememberRoot, incremental ? byId : null)
