@@ -42,10 +42,13 @@ LAST_RUN=$(sed -n 2p "$STATE" 2>/dev/null)
 NOW=$(date +%s)
 [ -z "$LAST_RUN" ] && LAST_RUN=0
 
-# new code from Claude on GitHub also starts an update (so fixes arrive without typing anything)
+# new code from Claude arrives by itself and is used from the next run; it starts a run of its own only when
+# addon/rerun.txt changes (a fix that should be used right away), so small changes do not cost an extra scan
 (cd "$HOME/repo" && gitx pull -q --no-rebase --no-edit) >/dev/null 2>&1
-CODE=$(md5sum "$HOME/repo/addon/dhaka-addon.js" 2>/dev/null | cut -c1-32)
+CODE=$(cat "$HOME/repo/addon/rerun.txt" 2>/dev/null | head -c 40)
 LAST_CODE=$(sed -n 3p "$STATE" 2>/dev/null)
+# switching from the old way (code checksum) to rerun.txt does not count as a change
+if [ ${#LAST_CODE} -eq 32 ]; then LAST_CODE="$CODE"; [ -f "$STATE" ] && sed -i "3s/.*/$CODE/" "$STATE"; fi
 
 if [ "$NET" = "$LAST_NET" ] && [ "$CODE" = "$LAST_CODE" ] && [ $((NOW - LAST_RUN)) -lt 43200 ]; then echo "Nothing to do: same network, same code, last update less than 12 hours ago."; exit 0; fi
 
