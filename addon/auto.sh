@@ -50,6 +50,7 @@ LAST_CODE=$(sed -n 3p "$STATE" 2>/dev/null)
 if [ "$NET" = "$LAST_NET" ] && [ "$CODE" = "$LAST_CODE" ] && [ $((NOW - LAST_RUN)) -lt 43200 ]; then echo "Nothing to do: same network, same code, last update less than 12 hours ago."; exit 0; fi
 
 RUN="$HOME/.dhaka-auto-run.txt"
+START=$(date +%s)
 {
   echo
   echo "===== $(date '+%Y-%m-%d %H:%M')  network: $NET  (before: ${LAST_NET:-none})"
@@ -85,7 +86,7 @@ fi
 # Only counts, server names and problems; access codes (api_key=...) are removed.
 mkdir -p "$HOME/repo/status"
 {
-  echo "Run: $(date '+%Y-%m-%d %H:%M')   Network: $ISP"
+  echo "Run: $(date '+%Y-%m-%d %H:%M')   Network: $ISP   Took: $(( ($(date +%s) - START) / 60 )) minutes (started $(date -d @$START '+%H:%M' 2>/dev/null))"
   grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|File lists read|Packed|Uploaded|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
 } | sed -E 's/(api_key|token|Token)=[^ &"]+/\1=HIDDEN/g' > "$HOME/repo/status/last-run.txt"
 cp "$HOME/repo/status/last-run.txt" "$HOME/repo/status/run-$(date '+%a').txt"
