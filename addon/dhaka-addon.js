@@ -75,16 +75,28 @@ function dec(id) {
 function safeDecode(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
 function lastSeg(u) { return safeDecode(u.split('?')[0].split('/').filter(Boolean).pop() || ''); }
 
+// every request has a hard time limit that also covers reading the answer: a server that sends the start of
+// an answer and then stops sending used to make the whole run wait forever
+const _fetch = global.fetch;
+global.fetch = (url, opt) => {
+  opt = opt || {};
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), opt.hardMs || 120000);
+  if (t.unref) t.unref();
+  if (opt.signal) { if (opt.signal.aborted) ctl.abort(); else opt.signal.addEventListener('abort', () => ctl.abort(), { once: true }); }
+  return _fetch(url, Object.assign({}, opt, { signal: ctl.signal }));
+};
 async function getText(url) {
   for (let i = 0; i < 2; i++) {
     try {
       const ctl = new AbortController();
       const t = setTimeout(() => ctl.abort(), 15000);
-      const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
-      clearTimeout(t);
-      state.pages++;
-      if (!r.ok) return null;
-      return await r.text();
+      try {
+        const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
+        state.pages++;
+        if (!r.ok) return null;
+        return await r.text();       // the time limit also covers the page itself (some servers stop half way)
+      } finally { clearTimeout(t); }
     } catch (e) { state.error = String(e.message || e); await sleep(300); }
   }
   return null;
@@ -132,8 +144,7 @@ async function h5aiList(url, out) {
     const r = await fetch(u.origin + u.pathname + '?', { method: 'POST', signal: ctl.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ action: 'get', items: { href: u.pathname, what: 1 } }) });
-    clearTimeout(t);
-    const j = await r.json();
+    const j = await r.json().finally(() => clearTimeout(t));
     (j.items || []).forEach((it) => {
       if (!it || !it.href) return;
       const href = /%[0-9a-f]{2}/i.test(it.href) ? it.href : encodeURI(it.href);
@@ -1263,7 +1274,7 @@ async function buildIndex(incremental, skipPosters) {
   state.crawling = true; state.started = Date.now(); state.error = '';
   const fresh = {};
   const hadAny = Object.keys(byId).length > 0;     // counted once: doing it for every title was very slow
-  const tick = setInterval(() => console.log('  ...still working: ' + state.pages + ' folder pages read, ' + Object.keys(fresh).length + ' titles so far'), 30000);
+  const tick = setInterval(() => console.log('  ...still working: ' + state.pages + ' folder pages read, ' + Object.keys(fresh).length + ' titles so far' + (state.cur ? ' (now: ' + state.cur + ')' : '')), 30000);
   const add = (type, url, cat, isFile, files, extra) => {
     const id = enc(url);
     if (fresh[id]) return;
@@ -1290,6 +1301,7 @@ async function buildIndex(incremental, skipPosters) {
     state.srcSeen = new Set(index.map(srcOf));
     const done = new Set();          // servers read this time; the others keep their titles from last time
     // Dhaka Movie
+    state.cur = 'Dhaka Movie';
     if (await getText(new URL(CFG.movies, CFG.base).href) !== null) {
       await crawlRoot('movie', CFG.movies, add, incremental ? byId : null);
       await crawlRoot('series', CFG.series, add, incremental ? byId : null);
@@ -1297,6 +1309,7 @@ async function buildIndex(incremental, skipPosters) {
     } else console.log('Dhaka Movie: not reachable on this network. Its titles from last time are kept.');
     // Taltola FTP
     if (FS10.on) {
+      state.cur = 'Taltola FTP';
       try { if (await crawlFs10(add, incremental ? byId : null)) done.add('fs10'); } catch (err) { console.log('Taltola FTP: ' + (err.message || err)); }
     }
     // other BDIX servers (open folder listings that answer on this network)
@@ -1318,6 +1331,7 @@ async function buildIndex(incremental, skipPosters) {
           readSites++;
           try { fs.writeFileSync(turnFile, String(turn + readSites)); } catch (e) {}
         }
+        state.cur = srv.label;
         try {
           const ok = srv.kind === 'emby' ? await crawlEmbyGeneric(srv, add)
             : srv.kind === 'site' ? await crawlWebsite(srv, add, rememberRoot, incremental ? byId : null)
