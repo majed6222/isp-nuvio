@@ -5,6 +5,15 @@
 # reads them, and uploads the result to GitHub. Nothing to type.
 
 LOG="$HOME/dhaka-auto.log"
+# git that still works when the network cannot look up the name github.com (DNS): GitHub's address is asked
+# over HTTPS from 1.1.1.1 (no DNS needed) or a known GitHub address is used; the connection stays secure
+gitx() {
+  git "$@" 2>/dev/null && return 0
+  for IP in $(curl -s -m 10 -H 'accept: application/dns-json' 'https://1.1.1.1/dns-query?name=github.com&type=A' | grep -o '"data":"[0-9.]*"' | cut -d'"' -f4) 140.82.112.3 140.82.113.3 20.205.243.166; do
+    git -c http.curloptResolve=github.com:443:$IP "$@" && return 0
+  done
+  return 1
+}
 STATE="$HOME/.dhaka-auto-net"
 # only one update at a time (a folder as the lock; a lock older than 6 hours is stale)
 LOCKD="$HOME/.dhaka-auto.lockdir"
@@ -34,7 +43,7 @@ NOW=$(date +%s)
 [ -z "$LAST_RUN" ] && LAST_RUN=0
 
 # new code from Claude on GitHub also starts an update (so fixes arrive without typing anything)
-(cd "$HOME/repo" && git pull -q --no-rebase --no-edit) >/dev/null 2>&1
+(cd "$HOME/repo" && gitx pull -q --no-rebase --no-edit) >/dev/null 2>&1
 CODE=$(md5sum "$HOME/repo/addon/dhaka-addon.js" 2>/dev/null | cut -c1-32)
 LAST_CODE=$(sed -n 3p "$STATE" 2>/dev/null)
 
@@ -46,7 +55,7 @@ RUN="$HOME/.dhaka-auto-run.txt"
   echo "===== $(date '+%Y-%m-%d %H:%M')  network: $NET  (before: ${LAST_NET:-none})"
   termux-wake-lock 2>/dev/null
   # right after a network change the internet (DNS) may need a minute: wait for GitHub up to 3 minutes
-  for i in 1 2 3 4 5 6 7; do (cd "$HOME/repo" && git pull -q --no-rebase --no-edit) && break; echo "GitHub not reachable yet, waiting 30 s..."; sleep 30; done
+  for i in 1 2 3; do (cd "$HOME/repo" && gitx pull -q --no-rebase --no-edit) && break; echo "GitHub not reachable yet, waiting 30 s..."; sleep 30; done
   cp "$HOME/repo/addon/dhaka-addon.js" "$HOME/dhaka-addon.js"
   # phone part only (reading the servers), at low priority so the phone stays usable;
   # posters and pages are made on GitHub's servers afterwards
@@ -81,7 +90,7 @@ mkdir -p "$HOME/repo/status"
 } | sed -E 's/(api_key|token|Token)=[^ &"]+/\1=HIDDEN/g' > "$HOME/repo/status/last-run.txt"
 cp "$HOME/repo/status/last-run.txt" "$HOME/repo/status/run-$(date '+%a').txt"
 [ -f "$HOME/dhaka-api-samples.txt" ] && tail -n 300 "$HOME/dhaka-api-samples.txt" > "$HOME/repo/status/api-samples.txt"
-(cd "$HOME/repo" && git add status && git commit -q -m "auto run report" && git pull -q --no-rebase --no-edit && git push -q) >/dev/null 2>&1
+(cd "$HOME/repo" && git add status && git commit -q -m "auto run report"; gitx pull -q --no-rebase --no-edit && gitx push -q) >/dev/null 2>&1
 
 # keep the log small
 tail -n 3000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"

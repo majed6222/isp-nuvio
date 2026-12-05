@@ -2263,11 +2263,22 @@ if (process.argv[2] === 'crawl') {
       run('git add data/crawl.json.gz');
       run('git commit -q -m "phone crawl"');
       // right after a network change the internet (DNS) can take a minute to work: try a few times
-      let ok = false;
-      for (let t = 0; t < 6 && !ok; t++) {
+      // some networks cannot look up the name github.com (DNS): then GitHub's address is asked over HTTPS
+      // from 1.1.1.1 / 8.8.8.8 (no DNS needed), or a known GitHub address is used; the connection stays secure
+      const ghIps = () => {
+        const ips = [];
+        ['https://1.1.1.1/dns-query?name=github.com&type=A', 'https://8.8.8.8/resolve?name=github.com&type=A'].forEach((u) => {
+          try { (execSync("curl -s -m 10 -H 'accept: application/dns-json' '" + u + "'").toString().match(/"data":"\d+\.\d+\.\d+\.\d+"/g) || []).forEach((x) => ips.push(x.slice(8, -1))); } catch (e) {}
+        });
+        return ips.concat(['140.82.112.3', '140.82.113.3', '140.82.114.3', '20.205.243.166']);
+      };
+      let ok = false, alt = [];
+      for (let t = 0; t < 8 && !ok; t++) {
         if (t) { console.log('GitHub not reachable yet, trying again in 30 s...'); execSync('sleep 30'); }
-        run('git pull -q --no-rebase --no-edit');
-        ok = run('git push -q');
+        if (t >= 2) { if (!alt.length) alt = ghIps(); }
+        const via = t >= 2 ? '-c http.curloptResolve=github.com:443:' + alt[(t - 2) % alt.length] + ' ' : '';
+        run('git ' + via + 'pull -q --no-rebase --no-edit');
+        ok = run('git ' + via + 'push -q');
       }
       console.log(ok ? 'Uploaded. GitHub now makes the posters and pages (about 10-30 minutes).' : 'Upload failed. It tries again in 15 minutes.');
       process.exit(ok ? 0 : 3);
