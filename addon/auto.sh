@@ -45,7 +45,8 @@ RUN="$HOME/.dhaka-auto-run.txt"
   echo
   echo "===== $(date '+%Y-%m-%d %H:%M')  network: $NET  (before: ${LAST_NET:-none})"
   termux-wake-lock 2>/dev/null
-  cd "$HOME/repo" && git pull -q --no-rebase --no-edit
+  # right after a network change the internet (DNS) may need a minute: wait for GitHub up to 3 minutes
+  for i in 1 2 3 4 5 6 7; do (cd "$HOME/repo" && git pull -q --no-rebase --no-edit) && break; echo "GitHub not reachable yet, waiting 30 s..."; sleep 30; done
   cp "$HOME/repo/addon/dhaka-addon.js" "$HOME/dhaka-addon.js"
   # phone part only (reading the servers), at low priority so the phone stays usable;
   # posters and pages are made on GitHub's servers afterwards
@@ -68,7 +69,7 @@ if grep -q 'finished (code 0)' "$RUN"; then
     --content "Network: $ISP. New titles: ${NEWT:-0}. BDIX servers read here: $SERV." >/dev/null 2>&1
 else
   termux-notification --id 6222 --title "Dhaka Movie update stopped" \
-    --content "Network: $ISP. It will try again in 30 minutes." >/dev/null 2>&1
+    --content "Network: $ISP. It will try again in 15 minutes." >/dev/null 2>&1
 fi
 
 # a short report on GitHub (status/last-run.txt) so Claude can check real results without screenshots.

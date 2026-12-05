@@ -2248,8 +2248,15 @@ if (process.argv[2] === 'crawl') {
       const run = (c) => { try { execSync(c, { cwd: repo, stdio: 'inherit' }); return true; } catch (err) { return false; } };
       run('git add data/crawl.json.gz');
       run('git commit -q -m "phone crawl"');
-      run('git pull -q --no-rebase --no-edit');
-      console.log(run('git push -q') ? 'Uploaded. GitHub now makes the posters and pages (about 10-30 minutes).' : 'Upload failed.');
+      // right after a network change the internet (DNS) can take a minute to work: try a few times
+      let ok = false;
+      for (let t = 0; t < 6 && !ok; t++) {
+        if (t) { console.log('GitHub not reachable yet, trying again in 30 s...'); execSync('sleep 30'); }
+        run('git pull -q --no-rebase --no-edit');
+        ok = run('git push -q');
+      }
+      console.log(ok ? 'Uploaded. GitHub now makes the posters and pages (about 10-30 minutes).' : 'Upload failed. It tries again in 15 minutes.');
+      process.exit(ok ? 0 : 3);
     }
     process.exit(0);
   })();
