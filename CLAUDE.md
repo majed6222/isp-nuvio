@@ -57,6 +57,10 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   = posters, details (TMDB fields cached in actions/cache `cloud-cache/`), linkMirrors, export → commit docs.
   CLOUD=1 never touches BDIX servers; titles without file/episode lists keep their existing pages (listedAll).
   Log: status/cloud-run.txt. `update` (all on the phone) still works by hand.
+- Phone load kept low: light scan on a network seen before (DHAKA_NET → ~/dhaka-net-<md5>.json: only addresses
+  that answered there + 1/6 of the rest in turn; full scan every 7 days or FULL_SCAN=1); same-network rerun every
+  24 h; code pushes do not start a run unless addon/rerun.txt changes. Series without TMDB poster use a picture from
+  their own server folder (folderPoster).
 
 ## Rules
 - Use only servers the owner gave or public BDIX lists; never bypass logins; public no-password users are ok;

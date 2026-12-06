@@ -50,7 +50,7 @@ LAST_CODE=$(sed -n 3p "$STATE" 2>/dev/null)
 # switching from the old way (code checksum) to rerun.txt does not count as a change
 if [ ${#LAST_CODE} -eq 32 ]; then LAST_CODE="$CODE"; [ -f "$STATE" ] && sed -i "3s/.*/$CODE/" "$STATE"; fi
 
-if [ "$NET" = "$LAST_NET" ] && [ "$CODE" = "$LAST_CODE" ] && [ $((NOW - LAST_RUN)) -lt 43200 ]; then echo "Nothing to do: same network, same code, last update less than 12 hours ago."; exit 0; fi
+if [ "$NET" = "$LAST_NET" ] && [ "$CODE" = "$LAST_CODE" ] && [ $((NOW - LAST_RUN)) -lt 86400 ]; then echo "Nothing to do: same network, same code, last update less than 24 hours ago."; exit 0; fi
 
 RUN="$HOME/.dhaka-auto-run.txt"
 START=$(date +%s)
@@ -63,7 +63,7 @@ START=$(date +%s)
   cp "$HOME/repo/addon/dhaka-addon.js" "$HOME/dhaka-addon.js"
   # phone part only (reading the servers), at low priority so the phone stays usable;
   # posters and pages are made on GitHub's servers afterwards
-  cd "$HOME" && PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo
+  cd "$HOME" && DHAKA_NET="$NET" PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo
   RC=$?
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"

@@ -612,8 +612,24 @@ async function scanBdix() {
   const queued = new Set(urls.map((u) => u.replace(/\/$/, '').toLowerCase()));
   let discovered = 0;
   if (!urls.length) { console.log('BDIX list not found (' + (BDIX_LIST || 'addon/bdix-list.txt') + '), skipped.'); return []; }
-  console.log('Checking ' + urls.length + ' BDIX server addresses on this network (about 2 minutes)...');
+  // light check on a network seen before (DHAKA_NET from auto.sh): only the addresses that answered here last
+  // time, plus a sixth of the others in turn (so new servers are still found). A full check every 7 days.
+  const netKey = process.env.DHAKA_NET ? require('crypto').createHash('md5').update(process.env.DHAKA_NET).digest('hex').slice(0, 10) : '';
+  const netFile = netKey ? path.join(path.dirname(CFG.indexFile), 'dhaka-net-' + netKey + '.json') : '';
+  let netMem = null; try { netMem = JSON.parse(fs.readFileSync(netFile, 'utf8')); } catch (e) {}
+  const lightScan = netMem && Array.isArray(netMem.alive) && Date.now() - (netMem.full || 0) < 7 * 24 * 3600 * 1000 && !process.env.FULL_SCAN;
+  let skipped = 0;
+  if (lightScan) {
+    const was = new Set(netMem.alive.map((u) => u.replace(/\/$/, '').toLowerCase()));
+    const turn = (netMem.turn || 0) % 6;
+    const keep = urls.filter((u, k) => was.has(u.replace(/\/$/, '').toLowerCase()) || k % 6 === turn);
+    // addresses not checked now did not answer on this network last time: treated as not answering
+    urls.forEach((u0) => { if (keep.indexOf(u0) < 0) { const u = /\.[a-z0-9]{2,4}$|\?/i.test(u0) ? u0 : u0.replace(/\/?$/, '/'); known[u] = known[u] || {}; known[u].dead = Date.now(); skipped++; } });
+    urls = keep; netMem.turn = turn + 1;
+    console.log('Network seen before: light check of ' + urls.length + ' addresses (' + skipped + ' that did not answer here are checked in turn).');
+  } else console.log('Checking ' + urls.length + ' BDIX server addresses on this network (about 2 minutes)...');
   let i = 0, alive = 0;
+  const aliveNow = [];
   do await Promise.all(Array.from({ length: 64 }, async () => {
     while (i < urls.length) {
       const u0 = urls[i++];
@@ -622,7 +638,7 @@ async function scanBdix() {
       const rec = known[u] || {};
       known[u] = rec;
       if (!r) { rec.dead = Date.now(); continue; }
-      alive++;
+      alive++; aliveNow.push(u);
       delete rec.dead;
       rec.seen = Date.now();
       const t = r.txt;
@@ -667,6 +683,12 @@ async function scanBdix() {
   }));
   while (i < urls.length);
   fs.writeFileSync(BDIX_FILE, JSON.stringify(known, null, 1));
+  if (netFile) {
+    const mem = lightScan ? netMem : { full: Date.now(), turn: 0 };
+    mem.alive = lightScan ? Array.from(new Set(netMem.alive.filter((u) => known[u] && !known[u].dead).concat(aliveNow))) : aliveNow;
+    mem.at = Date.now();
+    try { fs.writeFileSync(netFile, JSON.stringify(mem)); } catch (e) {}
+  }
   // Emby / Jellyfin servers with a public no-password user (the user their own login page offers)
   const embyNow = {};
   const embyHost = {};
@@ -2267,7 +2289,7 @@ if (process.argv[2] === 'crawl') {
     const items = index.map((e) => { const o = Object.assign({}, e); delete o.det; return o; });
     const pack = { at: Date.now(), items, audio: audioMap, bdix: loadBdix(), fixes: loadFixes() };
     fs.mkdirSync(path.join(repo, 'data'), { recursive: true });
-    fs.writeFileSync(path.join(repo, 'data', 'crawl.json.gz'), zlib.gzipSync(JSON.stringify(pack), { level: 9 }));
+    fs.writeFileSync(path.join(repo, 'data', 'crawl.json.gz'), zlib.gzipSync(JSON.stringify(pack), { level: 6 }));
     console.log('Packed ' + items.length + ' titles (' + Math.round(fs.statSync(path.join(repo, 'data', 'crawl.json.gz')).size / 1048576) + ' MB). Uploading...');
     if (process.argv[4] !== 'nopush') {
       const run = (c) => { try { execSync(c, { cwd: repo, stdio: 'inherit' }); return true; } catch (err) { return false; } };
