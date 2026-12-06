@@ -116,3 +116,10 @@ into our own app (see `../APP-BLUEPRINT.md`), and what we must not copy.
 - Data: public BDIX IPTV list abusaeeidx/Mrgify-BDIX-IPTV (playlist.m3u, ~350 channels, 25 groups) — useful for
   the owner's isp-tv-android app (live TV lives there, not here). Not added to Dhaka Movie.
 - Our addon can be installed in Yumeiro (it accepts Stremio add-ons); the network-aware Nuvio plugin cannot.
+
+## Extra film databases (checked 2026-12-06)
+- Wikidata: in use in the cloud build (free, no key): search by name → film / series item → TMDB id (P4947/P4983),
+  IMDb id (P345) or a free Commons picture (P18).
+- KMDb (Korean Film Archive): free open API but needs a service key from kmdb.or.kr (Korean sign-up). Add only if
+  many Korean titles stay without posters.
+- BMDb (bmdb.com.bd): Bengali film site, no public API found; not read (commercial site).

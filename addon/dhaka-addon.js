@@ -2243,7 +2243,7 @@ async function exportSite(outDir) {
 // ---------- phone + cloud split ----------
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
-const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried', 'omdbPoster'];
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried', 'omdbPoster', 'wdTried', 'wdPoster'];
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
@@ -2378,6 +2378,51 @@ if (process.argv[2] === 'crawl') {
       console.log('OMDb: looked for ' + list.length + ' titles without a poster, found ' + got + '.');
     }
     index.forEach((e) => { if (!e.poster && e.omdbPoster) e.poster = e.omdbPoster; });
+    // Wikidata (free, no key): the world's film index from national archives; gives the TMDB / IMDb id under
+    // another spelling, or a free picture. Up to 500 titles a run, each tried once a month.
+    {
+      const month = 30 * 24 * 3600 * 1000, UA = { 'User-Agent': 'DhakaMovieAddon/1.0 (github.com/majed6222/isp-nuvio)' };
+      const wj = async (u) => { try { const r = await fetch(u, { headers: UA }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+      const FILM = new Set(['Q11424', 'Q24862', 'Q506240', 'Q202866', 'Q17517379', 'Q229390', 'Q1054574', 'Q130232', 'Q24869', 'Q336144', 'Q93204']);
+      const SHOW = new Set(['Q5398426', 'Q1259759', 'Q526877', 'Q63952888', 'Q21191270', 'Q117467246', 'Q581714', 'Q15416']);
+      const val = (c, p) => ((c[p] || [])[0] || {}).mainsnak && c[p][0].mainsnak.datavalue ? c[p][0].mainsnak.datavalue.value : null;
+      const list = index.filter((e) => !e.poster && !e.dup && Date.now() - (e.wdTried || 0) > month).slice(0, parseInt(process.env.WIKIDATA_MAX || '500', 10));
+      let got = 0, k = 0;
+      await Promise.all(Array.from({ length: 3 }, async () => {
+        while (k < list.length) {
+          const e = list[k++];
+          e.wdTried = Date.now();
+          const name = searchName(e), y = parseInt(e.year, 10) || 0, tv = e.type === 'series';
+          const sr = await wj('https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&type=item&limit=7&language=en&search=' + encodeURIComponent(name));
+          const ids = ((sr && sr.search) || []).filter((x) => normT(x.label) === normT(name) || (x.aliases || []).some((a) => normT(a) === normT(name))).map((x) => x.id);
+          if (!ids.length) continue;
+          const ent = await wj('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=' + ids.join('|'));
+          let hit = null;
+          for (const id of ids) {
+            const c = (((ent || {}).entities || {})[id] || {}).claims || {};
+            const kinds = (c.P31 || []).map((x) => x.mainsnak && x.mainsnak.datavalue && x.mainsnak.datavalue.value.id);
+            if (!kinds.some((q) => (tv ? SHOW : FILM).has(q))) continue;
+            const d = val(c, 'P577') || val(c, 'P580');
+            const wy = d ? parseInt(String(d.time).slice(1, 5), 10) : 0;
+            if (y && wy && (tv ? wy > y + 1 : Math.abs(wy - y) > 1)) continue;
+            hit = { tmdb: val(c, tv ? 'P4983' : 'P4947'), imdb: val(c, 'P345'), img: val(c, 'P18') }; break;
+          }
+          if (!hit) continue;
+          let r = null;
+          if (hit.tmdb) r = await getJson('https://api.themoviedb.org/3/' + (tv ? 'tv/' : 'movie/') + hit.tmdb + '?api_key=' + CFG.tmdbKey);
+          else if (hit.imdb) { const f = await getJson('https://api.themoviedb.org/3/find/' + hit.imdb + '?external_source=imdb_id&api_key=' + CFG.tmdbKey); r = f && ((tv ? f.tv_results : f.movie_results) || [])[0]; }
+          if (r && r.poster_path) {
+            e.tid = r.id; e.poster = 'https://image.tmdb.org/t/p/w342' + r.poster_path;
+            e.background = r.backdrop_path ? 'https://image.tmdb.org/t/p/w780' + r.backdrop_path : '';
+            e.description = r.overview || ''; e.matchedBy = 'wikidata';
+            await fetchDetails(e, tv ? 'tv' : 'movie', r.id); got++; continue;
+          }
+          if (hit.img) { e.wdPoster = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(hit.img) + '?width=342'; got++; }
+        }
+      }));
+      console.log('Wikidata: looked for ' + list.length + ' titles without a poster, found ' + got + '.');
+      index.forEach((e) => { if (!e.poster && e.wdPoster) e.poster = e.wdPoster; });
+    }
     // no poster on TMDB / IMDb (small OTT shows): the picture kept in the title's own folder on the server
     let fp = 0;
     index.forEach((e) => { if (!e.poster && e.folderPoster) { e.poster = e.folderPoster; fp++; } });
