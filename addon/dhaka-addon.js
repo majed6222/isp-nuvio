@@ -2252,7 +2252,7 @@ async function exportSite(outDir) {
 // ---------- phone + cloud split ----------
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
-const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster'];
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster', 'bigTried', 'bigPoster', 'tvmTried', 'aniTried'];
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
@@ -2417,6 +2417,7 @@ if (process.argv[2] === 'crawl') {
       let got = 0, k = 0, answered = 0, named = 0;
       await Promise.all(Array.from({ length: 1 }, async () => {
         while (k < list.length) {
+          if (k >= 15 && answered === 0) { console.log('Wikidata is not answering GitHub now: skipped this run.'); k = list.length; break; }
           const e = list[k++];
           e.wdTried3 = Date.now();
           const name = searchName(e), y = parseInt(e.year, 10) || 0, tv = e.type === 'series';
@@ -2458,6 +2459,75 @@ if (process.argv[2] === 'crawl') {
       }));
       console.log('Wikidata: looked for ' + list.length + ' titles without a poster, found ' + got + ' (Wikidata answered ' + answered + ' searches, same name found for ' + named + '; answers: ' + JSON.stringify(codes) + ').');
       index.forEach((e) => { if (!e.poster && e.wdPoster) e.poster = e.wdPoster; });
+    }
+    // Big free sources with no key, for titles still without a poster (each title tried once a month):
+    // TVmaze (TV shows), AniList (anime), Wikipedia (the poster in the film's own article)
+    {
+      const month = 30 * 24 * 3600 * 1000, UA = { 'User-Agent': 'DhakaMovieAddon/1.0 (github.com/majed6222/isp-nuvio)' };
+      const ask = async (u, opt) => {
+        for (let t = 0; t < 3; t++) {
+          await new Promise((x) => setTimeout(x, 350));
+          try {
+            const r = await fetch(u, Object.assign({ headers: UA }, opt || {}));
+            if (r.status === 429) { await new Promise((x) => setTimeout(x, 5000 * (t + 1))); continue; }
+            return r.ok ? await r.json() : null;
+          } catch (e) {}
+        }
+        return null;
+      };
+      const viaImdb = async (e, imdb, tv) => {
+        if (!imdb) return false;
+        const f = await getJson('https://api.themoviedb.org/3/find/' + imdb + '?external_source=imdb_id&api_key=' + CFG.tmdbKey);
+        const r = f && ((tv ? f.tv_results : f.movie_results) || [])[0];
+        if (!r || !r.poster_path) return false;
+        e.tid = r.id; e.poster = 'https://image.tmdb.org/t/p/w342' + r.poster_path;
+        e.background = r.backdrop_path ? 'https://image.tmdb.org/t/p/w780' + r.backdrop_path : '';
+        e.description = r.overview || ''; e.matchedBy = 'imdb';
+        await fetchDetails(e, tv ? 'tv' : 'movie', r.id); return true;
+      };
+      const todo = (f) => index.filter((e) => !e.poster && !e.dup && f(e) && Date.now() - (e.bigTried || 0) > month);
+      const anime = (e) => /anim/i.test(e.cat || '') || /anime/i.test(e.url || '');
+      let tvm = 0, ani = 0, wik = 0;
+      // TVmaze: TV shows
+      for (const e of todo((x) => x.type === 'series' && Date.now() - (x.tvmTried || 0) > month).slice(0, 400)) {
+        e.tvmTried = Date.now();
+        const name = searchName(e), y = parseInt(e.year, 10) || 0;
+        const j = await ask('https://api.tvmaze.com/singlesearch/shows?q=' + encodeURIComponent(name));
+        if (!j || normT(j.name) !== normT(name)) continue;
+        const py = parseInt(String(j.premiered || ''), 10) || 0;
+        if (y && py && py > y + 1) continue;
+        if (await viaImdb(e, j.externals && j.externals.imdb, true)) { tvm++; continue; }
+        if (j.image && (j.image.original || j.image.medium)) { e.bigPoster = j.image.medium || j.image.original; if (!e.description && j.summary) e.description = String(j.summary).replace(/<[^>]+>/g, ''); tvm++; }
+      }
+      // AniList: anime
+      for (const e of todo((x) => anime(x) && Date.now() - (x.aniTried || 0) > month).slice(0, 300)) {
+        e.aniTried = Date.now();
+        const name = searchName(e), y = parseInt(e.year, 10) || 0;
+        const j = await ask('https://graphql.anilist.co', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', Accept: 'application/json' }, UA),
+          body: JSON.stringify({ query: 'query($s:String){Page(perPage:5){media(search:$s,type:ANIME){title{romaji english native} synonyms startDate{year} coverImage{large} description(asHtml:false) format}}}', variables: { s: name } }) });
+        const list = (((j || {}).data || {}).Page || {}).media || [];
+        const m = list.find((x) => [x.title.romaji, x.title.english].concat(x.synonyms || []).some((t) => normT(t) === normT(name)) && (!y || !x.startDate.year || Math.abs(x.startDate.year - y) <= 1));
+        if (m && m.coverImage && m.coverImage.large) { e.bigPoster = m.coverImage.large; if (!e.description && m.description) e.description = String(m.description).replace(/<[^>]+>/g, ''); ani++; }
+      }
+      // Wikipedia: the poster shown at the top of the film's / show's own article
+      for (const e of todo(() => true).filter((x) => !x.bigPoster).slice(0, 600)) {
+        e.bigTried = Date.now();
+        const name = searchName(e), y = parseInt(e.year, 10) || 0, tv = e.type === 'series';
+        const q = name + (y ? ' ' + y : '') + (tv ? ' series' : ' film');
+        const j = await ask('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrlimit=5&gsrsearch=' + encodeURIComponent(q) + '&prop=pageimages|description&piprop=thumbnail&pithumbsize=342');
+        const pages = (((j || {}).query || {}).pages || []).sort((a, b) => a.index - b.index);
+        const hit = pages.find((pg) => {
+          const t = normT(String(pg.title).replace(/\s*\(.*\)\s*$/, ''));
+          const d = String(pg.description || '').toLowerCase();
+          if (t !== normT(name) || !pg.thumbnail) return false;
+          if (!(tv ? /series|show|serial|drama|anime/.test(d) : /film|movie/.test(d))) return false;
+          const dy = parseInt((d.match(/\b(19|20)\d\d\b/) || [])[0], 10) || 0;
+          return !y || !dy || Math.abs(dy - y) <= (tv ? 30 : 1) && (!tv || dy <= y + 1);
+        });
+        if (hit) { e.bigPoster = hit.thumbnail.source; wik++; }
+      }
+      index.forEach((e) => { if (!e.poster && e.bigPoster) e.poster = e.bigPoster; });
+      console.log('More posters: TVmaze ' + tvm + ', AniList ' + ani + ', Wikipedia ' + wik + '.');
     }
     // KMDb (Korean Film Archive, key: secret KMDB_KEY or addon/kmdb-key.txt): Korean titles still without a poster
     const kkey = process.env.KMDB_KEY || (() => { try { return fs.readFileSync(path.join(__dirname, 'kmdb-key.txt'), 'utf8').trim(); } catch (e) { return ''; } })();
