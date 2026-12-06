@@ -2414,9 +2414,10 @@ if (process.argv[2] === 'crawl') {
       const SHOW = new Set(['Q5398426', 'Q1259759', 'Q526877', 'Q63952888', 'Q21191270', 'Q117467246', 'Q581714', 'Q15416']);
       const val = (c, p) => ((c[p] || [])[0] || {}).mainsnak && c[p][0].mainsnak.datavalue ? c[p][0].mainsnak.datavalue.value : null;
       const list = index.filter((e) => !e.poster && !e.dup && Date.now() - (e.wdTried3 || 0) > month).slice(0, parseInt(process.env.WIKIDATA_MAX || '500', 10));
-      let got = 0, k = 0, answered = 0, named = 0;
+      let got = 0, k = 0, answered = 0, named = 0; const wdStart = Date.now();
       await Promise.all(Array.from({ length: 1 }, async () => {
         while (k < list.length) {
+          if (Date.now() - wdStart > 5 * 60000) { console.log('Wikidata: 5-minute limit reached, the rest next run.'); k = list.length; break; }
           if (k >= 15 && answered === 0) { console.log('Wikidata is not answering GitHub now: skipped this run.'); k = list.length; break; }
           const e = list[k++];
           e.wdTried3 = Date.now();
@@ -2487,9 +2488,10 @@ if (process.argv[2] === 'crawl') {
       };
       const todo = (f) => index.filter((e) => !e.poster && !e.dup && f(e) && Date.now() - (e.bigTried || 0) > month);
       const anime = (e) => /anim/i.test(e.cat || '') || /anime/i.test(e.url || '');
-      let tvm = 0, ani = 0, wik = 0;
+      let tvm = 0, ani = 0, wik = 0; const bigStart = Date.now(), bigLeft = () => Date.now() - bigStart < 10 * 60000;
       // TVmaze: TV shows
       for (const e of todo((x) => x.type === 'series' && Date.now() - (x.tvmTried || 0) > month).slice(0, 400)) {
+        if (!bigLeft()) break;
         e.tvmTried = Date.now();
         const name = searchName(e), y = parseInt(e.year, 10) || 0;
         const j = await ask('https://api.tvmaze.com/singlesearch/shows?q=' + encodeURIComponent(name));
@@ -2501,6 +2503,7 @@ if (process.argv[2] === 'crawl') {
       }
       // AniList: anime
       for (const e of todo((x) => anime(x) && Date.now() - (x.aniTried || 0) > month).slice(0, 300)) {
+        if (!bigLeft()) break;
         e.aniTried = Date.now();
         const name = searchName(e), y = parseInt(e.year, 10) || 0;
         const j = await ask('https://graphql.anilist.co', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', Accept: 'application/json' }, UA),
@@ -2511,6 +2514,7 @@ if (process.argv[2] === 'crawl') {
       }
       // Wikipedia: the poster shown at the top of the film's / show's own article
       for (const e of todo(() => true).filter((x) => !x.bigPoster).slice(0, 600)) {
+        if (!bigLeft()) break;
         e.bigTried = Date.now();
         const name = searchName(e), y = parseInt(e.year, 10) || 0, tv = e.type === 'series';
         const q = name + (y ? ' ' + y : '') + (tv ? ' series' : ' film');
