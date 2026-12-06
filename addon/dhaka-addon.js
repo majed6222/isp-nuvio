@@ -2530,9 +2530,11 @@ if (process.argv[2] === 'crawl') {
           const t = normT(String(pg.title).replace(/\s*\(.*\)\s*$/, ''));
           const d = String(pg.description || '').toLowerCase();
           const img = pg.pageprops && (pg.pageprops.page_image || pg.pageprops.page_image_free);
-          if (t !== normT(name) || !img) return false;
+          if (!img) return false;
           if (!(tv ? /series|show|serial|drama|anime/.test(d) : /film|movie/.test(d))) return false;
           const dy = parseInt((d.match(/\b(19|20)\d\d\b/) || [])[0], 10) || 0;
+          // a small spelling slip in the server's name ("Hotel Rawanda") is fine when the year matches too
+          if (t !== normT(name) && !(y && dy && Math.abs(dy - y) <= 1 && normT(name).length >= 8 && 1 - lev(t, normT(name)) / Math.max(t.length, normT(name).length) >= 0.85)) return false;
           return !y || !dy || Math.abs(dy - y) <= (tv ? 30 : 1) && (!tv || dy <= y + 1);
         });
         if (hit) {
