@@ -95,3 +95,9 @@ into our own app (see `../APP-BLUEPRINT.md`), and what we must not copy.
 - RajFlix (Cloudflare Worker): a single-file share page, not a catalog. Ideas: PIN-gated admin mode in the
   page itself (rename, change poster, note visible to all), soft delete with trash/restore, one-tap open in
   MX Player / VLC, share sheet. Sources are links the admin adds (direct, Mega) — not BDIX.
+- RajFlix Android APK (com.videoplayer.app, checked 2026-12-06): the movies come from a Google Drive index
+  running on Cloudflare Workers (GDIndex/"Bhadoo index" style paths /0:/folder/, /0:search, /0:/fileId/,
+  /0:fallback) at site.raj-flix.workers.dev + rajflix.movielovers.workers.dev, plus Mega links. Not BDIX: it uses
+  normal internet data. Posters: TMDB search, OMDb fallback. Not added (not a BDIX server; uploader's Drive).
+  Ideas: in-app download manager (queue, progress notification, "Download failed; tap Retry", "Download Again"),
+  folder browsing like a file manager, open in external player.
