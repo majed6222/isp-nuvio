@@ -2243,7 +2243,7 @@ async function exportSite(outDir) {
 // ---------- phone + cloud split ----------
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
-const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried', 'omdbPoster', 'wdTried', 'wdPoster', 'kmTried', 'kmPoster'];
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried', 'omdbPoster', 'wdTried2', 'wdPoster', 'kmTried', 'kmPoster'];
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
@@ -2386,12 +2386,12 @@ if (process.argv[2] === 'crawl') {
       const FILM = new Set(['Q11424', 'Q24862', 'Q506240', 'Q202866', 'Q17517379', 'Q229390', 'Q1054574', 'Q130232', 'Q24869', 'Q336144', 'Q93204']);
       const SHOW = new Set(['Q5398426', 'Q1259759', 'Q526877', 'Q63952888', 'Q21191270', 'Q117467246', 'Q581714', 'Q15416']);
       const val = (c, p) => ((c[p] || [])[0] || {}).mainsnak && c[p][0].mainsnak.datavalue ? c[p][0].mainsnak.datavalue.value : null;
-      const list = index.filter((e) => !e.poster && !e.dup && Date.now() - (e.wdTried || 0) > month).slice(0, parseInt(process.env.WIKIDATA_MAX || '500', 10));
+      const list = index.filter((e) => !e.poster && !e.dup && Date.now() - (e.wdTried2 || 0) > month).slice(0, parseInt(process.env.WIKIDATA_MAX || '500', 10));
       let got = 0, k = 0;
       await Promise.all(Array.from({ length: 3 }, async () => {
         while (k < list.length) {
           const e = list[k++];
-          e.wdTried = Date.now();
+          e.wdTried2 = Date.now();
           const name = searchName(e), y = parseInt(e.year, 10) || 0, tv = e.type === 'series';
           // Bengali-script names are searched in Bengali labels, other names in English, then Bengali labels too
           const bnName = /[\u0980-\u09FF]/.test(name);
