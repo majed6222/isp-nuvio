@@ -2243,7 +2243,7 @@ async function exportSite(outDir) {
 // ---------- phone + cloud split ----------
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
-const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried', 'omdbPoster', 'wdTried', 'wdPoster'];
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried', 'omdbPoster', 'wdTried', 'wdPoster', 'kmTried', 'kmPoster'];
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
@@ -2393,8 +2393,15 @@ if (process.argv[2] === 'crawl') {
           const e = list[k++];
           e.wdTried = Date.now();
           const name = searchName(e), y = parseInt(e.year, 10) || 0, tv = e.type === 'series';
-          const sr = await wj('https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&type=item&limit=7&language=en&search=' + encodeURIComponent(name));
-          const ids = ((sr && sr.search) || []).filter((x) => normT(x.label) === normT(name) || (x.aliases || []).some((a) => normT(a) === normT(name))).map((x) => x.id);
+          // Bengali-script names are searched in Bengali labels, other names in English, then Bengali labels too
+          const bnName = /[\u0980-\u09FF]/.test(name);
+          const same = (a) => bnName ? String(a || '').replace(/\s+/g, ' ').trim() === name.replace(/\s+/g, ' ').trim() : normT(a) === normT(name);
+          let ids = [];
+          for (const lang of bnName ? ['bn'] : ['en', 'bn']) {
+            const sr = await wj('https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&type=item&limit=7&language=' + lang + '&uselang=' + lang + '&search=' + encodeURIComponent(name));
+            ids = ((sr && sr.search) || []).filter((x) => same(x.label) || same(x.match && x.match.text) || (x.aliases || []).some(same)).map((x) => x.id);
+            if (ids.length) break;
+          }
           if (!ids.length) continue;
           const ent = await wj('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=' + ids.join('|'));
           let hit = null;
@@ -2422,6 +2429,24 @@ if (process.argv[2] === 'crawl') {
       }));
       console.log('Wikidata: looked for ' + list.length + ' titles without a poster, found ' + got + '.');
       index.forEach((e) => { if (!e.poster && e.wdPoster) e.poster = e.wdPoster; });
+    }
+    // KMDb (Korean Film Archive, key: secret KMDB_KEY or addon/kmdb-key.txt): Korean titles still without a poster
+    const kkey = process.env.KMDB_KEY || (() => { try { return fs.readFileSync(path.join(__dirname, 'kmdb-key.txt'), 'utf8').trim(); } catch (e) { return ''; } })();
+    if (kkey) {
+      const month = 30 * 24 * 3600 * 1000;
+      const list = index.filter((e) => !e.poster && !e.dup && /korea/i.test((e.cat || '') + ' ' + (e.url || '')) && Date.now() - (e.kmTried || 0) > month).slice(0, 300);
+      let got = 0;
+      for (const e of list) {
+        e.kmTried = Date.now();
+        const name = searchName(e), y = parseInt(e.year, 10) || 0;
+        const j = await getJson('https://api.koreafilm.or.kr/openapi-data2/wisenut/search_api/search_json2.jsp?collection=kmdb_new2&detail=Y&listCount=5&ServiceKey=' + kkey + '&title=' + encodeURIComponent(name));
+        const res = (((j && j.Data) || [])[0] || {}).Result || [];
+        const clean = (t) => normT(String(t || '').replace(/!HS|!HE/g, ''));
+        const r = res.find((x) => (clean(x.titleEng).indexOf(normT(name)) === 0 || clean(x.title) === normT(name)) && (!y || !x.prodYear || Math.abs(parseInt(x.prodYear, 10) - y) <= 1) && x.posters);
+        if (r) { e.kmPoster = String(r.posters).split('|')[0].replace(/^http:/, 'https:'); got++; }
+      }
+      console.log('KMDb: looked for ' + list.length + ' Korean titles without a poster, found ' + got + '.');
+      index.forEach((e) => { if (!e.poster && e.kmPoster) e.poster = e.kmPoster; });
     }
     // no poster on TMDB / IMDb (small OTT shows): the picture kept in the title's own folder on the server
     let fp = 0;
