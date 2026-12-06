@@ -101,3 +101,18 @@ into our own app (see `../APP-BLUEPRINT.md`), and what we must not copy.
   normal internet data. Posters: TMDB search, OMDb fallback. Not added (not a BDIX server; uploader's Drive).
   Ideas: in-app download manager (queue, progress notification, "Download failed; tap Retry", "Download Again"),
   folder browsing like a file manager, open in external player.
+
+## Yumeiro 2.5.0 beta 12 (github.com/siamform/yumeiro, checked 2026-12-06)
+- A Bangladeshi-made all-in-one client (Kotlin, Media3 + libtorrent4j): plays Stremio add-ons AND CloudStream /
+  Aniyomi extensions (repo lists built by GitHub automation on branches extensions/, streams/, market/, feed/),
+  Plex / Jellyfin / Emby servers, SMB network shares, torrents, Telegram videos, YouTube Music, Live TV (IPTV).
+- Its backend is like ours: GitHub branches refreshed by scheduled automation (checks links, drops dead ones).
+- Features to copy in the future app: Trakt / Simkl / AniList / MyAnimeList sync; MyDramaList + TVmaze + Kitsu
+  metadata; skip intro / outro / recap (auto or button); watch together with friends; backup & restore; PIN +
+  kids profile; subtitle search (OpenSubtitles, SubDL, Subsource, SubtitleCat) + AI subtitle translation; ML Kit
+  OCR; Anime4K upscaling; audio boost; dual / multi audio; upcoming movies & shows calendar; notification inbox;
+  live scores and fixtures; "Ask AI" assistant with the user's own free AI key (Groq, Google AI Studio,
+  OpenRouter, Cerebras, Cloudflare Workers AI); extension market; episode range download.
+- Data: public BDIX IPTV list abusaeeidx/Mrgify-BDIX-IPTV (playlist.m3u, ~350 channels, 25 groups) — useful for
+  the owner's isp-tv-android app (live TV lives there, not here). Not added to Dhaka Movie.
+- Our addon can be installed in Yumeiro (it accepts Stremio add-ons); the network-aware Nuvio plugin cannot.
