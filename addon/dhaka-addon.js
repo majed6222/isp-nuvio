@@ -52,6 +52,7 @@ const srcOf = (e) => (e && e.src) || 'dm';
 const shown = (e) => !e.dup && !e.hide;
 
 const SUB_RE = /\.(srt|vtt)(\?.*)?$/i;
+const IMG_RE = /\.(jpe?g|png|webp)(\?.*)?$/i;
 const VIDEO_RE = /\.(mkv|mp4|avi|webm|m3u8|ts|mov)(\?.*)?$/i;
 const SEASON_DIR = /^(season|series|s)[ ._-]*0*\d+/i;
 
@@ -106,7 +107,7 @@ async function getText(url) {
 async function list(url) {
   if (listCache.has(url)) return listCache.get(url);
   const html = await getText(url);
-  const out = { dirs: [], files: [], subs: [] };
+  const out = { dirs: [], files: [], subs: [], imgs: [] };
   if (!html) return out;
   const seen = new Set();
   const re = /<a\s[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi;
@@ -129,6 +130,7 @@ async function list(url) {
       const sm = tail.match(/\d\d:\d\d(?::\d\d)?\s+(\d+(?:\.\d+)?)\s*([KMGT]?)i?B?\s*$/i);
       if (sm) sizeOf.set(full, Math.round(parseFloat(sm[1]) * ({ '': 1, K: 1024, M: 1048576, G: 1073741824, T: 1099511627776 })[sm[2].toUpperCase()]));
     } else if (SUB_RE.test(full)) out.subs.push({ name, url: full });
+    else if (IMG_RE.test(full)) out.imgs.push({ name, url: full });
   }
   if (!out.dirs.length && !out.files.length && /h5ai/i.test(html)) await h5aiList(url, out);
   if (listCache.size > 3000) listCache.clear();
@@ -396,10 +398,11 @@ async function tmdbPoster(e) {
     for (const r of res.slice(0, 10)) {
       if (!r.poster_path) continue;
       const ry = yearNum(r.release_date || r.first_air_date);
-      if (wy && ry && Math.abs(ry - wy) > 1) continue;
+      const exactName = [r.title, r.name, r.original_title, r.original_name].map(normT).some((t) => t === normT(query));
+      if (wy && ry && Math.abs(ry - wy) > 1 && !(kind === 'tv' && !withYear && exactName && ry <= wy)) continue;
       const names = [r.title, r.name, r.original_title, r.original_name].map(normT).filter(Boolean);
       let sc = 0;
-      if (names.some((t) => t === w)) sc = 1;
+      if (names.some((t) => t === w)) sc = (wy && ry && Math.abs(ry - wy) > 1) ? 0.85 : 1;
       else if (w.split(' ').length >= 2 && ry === wy && names.some((t) => t.indexOf(w + ' ') === 0 || w.indexOf(t + ' ') === 0)) sc = 0.9;
       else if (wy && ry && Math.abs(ry - wy) <= 1) {
         const s2 = Math.max.apply(null, names.map((t) => sim(w, t)));
@@ -2216,7 +2219,7 @@ async function exportSite(outDir) {
 // ---------- phone + cloud split ----------
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
-const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone'];
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv'];
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
@@ -2239,6 +2242,11 @@ if (process.argv[2] === 'crawl') {
       while (i < needs.length) {
         const e = needs[i++];
         try {
+          if (!e.poster && !e.folderPoster) {
+            const l = await list(e.url);
+            const im = (l.imgs || []).sort((a, b) => (/poster|folder|cover|thumb/i.test(b.name) ? 1 : 0) - (/poster|folder|cover|thumb/i.test(a.name) ? 1 : 0))[0];
+            if (im) e.folderPoster = im.url;
+          }
           if (e.type === 'series') {
             showCache.delete(e.id);
             const keep = e.eps; delete e.eps;
@@ -2309,7 +2317,13 @@ if (process.argv[2] === 'crawl') {
   });
   console.log('Titles from the phone: ' + index.length + ', known from last time: ' + Object.keys(old).length);
   (async () => {
+    // series whose folder year is the upload year (not the show's first year) were skipped before: try once more
+    index.forEach((e) => { if (e.type === 'series' && !e.tid && !e.dup && (e.mv || 0) < 2) { e.posterTried = false; e.mv = 2; } });
     await postersPhase();
+    // no poster on TMDB / IMDb (small OTT shows): the picture kept in the title's own folder on the server
+    let fp = 0;
+    index.forEach((e) => { if (!e.poster && e.folderPoster) { e.poster = e.folderPoster; fp++; } });
+    if (fp) console.log('Posters from the server folders: ' + fp);
     const todo = index.filter((e) => e.tid && !e.dup && (!e.det || e.det.v !== 3));
     console.log('Details to fetch: ' + todo.length);
     let i = 0, n = 0;
