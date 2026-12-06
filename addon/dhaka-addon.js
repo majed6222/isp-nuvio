@@ -2243,7 +2243,7 @@ async function exportSite(outDir) {
 // ---------- phone + cloud split ----------
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
-const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv'];
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried', 'omdbPoster'];
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
@@ -2344,6 +2344,40 @@ if (process.argv[2] === 'crawl') {
     // series whose folder year is the upload year (not the show's first year) were skipped before: try once more
     index.forEach((e) => { if (e.type === 'series' && !e.tid && !e.dup && (e.mv || 0) < 3) { e.posterTried = false; e.mv = 3; } });
     await postersPhase();
+    // OMDb (free key: GitHub secret OMDB_KEY or addon/omdb-key.txt): titles TMDB could not find, up to 700 a run
+    const okey = process.env.OMDB_KEY || (() => { try { return fs.readFileSync(path.join(__dirname, 'omdb-key.txt'), 'utf8').trim(); } catch (e) { return ''; } })();
+    if (okey) {
+      const month = 30 * 24 * 3600 * 1000;
+      const list = index.filter((e) => !e.poster && !e.omdbPoster && !e.dup && Date.now() - (e.omdbTried || 0) > month).slice(0, parseInt(process.env.OMDB_MAX || '700', 10));
+      let got = 0, k = 0;
+      await Promise.all(Array.from({ length: 4 }, async () => {
+        while (k < list.length) {
+          const e = list[k++];
+          e.omdbTried = Date.now();
+          const name = searchName(e), y = parseInt(e.year, 10) || 0, ty = e.type === 'series' ? 'series' : 'movie';
+          const ask = (withYear) => getJson('https://www.omdbapi.com/?apikey=' + okey + '&type=' + ty + '&t=' + encodeURIComponent(name) + (withYear && y ? '&y=' + y : ''));
+          let j = await ask(true);
+          if ((!j || j.Response !== 'True') && y) j = await ask(false);
+          if (!j || j.Response !== 'True' || normT(j.Title) !== normT(name)) continue;
+          const jy = parseInt(j.Year, 10) || 0;
+          if (ty === 'movie' && y && jy && Math.abs(jy - y) > 1) continue;
+          // the IMDb id leads to the full TMDB page when TMDB has it under another name
+          if (j.imdbID) {
+            const f = await getJson('https://api.themoviedb.org/3/find/' + j.imdbID + '?external_source=imdb_id&api_key=' + CFG.tmdbKey);
+            const r = f && ((ty === 'series' ? f.tv_results : f.movie_results) || [])[0];
+            if (r && r.poster_path) {
+              e.tid = r.id; e.poster = 'https://image.tmdb.org/t/p/w342' + r.poster_path;
+              e.background = r.backdrop_path ? 'https://image.tmdb.org/t/p/w780' + r.backdrop_path : '';
+              e.description = r.overview || ''; e.matchedBy = 'omdb';
+              await fetchDetails(e, ty === 'series' ? 'tv' : 'movie', r.id); got++; continue;
+            }
+          }
+          if (j.Poster && j.Poster !== 'N/A') { e.omdbPoster = j.Poster; if (!e.description && j.Plot && j.Plot !== 'N/A') e.description = j.Plot; got++; }
+        }
+      }));
+      console.log('OMDb: looked for ' + list.length + ' titles without a poster, found ' + got + '.');
+    }
+    index.forEach((e) => { if (!e.poster && e.omdbPoster) e.poster = e.omdbPoster; });
     // no poster on TMDB / IMDb (small OTT shows): the picture kept in the title's own folder on the server
     let fp = 0;
     index.forEach((e) => { if (!e.poster && e.folderPoster) { e.poster = e.folderPoster; fp++; } });

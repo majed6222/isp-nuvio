@@ -30,6 +30,7 @@ jobs:
       - name: Posters, details and pages
         env:
           CLOUD: '1'
+          OMDB_KEY: ${{ secrets.OMDB_KEY }}
           INDEX_FILE: ${{ github.workspace }}/cloud-cache/dhaka-index.json
         run: |
           mkdir -p status
