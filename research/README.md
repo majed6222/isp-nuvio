@@ -79,3 +79,19 @@ into our own app (see `../APP-BLUEPRINT.md`), and what we must not copy.
   Discovery FTP, FTPBD, Showtime, TimePassBD, 11Plus Play, WOW Movies, Movies World, Moviehaat, CTG Movies
   (all added to bdix-list.txt). Own "SN TV" live TV APK.
 - Idea: ISP portal pages like this are the best source of new servers; the scan already follows portal links.
+
+## Hamyra 2.3 APK + RajFlix site (checked 2026-12-06)
+- Hamyra (package com.example, Kotlin/Compose, ExoPlayer + libVLC, Chromecast): an all-in-one "free" app.
+  Sources found in the code are international piracy hosts and pirated BD OTT/sports feeds (MovieBox API,
+  vixsrc, vidnest, cinejoy, Toffee playback endpoints, a bundled "sportzfy donor" APK, streamed.pk) — NOT to be
+  used. No BDIX/FTP reader; one log line hints a "direct (BDIX) else proxy fallback" path. Ads: Start.io with an
+  own house-ad page.
+- Ideas worth keeping for the future app: Live sports schedule with match reminders ("Match starting soon"),
+  FIFA calendar API for fixtures (official, public); Continue Watching + Watchlist + "Resume all"; download all
+  episodes of a season + download quality choice; subtitle delay + subtitle style + online subtitle search;
+  "Hide Adult Content" switch; Lock Controls (child lock while playing); Audio/Language picker; Chromecast;
+  share a title/channel link; in-app "Update available / Update required"; TMDB discover/trending rows,
+  person pages (search/person), watch-provider info; Turkish Series / Hindi Dubbed Anime rows.
+- RajFlix (Cloudflare Worker): a single-file share page, not a catalog. Ideas: PIN-gated admin mode in the
+  page itself (rename, change poster, note visible to all), soft delete with trash/restore, one-tap open in
+  MX Player / VLC, share sheet. Sources are links the admin adds (direct, Mega) — not BDIX.
