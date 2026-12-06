@@ -2465,11 +2465,14 @@ if (process.argv[2] === 'crawl') {
     // TVmaze (TV shows), AniList (anime), Wikipedia (the poster in the film's own article)
     {
       const month = 30 * 24 * 3600 * 1000, UA = { 'User-Agent': 'DhakaMovieAddon/1.0 (github.com/majed6222/isp-nuvio)' };
+      const bcodes = {};
       const ask = async (u, opt) => {
         for (let t = 0; t < 3; t++) {
           await new Promise((x) => setTimeout(x, 350));
           try {
             const r = await fetch(u, Object.assign({ headers: UA }, opt || {}));
+            const host = new URL(u).host.split('.').slice(-2, -1)[0];
+            bcodes[host + r.status] = (bcodes[host + r.status] || 0) + 1;
             if (r.status === 429) { await new Promise((x) => setTimeout(x, 5000 * (t + 1))); continue; }
             return r.ok ? await r.json() : null;
           } catch (e) {}
@@ -2488,7 +2491,7 @@ if (process.argv[2] === 'crawl') {
       };
       const todo = (f) => index.filter((e) => !e.poster && !e.dup && f(e) && Date.now() - (e.bigTried || 0) > month);
       const anime = (e) => /anim/i.test(e.cat || '') || /anime/i.test(e.url || '');
-      let tvm = 0, ani = 0, wik = 0; const bigStart = Date.now(), bigLeft = () => Date.now() - bigStart < 10 * 60000;
+      let tvm = 0, ani = 0, wik = 0, wikName = 0; const wikSample = []; const bigStart = Date.now(), bigLeft = () => Date.now() - bigStart < 10 * 60000;
       // TVmaze: TV shows
       for (const e of todo((x) => x.type === 'series' && Date.now() - (x.tvmTried || 0) > month).slice(0, 400)) {
         if (!bigLeft()) break;
@@ -2520,6 +2523,8 @@ if (process.argv[2] === 'crawl') {
         const q = name + (y ? ' ' + y : '') + (tv ? ' series' : ' film');
         const j = await ask('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrlimit=5&gsrsearch=' + encodeURIComponent(q) + '&prop=pageimages|description&piprop=thumbnail&pithumbsize=342');
         const pages = (((j || {}).query || {}).pages || []).sort((a, b) => a.index - b.index);
+        if (pages.some((pg) => normT(String(pg.title).replace(/\s*\(.*\)\s*$/, '')) === normT(name))) wikName++;
+        if (wikSample.length < 3 && pages.length) wikSample.push(name + ' -> ' + pages.slice(0, 2).map((pg) => pg.title + ' [' + (pg.description || '') + ']' + (pg.thumbnail ? ' +pic' : '')).join(' ; '));
         const hit = pages.find((pg) => {
           const t = normT(String(pg.title).replace(/\s*\(.*\)\s*$/, ''));
           const d = String(pg.description || '').toLowerCase();
@@ -2531,7 +2536,8 @@ if (process.argv[2] === 'crawl') {
         if (hit) { e.bigPoster = hit.thumbnail.source; wik++; }
       }
       index.forEach((e) => { if (!e.poster && e.bigPoster) e.poster = e.bigPoster; });
-      console.log('More posters: TVmaze ' + tvm + ', AniList ' + ani + ', Wikipedia ' + wik + '.');
+      console.log('More posters: TVmaze ' + tvm + ', AniList ' + ani + ', Wikipedia ' + wik + ' (Wikipedia same name ' + wikName + '; answers ' + JSON.stringify(bcodes) + ').');
+      wikSample.forEach((x) => console.log('  Wikipedia sample: ' + x));
     }
     // KMDb (Korean Film Archive, key: secret KMDB_KEY or addon/kmdb-key.txt): Korean titles still without a poster
     const kkey = process.env.KMDB_KEY || (() => { try { return fs.readFileSync(path.join(__dirname, 'kmdb-key.txt'), 'utf8').trim(); } catch (e) { return ''; } })();
