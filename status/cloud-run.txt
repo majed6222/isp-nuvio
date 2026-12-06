@@ -1,7 +1,7 @@
-Titles from the phone: 77504, known from last time: 77504
+Titles from the phone: 78042, known from last time: 78033
 Looking again for posters and details of 300 titles...
-Found 95 more.
-Details to fetch: 342
+Found 61 more.
+Details to fetch: 28
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 40064 titles (96 changed).
-Finished. 77504 titles written to docs
+Links for the Nuvio plugin: 40172 titles (78 changed).
+Finished. 78042 titles written to docs
