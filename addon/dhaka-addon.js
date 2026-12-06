@@ -388,7 +388,9 @@ async function tmdbPoster(e) {
   const m0 = TAGS.exec(full); if (m0 && m0.index > 0) full = full.slice(0, m0.index);
   full = full.replace(/[\[\(\{].*$/, ' ').replace(/\b(19|20)\d\d\s*$/, (x) => (wy && parseInt(x, 10) === wy ? '' : x)).trim();
   const noLang = full.replace(/(\s+(hindi|english|bangla|bengali|tamil|telugu|malayalam|kannada|korean|urdu|punjabi|marathi|bhojpuri))+\s*$/i, '').trim();
-  const queries = Array.from(new Set([full, q, noLang].filter((x) => x && normT(x))));
+  // a series folder named "Katakuti 2" is usually season 2 of "Katakuti": try the name without the number too
+  const noSeason = kind === 'tv' ? noLang.replace(/\s+(?:s(?:eason)?\s*)?0?[2-9]$/i, '').trim() : '';
+  const queries = Array.from(new Set([full, q, noLang, noSeason].filter((x) => x && normT(x))));
   async function search(query, withYear) {
     const yr = withYear && wy ? '&' + (kind === 'tv' ? 'first_air_date_year=' : 'year=') + wy : '';
     const j = await getJson('https://api.themoviedb.org/3/search/' + kind + '?api_key=' + CFG.tmdbKey + '&query=' + encodeURIComponent(query) + yr);
@@ -2340,7 +2342,7 @@ if (process.argv[2] === 'crawl') {
   console.log('Titles from the phone: ' + index.length + ', known from last time: ' + Object.keys(old).length);
   (async () => {
     // series whose folder year is the upload year (not the show's first year) were skipped before: try once more
-    index.forEach((e) => { if (e.type === 'series' && !e.tid && !e.dup && (e.mv || 0) < 2) { e.posterTried = false; e.mv = 2; } });
+    index.forEach((e) => { if (e.type === 'series' && !e.tid && !e.dup && (e.mv || 0) < 3) { e.posterTried = false; e.mv = 3; } });
     await postersPhase();
     // no poster on TMDB / IMDb (small OTT shows): the picture kept in the title's own folder on the server
     let fp = 0;
