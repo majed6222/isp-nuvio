@@ -262,7 +262,10 @@ const normT = (t) => String(t || '').toLowerCase().replace(/['\u2019`]/g, '').re
 const TAGS = /\b(2160p|1080p|720p|480p|360p|4k|uhd|hdr|bluray|blu-ray|brrip|bdrip|webrip|web[ -]?dl|hdrip|hdtv|dvdrip|dvdscr|hdcam|hdts|hdtc|camrip|cam|predvd|pre-dvd|hq|rip|x264|x265|hevc|h264|h265|10bit|dual|multi|audio|dubbed|esubs?|subs?|amzn|nf|complete|season|uncut|unrated|proper|repack|extended|remastered|imax|directors?|director's|final cut|theatrical|dc)\b.*$/i;
 
 function searchName(e) {
-  let n = String(e.name || '');
+  let n = String(e.name || '')
+    // site words around the real name: "Watch X Movie online with English sub KissAsian", "X A K A Y", "X 202"
+    .replace(/^\s*watch\s+/i, '').replace(/\s+(full\s+)?(movie\s+)?online\b.*$/i, '').replace(/\s+with\s+english\s+sub.*$/i, '')
+    .replace(/\b(kissasian|dramacool|540p|576p)\b.*$/i, '').replace(/\s+a\s*\.?\s*k\s*\.?\s*a\b.*$/i, '').replace(/\s+(19|20)\d$/, '');
   // cut the junk tags, but never when the tag is the very first word (a title can start with "Cam" or "Rip")
   const m = TAGS.exec(n);
   if (m && m.index > 0) n = n.slice(0, m.index);
@@ -397,6 +400,12 @@ async function tmdbPoster(e) {
     const res = (j && j.results) || [];
     const w = normT(query);
     let best = null, bs = 0;
+    const exactNear = res.slice(0, 10).filter((r) => r.poster_path && [r.title, r.name, r.original_title, r.original_name].map(normT).some((t) => t === w)
+      && (!wy || !yearNum(r.release_date || r.first_air_date) || Math.abs(yearNum(r.release_date || r.first_air_date) - wy) <= 4));
+    if (!withYear && wy && exactNear.length === 1 && w.length >= 6) {
+      const r = exactNear[0], ry = yearNum(r.release_date || r.first_air_date);
+      if (ry && Math.abs(ry - wy) > 1) { best = r; bs = 0.6; }
+    }
     for (const r of res.slice(0, 10)) {
       if (!r.poster_path) continue;
       const ry = yearNum(r.release_date || r.first_air_date);
@@ -2342,13 +2351,17 @@ if (process.argv[2] === 'crawl') {
   console.log('Titles from the phone: ' + index.length + ', known from last time: ' + Object.keys(old).length);
   (async () => {
     // series whose folder year is the upload year (not the show's first year) were skipped before: try once more
-    index.forEach((e) => { if (e.type === 'series' && !e.tid && !e.dup && (e.mv || 0) < 3) { e.posterTried = false; e.mv = 3; } });
+    index.forEach((e) => { if (!e.tid && !e.dup && (e.mv || 0) < 4) { e.posterTried = false; e.mv = 4; } });
     await postersPhase();
     // OMDb (free key: GitHub secret OMDB_KEY or addon/omdb-key.txt): titles TMDB could not find, up to 700 a run
     const okey = process.env.OMDB_KEY || (() => { try { return fs.readFileSync(path.join(__dirname, 'omdb-key.txt'), 'utf8').trim(); } catch (e) { return ''; } })();
     if (okey) {
       const month = 30 * 24 * 3600 * 1000;
-      const list = index.filter((e) => !e.poster && !e.omdbPoster && !e.dup && Date.now() - (e.omdbTried || 0) > month).slice(0, parseInt(process.env.OMDB_MAX || '700', 10));
+      const dayFile = path.join(path.dirname(CFG.indexFile), 'omdb-day.json'), today = new Date().toISOString().slice(0, 10);
+      let day = { day: today, used: 0 }; try { const d = JSON.parse(fs.readFileSync(dayFile, 'utf8')); if (d.day === today) day = d; } catch (e) {}
+      const left = Math.max(0, 900 - day.used);
+      const list = index.filter((e) => !e.poster && !e.omdbPoster && !e.dup && Date.now() - (e.omdbTried || 0) > month).slice(0, Math.min(left, parseInt(process.env.OMDB_MAX || '700', 10)));
+      let omdbErr = '';
       let got = 0, k = 0;
       await Promise.all(Array.from({ length: 4 }, async () => {
         while (k < list.length) {
@@ -2356,8 +2369,9 @@ if (process.argv[2] === 'crawl') {
           e.omdbTried = Date.now();
           const name = searchName(e), y = parseInt(e.year, 10) || 0, ty = e.type === 'series' ? 'series' : 'movie';
           const ask = (withYear) => getJson('https://www.omdbapi.com/?apikey=' + okey + '&type=' + ty + '&t=' + encodeURIComponent(name) + (withYear && y ? '&y=' + y : ''));
-          let j = await ask(true);
-          if ((!j || j.Response !== 'True') && y) j = await ask(false);
+          let j = await ask(true); day.used++;
+          if ((!j || j.Response !== 'True') && y) { j = await ask(false); day.used++; }
+          if (j && j.Error && !/not found/i.test(j.Error)) { omdbErr = j.Error; delete e.omdbTried; if (/limit|invalid/i.test(j.Error)) { k = list.length; } continue; }
           if (!j || j.Response !== 'True' || normT(j.Title) !== normT(name)) continue;
           const jy = parseInt(j.Year, 10) || 0;
           if (ty === 'movie' && y && jy && Math.abs(jy - y) > 1) continue;
@@ -2375,7 +2389,8 @@ if (process.argv[2] === 'crawl') {
           if (j.Poster && j.Poster !== 'N/A') { e.omdbPoster = j.Poster; if (!e.description && j.Plot && j.Plot !== 'N/A') e.description = j.Plot; got++; }
         }
       }));
-      console.log('OMDb: looked for ' + list.length + ' titles without a poster, found ' + got + '.');
+      try { fs.writeFileSync(dayFile, JSON.stringify(day)); } catch (e) {}
+      console.log('OMDb: looked for ' + list.length + ' titles without a poster, found ' + got + '.' + (omdbErr ? ' OMDb said: ' + omdbErr : '') + ' (used today: ' + day.used + ' of 1000)');
     }
     index.forEach((e) => { if (!e.poster && e.omdbPoster) e.poster = e.omdbPoster; });
     // Wikidata (free, no key): the world's film index from national archives; gives the TMDB / IMDb id under
@@ -2387,7 +2402,7 @@ if (process.argv[2] === 'crawl') {
       const SHOW = new Set(['Q5398426', 'Q1259759', 'Q526877', 'Q63952888', 'Q21191270', 'Q117467246', 'Q581714', 'Q15416']);
       const val = (c, p) => ((c[p] || [])[0] || {}).mainsnak && c[p][0].mainsnak.datavalue ? c[p][0].mainsnak.datavalue.value : null;
       const list = index.filter((e) => !e.poster && !e.dup && Date.now() - (e.wdTried2 || 0) > month).slice(0, parseInt(process.env.WIKIDATA_MAX || '500', 10));
-      let got = 0, k = 0;
+      let got = 0, k = 0, answered = 0, named = 0;
       await Promise.all(Array.from({ length: 3 }, async () => {
         while (k < list.length) {
           const e = list[k++];
@@ -2399,10 +2414,12 @@ if (process.argv[2] === 'crawl') {
           let ids = [];
           for (const lang of bnName ? ['bn'] : ['en', 'bn']) {
             const sr = await wj('https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&type=item&limit=7&language=' + lang + '&uselang=' + lang + '&search=' + encodeURIComponent(name));
+            if (sr) answered++;
             ids = ((sr && sr.search) || []).filter((x) => same(x.label) || same(x.match && x.match.text) || (x.aliases || []).some(same)).map((x) => x.id);
             if (ids.length) break;
           }
           if (!ids.length) continue;
+          named++;
           const ent = await wj('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=' + ids.join('|'));
           let hit = null;
           for (const id of ids) {
@@ -2427,7 +2444,7 @@ if (process.argv[2] === 'crawl') {
           if (hit.img) { e.wdPoster = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(hit.img) + '?width=342'; got++; }
         }
       }));
-      console.log('Wikidata: looked for ' + list.length + ' titles without a poster, found ' + got + '.');
+      console.log('Wikidata: looked for ' + list.length + ' titles without a poster, found ' + got + ' (Wikidata answered ' + answered + ' searches, same name found for ' + named + ').');
       index.forEach((e) => { if (!e.poster && e.wdPoster) e.poster = e.wdPoster; });
     }
     // KMDb (Korean Film Archive, key: secret KMDB_KEY or addon/kmdb-key.txt): Korean titles still without a poster
