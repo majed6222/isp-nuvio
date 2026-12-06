@@ -2252,7 +2252,7 @@ async function exportSite(outDir) {
 // ---------- phone + cloud split ----------
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
-const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried', 'omdbPoster', 'wdTried2', 'wdPoster', 'kmTried', 'kmPoster'];
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster'];
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
@@ -2360,18 +2360,18 @@ if (process.argv[2] === 'crawl') {
       const dayFile = path.join(path.dirname(CFG.indexFile), 'omdb-day.json'), today = new Date().toISOString().slice(0, 10);
       let day = { day: today, used: 0 }; try { const d = JSON.parse(fs.readFileSync(dayFile, 'utf8')); if (d.day === today) day = d; } catch (e) {}
       const left = Math.max(0, 900 - day.used);
-      const list = index.filter((e) => !e.poster && !e.omdbPoster && !e.dup && Date.now() - (e.omdbTried || 0) > month).slice(0, Math.min(left, parseInt(process.env.OMDB_MAX || '700', 10)));
+      const list = index.filter((e) => !e.poster && !e.omdbPoster && !e.dup && Date.now() - (e.omdbTried2 || 0) > month).slice(0, Math.min(Math.floor(left / 2), parseInt(process.env.OMDB_MAX || '450', 10)));
       let omdbErr = '';
       let got = 0, k = 0;
       await Promise.all(Array.from({ length: 4 }, async () => {
         while (k < list.length) {
           const e = list[k++];
-          e.omdbTried = Date.now();
+          e.omdbTried2 = Date.now();
           const name = searchName(e), y = parseInt(e.year, 10) || 0, ty = e.type === 'series' ? 'series' : 'movie';
-          const ask = (withYear) => getJson('https://www.omdbapi.com/?apikey=' + okey + '&type=' + ty + '&t=' + encodeURIComponent(name) + (withYear && y ? '&y=' + y : ''));
+          const ask = (withYear) => fetch('https://www.omdbapi.com/?apikey=' + okey + '&type=' + ty + '&t=' + encodeURIComponent(name) + (withYear && y ? '&y=' + y : '')).then((r) => r.json()).catch(() => null);
           let j = await ask(true); day.used++;
           if ((!j || j.Response !== 'True') && y) { j = await ask(false); day.used++; }
-          if (j && j.Error && !/not found/i.test(j.Error)) { omdbErr = j.Error; delete e.omdbTried; if (/limit|invalid/i.test(j.Error)) { k = list.length; } continue; }
+          if (j && j.Error && !/not found/i.test(j.Error)) { omdbErr = j.Error; delete e.omdbTried2; if (/limit|invalid/i.test(j.Error)) { k = list.length; } continue; }
           if (!j || j.Response !== 'True' || normT(j.Title) !== normT(name)) continue;
           const jy = parseInt(j.Year, 10) || 0;
           if (ty === 'movie' && y && jy && Math.abs(jy - y) > 1) continue;
@@ -2397,16 +2397,28 @@ if (process.argv[2] === 'crawl') {
     // another spelling, or a free picture. Up to 500 titles a run, each tried once a month.
     {
       const month = 30 * 24 * 3600 * 1000, UA = { 'User-Agent': 'DhakaMovieAddon/1.0 (github.com/majed6222/isp-nuvio)' };
-      const wj = async (u) => { try { const r = await fetch(u, { headers: UA }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+      const codes = {};
+      const wj = async (u) => {
+        for (let t = 0; t < 3; t++) {
+          await new Promise((x) => setTimeout(x, 250));
+          try {
+            const r = await fetch(u, { headers: Object.assign({ 'Api-User-Agent': UA['User-Agent'] }, UA) });
+            codes[r.status] = (codes[r.status] || 0) + 1;
+            if (r.status === 429 || r.status >= 500) { await new Promise((x) => setTimeout(x, 3000 * (t + 1))); continue; }
+            return r.ok ? await r.json() : null;
+          } catch (e) { codes.err = (codes.err || 0) + 1; }
+        }
+        return null;
+      };
       const FILM = new Set(['Q11424', 'Q24862', 'Q506240', 'Q202866', 'Q17517379', 'Q229390', 'Q1054574', 'Q130232', 'Q24869', 'Q336144', 'Q93204']);
       const SHOW = new Set(['Q5398426', 'Q1259759', 'Q526877', 'Q63952888', 'Q21191270', 'Q117467246', 'Q581714', 'Q15416']);
       const val = (c, p) => ((c[p] || [])[0] || {}).mainsnak && c[p][0].mainsnak.datavalue ? c[p][0].mainsnak.datavalue.value : null;
-      const list = index.filter((e) => !e.poster && !e.dup && Date.now() - (e.wdTried2 || 0) > month).slice(0, parseInt(process.env.WIKIDATA_MAX || '500', 10));
+      const list = index.filter((e) => !e.poster && !e.dup && Date.now() - (e.wdTried3 || 0) > month).slice(0, parseInt(process.env.WIKIDATA_MAX || '500', 10));
       let got = 0, k = 0, answered = 0, named = 0;
-      await Promise.all(Array.from({ length: 3 }, async () => {
+      await Promise.all(Array.from({ length: 1 }, async () => {
         while (k < list.length) {
           const e = list[k++];
-          e.wdTried2 = Date.now();
+          e.wdTried3 = Date.now();
           const name = searchName(e), y = parseInt(e.year, 10) || 0, tv = e.type === 'series';
           // Bengali-script names are searched in Bengali labels, other names in English, then Bengali labels too
           const bnName = /[\u0980-\u09FF]/.test(name);
@@ -2444,7 +2456,7 @@ if (process.argv[2] === 'crawl') {
           if (hit.img) { e.wdPoster = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(hit.img) + '?width=342'; got++; }
         }
       }));
-      console.log('Wikidata: looked for ' + list.length + ' titles without a poster, found ' + got + ' (Wikidata answered ' + answered + ' searches, same name found for ' + named + ').');
+      console.log('Wikidata: looked for ' + list.length + ' titles without a poster, found ' + got + ' (Wikidata answered ' + answered + ' searches, same name found for ' + named + '; answers: ' + JSON.stringify(codes) + ').');
       index.forEach((e) => { if (!e.poster && e.wdPoster) e.poster = e.wdPoster; });
     }
     // KMDb (Korean Film Archive, key: secret KMDB_KEY or addon/kmdb-key.txt): Korean titles still without a poster
