@@ -2252,7 +2252,7 @@ async function exportSite(outDir) {
 // ---------- phone + cloud split ----------
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
-const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster', 'bigTried', 'bigPoster', 'tvmTried', 'aniTried'];
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster', 'bigTried2', 'bigPoster', 'tvmTried', 'aniTried'];
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
@@ -2468,9 +2468,10 @@ if (process.argv[2] === 'crawl') {
       const bcodes = {};
       const ask = async (u, opt) => {
         for (let t = 0; t < 3; t++) {
-          await new Promise((x) => setTimeout(x, 350));
+          await new Promise((x) => setTimeout(x, (opt && opt.pause) || 350));
           try {
-            const r = await fetch(u, Object.assign({ headers: UA }, opt || {}));
+            const o2 = Object.assign({ headers: UA }, opt || {}); delete o2.pause;
+            const r = await fetch(u, o2);
             const host = new URL(u).host.split('.').slice(-2, -1)[0];
             bcodes[host + r.status] = (bcodes[host + r.status] || 0) + 1;
             if (r.status === 429) { await new Promise((x) => setTimeout(x, 5000 * (t + 1))); continue; }
@@ -2489,7 +2490,7 @@ if (process.argv[2] === 'crawl') {
         e.description = r.overview || ''; e.matchedBy = 'imdb';
         await fetchDetails(e, tv ? 'tv' : 'movie', r.id); return true;
       };
-      const todo = (f) => index.filter((e) => !e.poster && !e.dup && f(e) && Date.now() - (e.bigTried || 0) > month);
+      const todo = (f) => index.filter((e) => !e.poster && !e.dup && f(e) && Date.now() - (e.bigTried2 || 0) > month);
       const anime = (e) => /anim/i.test(e.cat || '') || /anime/i.test(e.url || '');
       let tvm = 0, ani = 0, wik = 0, wikName = 0; const wikSample = []; const bigStart = Date.now(), bigLeft = () => Date.now() - bigStart < 10 * 60000;
       // TVmaze: TV shows
@@ -2518,22 +2519,30 @@ if (process.argv[2] === 'crawl') {
       // Wikipedia: the poster shown at the top of the film's / show's own article
       for (const e of todo(() => true).filter((x) => !x.bigPoster).slice(0, 600)) {
         if (!bigLeft()) break;
-        e.bigTried = Date.now();
+        e.bigTried2 = Date.now();
         const name = searchName(e), y = parseInt(e.year, 10) || 0, tv = e.type === 'series';
         const q = name + (y ? ' ' + y : '') + (tv ? ' series' : ' film');
-        const j = await ask('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrlimit=5&gsrsearch=' + encodeURIComponent(q) + '&prop=pageimages|description&piprop=thumbnail&pithumbsize=342');
+        const j = await ask('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrlimit=5&gsrsearch=' + encodeURIComponent(q) + '&prop=pageprops|description&ppprop=page_image|page_image_free', { pause: 900 });
         const pages = (((j || {}).query || {}).pages || []).sort((a, b) => a.index - b.index);
         if (pages.some((pg) => normT(String(pg.title).replace(/\s*\(.*\)\s*$/, '')) === normT(name))) wikName++;
-        if (wikSample.length < 3 && pages.length) wikSample.push(name + ' -> ' + pages.slice(0, 2).map((pg) => pg.title + ' [' + (pg.description || '') + ']' + (pg.thumbnail ? ' +pic' : '')).join(' ; '));
+        if (wikSample.length < 3 && pages.length) wikSample.push(name + ' -> ' + pages.slice(0, 2).map((pg) => pg.title + ' [' + (pg.description || '') + ']' + (pg.pageprops && (pg.pageprops.page_image || pg.pageprops.page_image_free) ? ' +pic' : '')).join(' ; '));
         const hit = pages.find((pg) => {
           const t = normT(String(pg.title).replace(/\s*\(.*\)\s*$/, ''));
           const d = String(pg.description || '').toLowerCase();
-          if (t !== normT(name) || !pg.thumbnail) return false;
+          const img = pg.pageprops && (pg.pageprops.page_image || pg.pageprops.page_image_free);
+          if (t !== normT(name) || !img) return false;
           if (!(tv ? /series|show|serial|drama|anime/.test(d) : /film|movie/.test(d))) return false;
           const dy = parseInt((d.match(/\b(19|20)\d\d\b/) || [])[0], 10) || 0;
           return !y || !dy || Math.abs(dy - y) <= (tv ? 30 : 1) && (!tv || dy <= y + 1);
         });
-        if (hit) { e.bigPoster = hit.thumbnail.source; wik++; }
+        if (hit) {
+          // posters are kept on Wikipedia itself (not free pictures), so the picture address is asked separately
+          const file = hit.pageprops.page_image || hit.pageprops.page_image_free;
+          const ij = await ask('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url&iiurlwidth=342&titles=' + encodeURIComponent('File:' + file), { pause: 900 });
+          const ii = ((((ij || {}).query || {}).pages || [])[0] || {}).imageinfo;
+          const u = ii && ii[0] && (ii[0].thumburl || ii[0].url);
+          if (u) { e.bigPoster = u; wik++; }
+        }
       }
       index.forEach((e) => { if (!e.poster && e.bigPoster) e.poster = e.bigPoster; });
       console.log('More posters: TVmaze ' + tvm + ', AniList ' + ani + ', Wikipedia ' + wik + ' (Wikipedia same name ' + wikName + '; answers ' + JSON.stringify(bcodes) + ').');
