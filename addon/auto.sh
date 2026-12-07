@@ -14,6 +14,8 @@ gitx() {
   done
   return 1
 }
+# every check leaves its time here (to see whether Android still starts it):  cat ~/.dhaka-auto-check
+echo "last check: $(date '+%Y-%m-%d %H:%M')" > "$HOME/.dhaka-auto-check"
 STATE="$HOME/.dhaka-auto-net"
 # only one update at a time (a folder as the lock; a lock older than 6 hours is stale)
 LOCKD="$HOME/.dhaka-auto.lockdir"
@@ -23,6 +25,7 @@ fi
 trap 'rm -rf "$LOCKD"' EXIT
 
 NET=$(curl -s -m 15 https://ipinfo.io/org 2>/dev/null | tr -d '\r\n')
+echo "network: ${NET:-none}" >> "$HOME/.dhaka-auto-check"
 [ -z "$NET" ] && { echo "No internet right now; will try again later."; exit 0; }
 # the phone no longer keeps the 100,000+ page files: only the code folders are checked out (one time)
 if [ ! -f "$HOME/.dhaka-light-repo" ]; then
