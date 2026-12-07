@@ -2368,6 +2368,7 @@ if (process.argv[2] === 'crawl') {
           const e = list[k++];
           e.omdbTried2 = Date.now();
           const name = searchName(e), y = parseInt(e.year, 10) || 0, ty = e.type === 'series' ? 'series' : 'movie';
+          if (!normT(name)) continue;   // nothing left of the name after cleaning
           const ask = (withYear) => fetch('https://www.omdbapi.com/?apikey=' + okey + '&type=' + ty + '&t=' + encodeURIComponent(name) + (withYear && y ? '&y=' + y : '')).then((r) => r.json()).catch(() => null);
           let j = await ask(true); day.used++;
           if ((!j || j.Response !== 'True') && y) { j = await ask(false); day.used++; }
