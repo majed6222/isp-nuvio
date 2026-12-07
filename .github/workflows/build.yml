@@ -5,6 +5,9 @@ on:
   push:
     paths: ['data/crawl.json.gz']
   workflow_dispatch:
+  # once a day even without a phone upload, so the poster search (OMDb, Wikidata, Wikipedia...) keeps going
+  schedule:
+    - cron: '17 20 * * *'
 concurrency:
   group: build-pages
   cancel-in-progress: false
