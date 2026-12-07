@@ -1,14 +1,14 @@
 Titles from the phone: 78042, known from last time: 78042
 Looking again for posters and details of 6 titles...
 Found 4 more.
-OMDb: looked for 0 titles without a poster, found 0. (used today: 1272 of 1000)
+OMDb: looked for 450 titles without a poster, found 38. OMDb said: Incorrect IMDb ID. (used today: 783 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 4 (Wikidata answered 44 searches, same name found for 14; answers: {"200":56,"429":45}).
-More posters: TVmaze 2, AniList 0, Wikipedia 3 (Wikipedia same name 15; answers {"tvmaze200":2,"wikipedia200":102,"wikipedia429":49}).
-  Wikipedia sample: Hotel Rawanda -> Hotel Rwanda [2004 biographical historical drama film] +pic ; Rwanda [Country in East Africa] +pic
-  Wikipedia sample: Kara no Kyoukai 4 Garan no Dou -> The Garden of Sinners [1998–1999 Japanese light novel series by Kinoko Nasu] +pic
-  Wikipedia sample: Kara no Kyoukai 5 Mujun Rasen -> The Garden of Sinners [1998–1999 Japanese light novel series by Kinoko Nasu] +pic
+Wikidata: looked for 500 titles without a poster, found 3 (Wikidata answered 47 searches, same name found for 12; answers: {"200":57,"429":45}).
+More posters: TVmaze 2, AniList 0, Wikipedia 7 (Wikipedia same name 23; answers {"tvmaze200":2,"wikipedia200":103,"wikipedia429":48}).
+  Wikipedia sample: Mariyan -> Maryan (film) [2013 Tamil film by Bharat Bala] +pic ; Maryan [Topics referred to by the same term]
+  Wikipedia sample: NH4 -> Udhayam NH4 [2013 Indian film by Manimaran] +pic ; Ashrita Shetty [Indian actress]
+  Wikipedia sample: Policewala Gunda -> Gabbar Singh (film) [2012 film by Harish Shankar] +pic ; Jilla [2014 Indian film by R. T. Neason] +pic
 Details to fetch: 24
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 40790 titles (4 changed).
+Links for the Nuvio plugin: 40793 titles (5 changed).
 Finished. 78042 titles written to docs
