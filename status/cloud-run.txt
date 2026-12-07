@@ -1,14 +1,14 @@
-Titles from the phone: 78042, known from last time: 78042
+Titles from the phone: 78046, known from last time: 78042
 Looking again for posters and details of 6 titles...
 Found 4 more.
-OMDb: looked for 450 titles without a poster, found 38. OMDb said: Incorrect IMDb ID. (used today: 783 of 1000)
+OMDb: looked for 58 titles without a poster, found 10. (used today: 886 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 3 (Wikidata answered 47 searches, same name found for 12; answers: {"200":57,"429":45}).
-More posters: TVmaze 2, AniList 0, Wikipedia 7 (Wikipedia same name 23; answers {"tvmaze200":2,"wikipedia200":103,"wikipedia429":48}).
-  Wikipedia sample: Mariyan -> Maryan (film) [2013 Tamil film by Bharat Bala] +pic ; Maryan [Topics referred to by the same term]
-  Wikipedia sample: NH4 -> Udhayam NH4 [2013 Indian film by Manimaran] +pic ; Ashrita Shetty [Indian actress]
-  Wikipedia sample: Policewala Gunda -> Gabbar Singh (film) [2012 film by Harish Shankar] +pic ; Jilla [2014 Indian film by R. T. Neason] +pic
+Wikidata: looked for 500 titles without a poster, found 9 (Wikidata answered 45 searches, same name found for 16; answers: {"200":60,"429":47}).
+More posters: TVmaze 2, AniList 0, Wikipedia 6 (Wikipedia same name 15; answers {"tvmaze200":2,"wikipedia429":49,"wikipedia200":100}).
+  Wikipedia sample: Help I Shrunk the Family -> Honey, I Shrunk the Kids [1989 science fiction comedy film] +pic ; Bug Hall [American actor (born 1984/85)] +pic
+  Wikipedia sample: Owaranai Hito Miyazaki Hayao -> Never-Ending Man: Hayao Miyazaki [2016 Japanese TV series or program] +pic ; GKIDS [American animated films distributor] +pic
+  Wikipedia sample: The Melancholy Fantastic -> A. D. Calvo [American film director] +pic ; Sweet, Sweet Lonely Girl [2016 American film] +pic
 Details to fetch: 24
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 40793 titles (5 changed).
-Finished. 78042 titles written to docs
+Links for the Nuvio plugin: 40805 titles (185 changed).
+Finished. 78046 titles written to docs
