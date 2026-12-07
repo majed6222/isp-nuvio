@@ -123,3 +123,13 @@ into our own app (see `../APP-BLUEPRINT.md`), and what we must not copy.
 - KMDb (Korean Film Archive): free open API but needs a service key from kmdb.or.kr (Korean sign-up). Add only if
   many Korean titles stay without posters.
 - BMDb (bmdb.com.bd): Bengali film site, no public API found; not read (commercial site).
+
+## Apps named in a Facebook thread (2026-12-07) — ideas only
+- Infuse (Apple, paid): reads SMB / FTP / Plex / Jellyfin / Emby shares and builds a rich library with posters
+  itself; auto next episode; very good built-in player. Closest to what we do (local servers → library).
+- Kodi (open source): library scrapers for local/network folders, add-on repositories, skins, profiles.
+- Stremio / Nuvio + Apple TV clients (Fusion, Omni, STRMR): STRMR allows several Trakt profiles per app.
+- FlixQuest (Android): tabs All / Movies / Series / Live TV, big hero banner with Play + My List, Continue Watching.
+- Others named (VX Movie, Netfly, CinemaHQ, Cine Drop, sigmaplay, IPTV players) are piracy or IPTV apps: no sources taken.
+- Ideas to keep: auto next episode with countdown; several watch profiles each with its own Trakt;
+  "My List"; hero banner + tabs like FlixQuest; Infuse-style library straight from network shares.
