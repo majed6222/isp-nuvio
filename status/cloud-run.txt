@@ -1,15 +1,14 @@
-Titles from the phone: 78058, known from last time: 78046
+Titles from the phone: 78058, known from last time: 78058
 Looking again for posters and details of 6 titles...
 Found 4 more.
-OMDb: looked for 450 titles without a poster, found 3. OMDb said: Request limit reached! (used today: 122 of 1000)
+OMDb: looked for 389 titles without a poster, found 69. (used today: 787 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 51 searches, same name found for 0; answers: {"200":51,"429":45}).
-More posters: TVmaze 2, AniList 0, Wikipedia 6 (Wikipedia same name 10; answers {"tvmaze200":2,"wikipedia200":102,"wikipedia429":49}).
-  Wikipedia sample: Sivaji The Boss -> Sivaji: The Boss [2007 Indian film by Shankar] +pic ; Sivaji: The Boss (soundtrack) [2007 soundtrack album by A. R. Rahman] +pic
-  Wikipedia sample: Hasi Khushi Club 1 -> Hanshi Khushi Club [2009 film] ; Johnny Lever [Indian actor and comedian (born 1957)] +pic
-  Wikipedia sample: 0 0MHz with -> 0.0 MHz [2019 South Korean film] +pic ; Choi Yoon-young [South Korean actress] +pic
-Posters from the server folders: 28
+Wikidata: looked for 500 titles without a poster, found 2 (Wikidata answered 53 searches, same name found for 3; answers: {"200":56,"429":44}).
+More posters: TVmaze 2, AniList 0, Wikipedia 3 (Wikipedia same name 4; answers {"tvmaze200":2,"wikipedia200":101,"wikipedia429":48}).
+  Wikipedia sample: Border -> Border (disambiguation) [Topics referred to by the same term] ; Tusk (2014 film) [Body horror film by Kevin Smith] +pic
+  Wikipedia sample: Breathe S01E01 -> Fred West [English serial killer and sex offender (1941–1995)] +pic ; Life (American TV series) [USA crime drama TV series (2007–2009)] +pic
+  Wikipedia sample: Britains Favourite Sweets -> Spangles (sweets) [Confectionery brand (discontinued)] +pic ; Jelly Babies [Type of British sugar crusted sweet] +pic
 Details to fetch: 24
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 40805 titles (153 changed).
+Links for the Nuvio plugin: 40802 titles (7 changed).
 Finished. 78058 titles written to docs
