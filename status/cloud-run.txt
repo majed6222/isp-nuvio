@@ -1,14 +1,14 @@
-Titles from the phone: 78058, known from last time: 78058
-Looking again for posters and details of 6 titles...
+Titles from the phone: 78013, known from last time: 78058
+Looking again for posters and details of 15 titles...
 Found 4 more.
-OMDb: looked for 389 titles without a poster, found 69. (used today: 787 of 1000)
+OMDb: looked for 56 titles without a poster, found 5. (used today: 894 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 2 (Wikidata answered 53 searches, same name found for 3; answers: {"200":56,"429":44}).
-More posters: TVmaze 2, AniList 0, Wikipedia 3 (Wikipedia same name 4; answers {"tvmaze200":2,"wikipedia200":101,"wikipedia429":48}).
-  Wikipedia sample: Border -> Border (disambiguation) [Topics referred to by the same term] ; Tusk (2014 film) [Body horror film by Kevin Smith] +pic
-  Wikipedia sample: Breathe S01E01 -> Fred West [English serial killer and sex offender (1941–1995)] +pic ; Life (American TV series) [USA crime drama TV series (2007–2009)] +pic
-  Wikipedia sample: Britains Favourite Sweets -> Spangles (sweets) [Confectionery brand (discontinued)] +pic ; Jelly Babies [Type of British sugar crusted sweet] +pic
+Wikidata: looked for 500 titles without a poster, found 8 (Wikidata answered 39 searches, same name found for 22; answers: {"200":60,"429":45}).
+More posters: TVmaze 2, AniList 0, Wikipedia 15 (Wikipedia same name 16; answers {"tvmaze200":2,"wikipedia429":51,"wikipedia200":103}).
+  Wikipedia sample: Tis The -> 'Tis the Damn Season [2020 song by Taylor Swift] ; Simple Gifts [Traditional Shaker song written by Elder Joseph Brackett] +pic
+  Wikipedia sample: Wedding -> Shotgun Wedding (2022 film) [2022 film by Jason Moore] +pic ; My Big Fat Greek Wedding [2002 film by Joel Zwick] +pic
+  Wikipedia sample: A -> 2023 in film [] ; Ferrari (2023 film) [American film by Michael Mann] +pic
 Details to fetch: 24
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 40802 titles (7 changed).
-Finished. 78058 titles written to docs
+Links for the Nuvio plugin: 40803 titles (198 changed).
+Finished. 78013 titles written to docs
