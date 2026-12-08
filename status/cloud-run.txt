@@ -1,14 +1,14 @@
-Titles from the phone: 78042, known from last time: 78042
+Titles from the phone: 78058, known from last time: 78058
 Looking again for posters and details of 6 titles...
 Found 4 more.
-OMDb: looked for 450 titles without a poster, found 38. OMDb said: Incorrect IMDb ID. (used today: 783 of 1000)
+OMDb: looked for 389 titles without a poster, found 69. (used today: 787 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 3 (Wikidata answered 47 searches, same name found for 12; answers: {"200":57,"429":45}).
-More posters: TVmaze 2, AniList 0, Wikipedia 7 (Wikipedia same name 23; answers {"tvmaze200":2,"wikipedia200":103,"wikipedia429":48}).
-  Wikipedia sample: Mariyan -> Maryan (film) [2013 Tamil film by Bharat Bala] +pic ; Maryan [Topics referred to by the same term]
-  Wikipedia sample: NH4 -> Udhayam NH4 [2013 Indian film by Manimaran] +pic ; Ashrita Shetty [Indian actress]
-  Wikipedia sample: Policewala Gunda -> Gabbar Singh (film) [2012 film by Harish Shankar] +pic ; Jilla [2014 Indian film by R. T. Neason] +pic
+Wikidata: looked for 500 titles without a poster, found 2 (Wikidata answered 53 searches, same name found for 3; answers: {"200":56,"429":44}).
+More posters: TVmaze 2, AniList 0, Wikipedia 3 (Wikipedia same name 4; answers {"tvmaze200":2,"wikipedia200":101,"wikipedia429":48}).
+  Wikipedia sample: Border -> Border (disambiguation) [Topics referred to by the same term] ; Tusk (2014 film) [Body horror film by Kevin Smith] +pic
+  Wikipedia sample: Breathe S01E01 -> Fred West [English serial killer and sex offender (1941–1995)] +pic ; Life (American TV series) [USA crime drama TV series (2007–2009)] +pic
+  Wikipedia sample: Britains Favourite Sweets -> Spangles (sweets) [Confectionery brand (discontinued)] +pic ; Jelly Babies [Type of British sugar crusted sweet] +pic
 Details to fetch: 24
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 40793 titles (5 changed).
-Finished. 78042 titles written to docs
+Links for the Nuvio plugin: 40802 titles (7 changed).
+Finished. 78058 titles written to docs
