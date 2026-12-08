@@ -1,14 +1,15 @@
-Titles from the phone: 78046, known from last time: 78042
+Titles from the phone: 78058, known from last time: 78046
 Looking again for posters and details of 6 titles...
 Found 4 more.
-OMDb: looked for 58 titles without a poster, found 10. (used today: 886 of 1000)
+OMDb: looked for 450 titles without a poster, found 3. OMDb said: Request limit reached! (used today: 122 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 9 (Wikidata answered 45 searches, same name found for 16; answers: {"200":60,"429":47}).
-More posters: TVmaze 2, AniList 0, Wikipedia 6 (Wikipedia same name 15; answers {"tvmaze200":2,"wikipedia429":49,"wikipedia200":100}).
-  Wikipedia sample: Help I Shrunk the Family -> Honey, I Shrunk the Kids [1989 science fiction comedy film] +pic ; Bug Hall [American actor (born 1984/85)] +pic
-  Wikipedia sample: Owaranai Hito Miyazaki Hayao -> Never-Ending Man: Hayao Miyazaki [2016 Japanese TV series or program] +pic ; GKIDS [American animated films distributor] +pic
-  Wikipedia sample: The Melancholy Fantastic -> A. D. Calvo [American film director] +pic ; Sweet, Sweet Lonely Girl [2016 American film] +pic
+Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 51 searches, same name found for 0; answers: {"200":51,"429":45}).
+More posters: TVmaze 2, AniList 0, Wikipedia 6 (Wikipedia same name 10; answers {"tvmaze200":2,"wikipedia200":102,"wikipedia429":49}).
+  Wikipedia sample: Sivaji The Boss -> Sivaji: The Boss [2007 Indian film by Shankar] +pic ; Sivaji: The Boss (soundtrack) [2007 soundtrack album by A. R. Rahman] +pic
+  Wikipedia sample: Hasi Khushi Club 1 -> Hanshi Khushi Club [2009 film] ; Johnny Lever [Indian actor and comedian (born 1957)] +pic
+  Wikipedia sample: 0 0MHz with -> 0.0 MHz [2019 South Korean film] +pic ; Choi Yoon-young [South Korean actress] +pic
+Posters from the server folders: 28
 Details to fetch: 24
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 40805 titles (185 changed).
-Finished. 78046 titles written to docs
+Links for the Nuvio plugin: 40805 titles (153 changed).
+Finished. 78058 titles written to docs
