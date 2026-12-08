@@ -458,7 +458,7 @@ function loadServers() {
   }).then(function (j) { return (j && j.emby) || []; });
 }
 function embyCall(srv, path, token, body) {
-  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.4.0"' + (token ? ', Token="' + token + '"' : '');
+  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.5.0"' + (token ? ', Token="' + token + '"' : '');
   var p = fetch(srv.base + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth, 'Authorization': auth }, body: body ? JSON.stringify(body) : undefined })
     .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   return withTimeout(p, 5000, null);
@@ -521,8 +521,27 @@ function embyKey(u) { var m = String(u).match(/^(https?:\/\/[^\/]+).*\/Videos\/(
 function explainLine(msg) {
   return [{ name: 'ISP Server', title: msg, url: 'http://127.0.0.1/isp-server-info', quality: 'Unknown', provider: 'isp-local' }];
 }
+// a Dhaka Movie addon card (id dm.…): the Vercel addon finds its links (every server that has it)
+function dmStreams(dmId, mediaType, season, episode) {
+  var kind = mediaType === 'tv' ? 'tv/' : 'movie/';
+  var url = CONFIG.mirrorBase + 'links/' + kind + encodeURIComponent(dmId) + '.json' + (mediaType === 'tv' ? '?s=' + season + '&e=' + episode : '');
+  return getJsonT(url, 10000).then(function (j) {
+    if (!j) return CONFIG.explain ? explainLine('Could not reach the Dhaka Movie addon on this network.') : [];
+    if (j.notFound) return [];
+    var list = mediaType === 'tv' ? ((j.episodes || {})[season + ':' + episode] || []) : (j.streams || []);
+    if (!list.length) return [];
+    var nServers = {};
+    list.forEach(function (st) { nServers[originOf(st.url)] = 1; });
+    return fromLinks(list).then(function (out) {
+      if (out.length || !CONFIG.explain) return out;
+      return explainLine(Object.keys(nServers).length + ' server(s) have this title, but none of them answers on this network.');
+    });
+  });
+}
 function getStreams(tmdbId, mediaType, season, episode) {
   LOAD = { pages: '', mirror: '' };
+  var raw = String(tmdbId || '');
+  if (/^dm\./.test(raw)) return dmStreams(raw.split(':')[0], mediaType, season, episode).catch(function () { return []; });
   return resolveTid(tmdbId, mediaType).then(function (tid) {
     return Promise.all([loadLinks(tid, mediaType, tmdbId), liveEmby(tid, mediaType, season, episode)]).then(function (r) {
       var j = r[0], live = r[1] || [];

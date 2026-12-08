@@ -62,6 +62,12 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   24 h; code pushes do not start a run unless addon/rerun.txt changes. Series without TMDB poster use a picture from
   their own server folder (folderPoster).
 
+- Since 2026-12-08: the Vercel addon gives NO links for dm.* cards (env ADDON_STREAMS=all brings them back); the
+  plugin (1.5.0) answers dm.* ids itself through Vercel `/dm/links/<movie|tv>/<dm id>?s=&e=` (TMDB links file, or
+  the card's own stream file) and shows only servers that answer. Plugin also falls back to Vercel
+  `/dm/links/<type>/<tmdb|tt>` and `/dm/servers` when github.io / TMDB do not open; one "ISP Server" line explains
+  when nothing can be shown. Nuvio always lists plugin groups after addon groups.
+
 ## Rules
 - Use only servers the owner gave or public BDIX lists; never bypass logins; public no-password users are ok;
   never commit passwords. come2speed.com exposes private files — never read it.

@@ -324,6 +324,23 @@ module.exports = async (req, res) => {
           id = hit[0] ? String(hit[0].id) : '';
         } catch (e) { id = ''; }
       }
+      // a Dhaka Movie card (dm.…): its TMDB id gives every server's links; without one, this card's own links
+      if (/^dm\./.test(id)) {
+        await loadIndex();
+        const e = cache.byId.get(id);
+        if (e && e.tid) {
+          const r = await fetch(PAGES + '/links/' + seg[1] + '/' + e.tid + '.json');
+          if (r.ok) return send(200, await r.text(), 600);
+        }
+        const q = new URL(String(req.url || '/'), 'http://x').searchParams;
+        const s = parseInt(q.get('s') || (req.query && req.query.s) || '', 10), ep = parseInt(q.get('e') || (req.query && req.query.e) || '', 10);
+        const file = seg[1] === 'tv' ? 'stream/series/' + encodeURIComponent(id) + '.' + s + '.' + ep + '.json' : 'stream/movie/' + encodeURIComponent(id) + '.json';
+        if (seg[1] === 'tv' && !(s >= 0 && ep >= 0)) return send(404, { error: 'season and episode needed' });
+        const r = await fetch(PAGES + '/' + file);
+        if (!r.ok) return send(404, { error: 'not found' });
+        const streams = ((await r.json()).streams || []);
+        return send(200, seg[1] === 'tv' ? { episodes: { [s + ':' + ep]: streams } } : { streams }, 600);
+      }
       if (!/^\d+$/.test(id)) return send(404, { error: 'not found' });
       const r = await fetch(PAGES + '/links/' + seg[1] + '/' + id + '.json');
       return r.ok ? send(200, await r.text(), 600) : send(404, { error: 'not found' });
@@ -332,6 +349,9 @@ module.exports = async (req, res) => {
     // everything else is a ready-made file on GitHub Pages
     // titles that the ISP Server plugin covers: the plugin shows only servers that answer on your network,
     // so the addon gives no links for them (no dead links, no doubles). Others keep the addon's links.
+    // Dhaka Movie cards: links come only from the "ISP Local Server" plugin (1.5.0+), which shows just the servers
+    // that answer on your network. ADDON_STREAMS=all (Vercel setting) brings the addon's own links back.
+    if (seg[0] === 'stream' && process.env.ADDON_STREAMS !== 'all' && /^dm\./.test(seg[2] || '')) return send(200, { streams: [] }, 600);
     if (seg[0] === 'stream' && process.env.ADDON_STREAMS === 'plugin') {
       try {
         await loadIndex();
