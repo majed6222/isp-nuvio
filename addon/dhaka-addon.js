@@ -649,7 +649,7 @@ async function scanBdix() {
       const rec = known[u] || {};
       known[u] = rec;
       if (!r) { rec.dead = Date.now(); continue; }
-      alive++; aliveNow.push(u);
+      alive++; aliveNow.push(u); state.aliveNow = aliveNow;
       delete rec.dead;
       rec.seen = Date.now();
       const t = r.txt;
@@ -1380,6 +1380,7 @@ async function buildIndex(incremental, skipPosters) {
       }
     }
     index.forEach((e) => { if (!done.has(srcOf(e)) && !fresh[e.id]) fresh[e.id] = e; });
+    state.doneSrc = done;
     if (typeof state.bdixRoots === 'object' && state.bdixRoots) {
       // file servers seen behind movie websites: checked as servers of their own next time
       const kb = loadBdix(); let nr = 0;
@@ -2297,6 +2298,25 @@ if (process.argv[2] === 'crawl') {
     }));
     console.log('File lists read for ' + needs.length + ' titles.');
     save();
+    // which servers answer on this network (for the addon: it shows each viewer only the servers of their network)
+    if (process.env.DHAKA_NET) {
+      const hostOf = (u) => { try { return new URL(u).host.toLowerCase(); } catch (e) { return ''; } };
+      const hosts = new Set(), done = state.doneSrc || new Set();
+      (state.aliveNow || []).forEach((u) => hosts.add(hostOf(u)));
+      index.forEach((e) => {
+        if (!done.has(srcOf(e))) return;
+        [e.url].concat((e.files || []).map((f) => f.url), (e.eps || []).map((x) => x.url)).forEach((u) => hosts.add(hostOf(u)));
+      });
+      hosts.delete('');
+      const nf = path.join(repo, 'data', 'networks.json');
+      let nets = {}; try { nets = JSON.parse(fs.readFileSync(nf, 'utf8')); } catch (e) {}
+      nets[process.env.DHAKA_NET] = { at: Date.now(), hosts: Array.from(hosts).sort() };
+      const keep = Object.keys(nets).sort((a, b) => nets[b].at - nets[a].at).slice(0, 20);
+      const out = {}; keep.forEach((k) => { out[k] = nets[k]; });
+      fs.mkdirSync(path.join(repo, 'data'), { recursive: true });
+      fs.writeFileSync(nf, JSON.stringify(out));
+      console.log('Servers answering on this network: ' + hosts.size + ' (saved for the addon).');
+    }
     const items = index.map((e) => { const o = Object.assign({}, e); delete o.det; return o; });
     const pack = { at: Date.now(), items, audio: audioMap, bdix: loadBdix(), fixes: loadFixes() };
     fs.mkdirSync(path.join(repo, 'data'), { recursive: true });
@@ -2304,7 +2324,7 @@ if (process.argv[2] === 'crawl') {
     console.log('Packed ' + items.length + ' titles (' + Math.round(fs.statSync(path.join(repo, 'data', 'crawl.json.gz')).size / 1048576) + ' MB). Uploading...');
     if (process.argv[4] !== 'nopush') {
       const run = (c) => { try { execSync(c, { cwd: repo, stdio: 'inherit' }); return true; } catch (err) { return false; } };
-      run('git add data/crawl.json.gz');
+      run('git add data/crawl.json.gz data/networks.json');
       run('git commit -q -m "phone crawl"');
       // right after a network change the internet (DNS) can take a minute to work: try a few times
       // some networks cannot look up the name github.com (DNS): then GitHub's address is asked over HTTPS

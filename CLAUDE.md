@@ -62,11 +62,11 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   24 h; code pushes do not start a run unless addon/rerun.txt changes. Series without TMDB poster use a picture from
   their own server folder (folderPoster).
 
-- Since 2026-12-08: the Vercel addon gives NO links for dm.* cards (env ADDON_STREAMS=all brings them back); the
-  plugin (1.5.0) answers dm.* ids itself through Vercel `/dm/links/<movie|tv>/<dm id>?s=&e=` (TMDB links file, or
-  the card's own stream file) and shows only servers that answer. Plugin also falls back to Vercel
-  `/dm/links/<type>/<tmdb|tt>` and `/dm/servers` when github.io / TMDB do not open; one "ISP Server" line explains
-  when nothing can be shown. Nuvio always lists plugin groups after addon groups.
+- Since 2026-12-08 (addon 3.9.0): the Vercel addon answers stream requests for dm.* AND tt* ids itself (resource
+  idPrefixes), so its links sit above plugins in Nuvio. It takes every server's links (links/<tmdb>.json, else the
+  card's stream page) and keeps only hosts that answered on the VIEWER's network: viewer IP → ipinfo ASN → entry in
+  data/networks.json (written by the phone's crawl: DHAKA_NET → hosts that answered there). Unknown network → all
+  links. Responses are no-store. ADDON_STREAMS=plain = old behaviour. The plugin (1.5.x) still works but is optional.
 
 ## Rules
 - Use only servers the owner gave or public BDIX lists; never bypass logins; public no-password users are ok;

@@ -248,10 +248,80 @@ async function manifest() {
     m.types = (m.types || []).filter((x) => x !== 'tv');
     m.idPrefixes = (m.idPrefixes || []).filter((x) => x !== 'dmtv.');
   }
-  m.resources = ['catalog', 'meta', 'stream', 'subtitles'];
-  m.version = '3.8.0';
+  // links for Dhaka Movie cards (dm.) and for IMDb titles (tt, Nuvio's own pages): addon links sit above plugins
+  m.resources = ['catalog', 'meta', { name: 'stream', types: ['movie', 'series'], idPrefixes: ['dm.', 'tt'] }, 'subtitles'];
+  m.version = '3.9.0';
   m.description = 'Every movie and series on your ISP and BDIX servers, with search, trending, top rated and genres.';
   return m;
+}
+
+// ---------- links that fit the viewer's network ----------
+// The phone's scan writes data/networks.json: for each network (ISP, by ipinfo "AS… name"), the servers that
+// answered there. The device asking for links is on some network too (its address → its ISP), so only the
+// servers that answer on THAT network are shown. Unknown network: all links.
+const NETS_URL = process.env.NETS_URL || 'https://raw.githubusercontent.com/majed6222/isp-nuvio/main/data/networks.json';
+let netsCache = { at: 0, data: {} };
+const ipNet = new Map();
+async function loadNets() {
+  if (Date.now() - netsCache.at < 5 * 60000) return netsCache.data;
+  try { const r = await fetch(NETS_URL); if (r.ok) netsCache = { at: Date.now(), data: await r.json() }; } catch (e) {}
+  return netsCache.data;
+}
+async function viewerNet(req) {
+  const ip = String((req.headers && (req.headers['x-forwarded-for'] || req.headers['x-real-ip'])) || '').split(',')[0].trim();
+  if (!ip) return null;
+  let org = ipNet.get(ip);
+  if (!org || Date.now() - org.at > 6 * 3600000) {
+    let txt = '';
+    try { const r = await fetch('https://ipinfo.io/' + encodeURIComponent(ip) + '/org'); if (r.ok) txt = (await r.text()).trim(); } catch (e) {}
+    org = { at: Date.now(), txt };
+    ipNet.set(ip, org);
+  }
+  const asn = (org.txt.match(/^AS\d+/i) || [''])[0].toUpperCase();
+  if (!asn) return null;
+  const nets = await loadNets();
+  const key = Object.keys(nets).find((k) => k.split(' ')[0].toUpperCase() === asn);
+  if (!key || Date.now() - (nets[key].at || 0) > 30 * 24 * 3600000) return null;
+  return { name: key, hosts: new Set((nets[key].hosts || []).map((h) => String(h).toLowerCase())) };
+}
+const hostOf = (u) => { try { return new URL(u).host.toLowerCase(); } catch (e) { return ''; } };
+const tidCache = new Map();
+async function tidOf(kind, base) {
+  if (/^tt\d+$/i.test(base)) {
+    const k = kind + base;
+    if (tidCache.has(k)) return tidCache.get(k);
+    let tid = 0;
+    try {
+      const f = await (await fetch('https://api.themoviedb.org/3/find/' + base + '?external_source=imdb_id&api_key=' + TMDB_KEY)).json();
+      const hit = (kind === 'tv' ? f.tv_results : f.movie_results) || [];
+      tid = hit[0] ? hit[0].id : 0;
+    } catch (e) {}
+    tidCache.set(k, tid);
+    return tid;
+  }
+  await loadIndex();
+  const e = cache.byId.get(base);
+  return e && e.tid ? e.tid : 0;
+}
+// every server's links for a card (dm. or tt): the TMDB links file, else the card's own stream page
+async function allLinks(type, id) {
+  const [base, s, ep] = String(id).split(':');
+  const kind = type === 'series' ? 'tv' : 'movie';
+  const tid = await tidOf(kind, base);
+  if (tid) {
+    const r = await fetch(PAGES + '/links/' + kind + '/' + tid + '.json');
+    if (r.ok) {
+      const j = await r.json();
+      const list = kind === 'tv' ? ((j.episodes || {})[s + ':' + ep] || []) : (j.streams || []);
+      if (list.length) return list;
+    }
+  }
+  if (!/^dm\./.test(base)) return [];
+  for (const name of kind === 'tv' ? [base + '.' + s + '.' + ep, id] : [base]) {
+    const r = await fetch(PAGES + '/stream/' + type + '/' + encodeURIComponent(name) + '.json');
+    if (r.ok) { const j = await r.json(); if ((j.streams || []).length) return j.streams; }
+  }
+  return [];
 }
 
 // the same file on both servers (or twice on one) is shown once: same quality, size and audio = same link.
@@ -349,9 +419,18 @@ module.exports = async (req, res) => {
     // everything else is a ready-made file on GitHub Pages
     // titles that the ISP Server plugin covers: the plugin shows only servers that answer on your network,
     // so the addon gives no links for them (no dead links, no doubles). Others keep the addon's links.
-    // Dhaka Movie cards: links come only from the "ISP Local Server" plugin (1.5.0+), which shows just the servers
-    // that answer on your network. ADDON_STREAMS=all (Vercel setting) brings the addon's own links back.
-    if (seg[0] === 'stream' && process.env.ADDON_STREAMS !== 'all' && /^dm\./.test(seg[2] || '')) return send(200, { streams: [] }, 600);
+    // links for dm. and tt cards: every server's links, then only the servers that answer on the viewer's network
+    if (seg[0] === 'stream' && /^(dm\.|tt\d)/.test(seg[2] || '') && process.env.ADDON_STREAMS !== 'plain') {
+      let id = String(seg[2]); try { id = decodeURIComponent(id); } catch (e) {}
+      let list = [], net = null;
+      try { [list, net] = await Promise.all([allLinks(seg[1], id), viewerNet(req)]); } catch (e) {}
+      const had = list.length, servers = new Set(list.map((x) => hostOf(x.url)));
+      if (net) list = list.filter((x) => net.hosts.has(hostOf(x.url)));
+      list.forEach((x) => { if (/^ISP Server\b/.test(x.name || '') && /dhakamovie\.com/i.test(x.url || '')) x.name = x.name.replace(/^ISP Server/, 'Dhaka Movie'); });
+      list = dedupeStreams(list);
+      if (!list.length && had && net) list = [{ name: 'Dhaka Movie', title: servers.size + ' server(s) have this, but none of them answered on your network (' + net.name.replace(/^AS\d+\s*/, '') + ') at the last scan.', url: 'http://127.0.0.1/dhaka-info' }];
+      return send(200, { streams: list }, 0);   // depends on the viewer's network: never shared
+    }
     if (seg[0] === 'stream' && process.env.ADDON_STREAMS === 'plugin') {
       try {
         await loadIndex();
