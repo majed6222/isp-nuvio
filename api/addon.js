@@ -359,7 +359,12 @@ module.exports = async (req, res) => {
         } catch (e) {}
       }
       if (seg[0] === 'stream') {
-        try { const j = JSON.parse(body); j.streams = dedupeStreams(j.streams || []); body = JSON.stringify(j); } catch (e) {}
+        try {
+          const j = JSON.parse(body);
+          // old pages call server1.dhakamovie.com "ISP Server": name the server, so it is clear which one does not open
+          (j.streams || []).forEach((s) => { if (/^ISP Server\b/.test(s.name || '') && /dhakamovie\.com/i.test(s.url || '')) s.name = s.name.replace(/^ISP Server/, 'Dhaka Movie'); });
+          j.streams = dedupeStreams(j.streams || []); body = JSON.stringify(j);
+        } catch (e) {}
       }
       if (RPDB_KEY || (seg[0] === 'meta' && seg[1] === 'series')) {
         try { const j = JSON.parse(body); await decorate(seg, j); body = JSON.stringify(j); } catch (e) {}
