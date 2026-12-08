@@ -313,6 +313,21 @@ module.exports = async (req, res) => {
       const m = /^dm-(top|trend|pick|all|coll|complete)-(movie|series)$/.exec(seg[2] || '');
       if (m) return send(200, await smart(m[1], seg[1], extra), m[1] === 'pick' ? 0 : 600);
     }
+    // copies of the plugin's link files, for networks where github.io (or TMDB) does not open on the device
+    if (seg[0] === 'servers') { const r = await fetch(PAGES + '/servers.json'); return r.ok ? send(200, await r.text(), 600) : send(404, { error: 'not found' }); }
+    if (seg[0] === 'links' && /^(movie|tv)$/.test(seg[1] || '')) {
+      let id = String(seg[2] || '');
+      if (/^tt\d+$/i.test(id)) {
+        try {
+          const f = await (await fetch('https://api.themoviedb.org/3/find/' + id + '?external_source=imdb_id&api_key=' + TMDB_KEY)).json();
+          const hit = (seg[1] === 'tv' ? f.tv_results : f.movie_results) || [];
+          id = hit[0] ? String(hit[0].id) : '';
+        } catch (e) { id = ''; }
+      }
+      if (!/^\d+$/.test(id)) return send(404, { error: 'not found' });
+      const r = await fetch(PAGES + '/links/' + seg[1] + '/' + id + '.json');
+      return r.ok ? send(200, await r.text(), 600) : send(404, { error: 'not found' });
+    }
     if (seg[0] === 'subtitles') return send(200, await subtitles(seg[1], (seg[2] || '').replace(/\.json$/, '')), 86400);
     // everything else is a ready-made file on GitHub Pages
     // titles that the ISP Server plugin covers: the plugin shows only servers that answer on your network,

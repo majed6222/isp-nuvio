@@ -14,6 +14,9 @@ var CONFIG = {
   // Links of every server (Dhaka Movie, Taltola FTP and auto-found BDIX servers), made by dhaka-addon.js.
   // Only servers that answer on the network you are on right now are shown.
   linksBase: 'https://majed6222.github.io/isp-nuvio/links/',
+  // the same files through the Vercel addon, for networks where github.io or TMDB do not open
+  mirrorBase: 'https://isp-nuvio-vercel.vercel.app/dm/',
+  explain: true,      // when no link can be shown, one line that says why
   reachMs: 5000,          // how long to wait for a server to answer
   reachCacheMs: 180000,   // remember the answer for 3 minutes
   debug: false        // when nothing is found, show "ISP DEBUG" sources that say why
@@ -387,11 +390,28 @@ function resolveTid(rawId, mediaType) {
     })
     .catch(function () { return ''; });
 }
-function loadLinks(tid, mediaType) {
-  if (!tid || !CONFIG.linksBase) return Promise.resolve(null);
-  var url = CONFIG.linksBase + (mediaType === 'tv' ? 'tv/' : 'movie/') + tid + '.json';
-  var p = fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-  return withTimeout(p, 8000, null);
+var LOAD = { pages: '', mirror: '' };
+function getJsonT(url, ms) {
+  var p = fetch(url).then(function (r) { return r.status === 404 ? { notFound: true } : (r.ok ? r.json() : null); }).catch(function () { return null; });
+  return withTimeout(p, ms, null);
+}
+// GitHub Pages first; when it does not answer (some networks block github.io), the Vercel copy.
+// The Vercel copy also accepts the IMDb id (tt...), for networks where TMDB does not open.
+function loadLinks(tid, mediaType, rawId) {
+  var kind = mediaType === 'tv' ? 'tv/' : 'movie/';
+  var im = String(rawId || '').match(/tt\d+/i);
+  var first = tid ? getJsonT(CONFIG.linksBase + kind + tid + '.json', 5000) : Promise.resolve(null);
+  return first.then(function (j) {
+    LOAD.pages = j ? (j.notFound ? 'not listed' : 'ok') : (tid ? 'no answer' : 'no TMDB id');
+    if (j && !j.notFound) return j;
+    if (j && j.notFound) return null;
+    var id = tid || (im ? im[0] : '');
+    if (!id || !CONFIG.mirrorBase) return null;
+    return getJsonT(CONFIG.mirrorBase + 'links/' + kind + id + '.json', 8000).then(function (m) {
+      LOAD.mirror = m ? (m.notFound ? 'not listed' : 'ok') : 'no answer';
+      return m && !m.notFound ? m : null;
+    });
+  });
 }
 function fromLinks(list) {
   var firstUrl = {};
@@ -432,11 +452,13 @@ function fromLinks(list) {
 // network are searched right now for the title (by its TMDB id), and their links are added.
 var EMBY_LOGIN = {};
 function loadServers() {
-  var p = fetch(CONFIG.linksBase.replace(/links\/$/, '') + 'servers.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-  return withTimeout(p, 6000, null).then(function (j) { return (j && j.emby) || []; });
+  return getJsonT(CONFIG.linksBase.replace(/links\/$/, '') + 'servers.json', 5000).then(function (j) {
+    if (j && !j.notFound) return j;
+    return CONFIG.mirrorBase ? getJsonT(CONFIG.mirrorBase + 'servers.json', 6000) : null;
+  }).then(function (j) { return (j && j.emby) || []; });
 }
 function embyCall(srv, path, token, body) {
-  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.3.0"' + (token ? ', Token="' + token + '"' : '');
+  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.4.0"' + (token ? ', Token="' + token + '"' : '');
   var p = fetch(srv.base + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth, 'Authorization': auth }, body: body ? JSON.stringify(body) : undefined })
     .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   return withTimeout(p, 5000, null);
@@ -496,9 +518,13 @@ function tmdbBasic(tid, mediaType) {
 // the same Emby item from the list file and from the live search: keep one
 function embyKey(u) { var m = String(u).match(/^(https?:\/\/[^\/]+).*\/Videos\/([^\/]+)\//i); return m ? (m[1] + '|' + m[2]).toLowerCase() : String(u); }
 
+function explainLine(msg) {
+  return [{ name: 'ISP Server', title: msg, url: 'http://127.0.0.1/isp-server-info', quality: 'Unknown', provider: 'isp-local' }];
+}
 function getStreams(tmdbId, mediaType, season, episode) {
+  LOAD = { pages: '', mirror: '' };
   return resolveTid(tmdbId, mediaType).then(function (tid) {
-    return Promise.all([loadLinks(tid, mediaType), liveEmby(tid, mediaType, season, episode)]).then(function (r) {
+    return Promise.all([loadLinks(tid, mediaType, tmdbId), liveEmby(tid, mediaType, season, episode)]).then(function (r) {
       var j = r[0], live = r[1] || [];
       var list = null;
       if (j && mediaType === 'tv') list = (j.episodes || {})[season + ':' + episode] || null;
@@ -507,8 +533,20 @@ function getStreams(tmdbId, mediaType, season, episode) {
       var have = {};
       list.forEach(function (st) { have[embyKey(st.url)] = 1; });
       live.forEach(function (st) { if (!have[embyKey(st.url)]) { have[embyKey(st.url)] = 1; list.push(st); } });
-      if (list.length) return fromLinks(list);
-      return searchServers(tmdbId, mediaType, season, episode);   // title not in the list yet: look on Dhaka Movie directly
+      if (list.length) {
+        var nServers = {};
+        list.forEach(function (st) { nServers[originOf(st.url)] = 1; });
+        return fromLinks(list).then(function (out) {
+          if (out.length || !CONFIG.explain) return out;
+          return explainLine(Object.keys(nServers).length + ' server(s) have this title, but none of them answers on this network.');
+        });
+      }
+      return searchServers(tmdbId, mediaType, season, episode).then(function (res) {
+        if ((res && res.length) || !CONFIG.explain) return res;
+        if (r[0] === null && LOAD.pages !== 'not listed' && LOAD.mirror !== 'not listed')
+          return explainLine('Could not load the link list (GitHub: ' + (LOAD.pages || '-') + ', Vercel: ' + (LOAD.mirror || '-') + ').');
+        return res;
+      });
     });
   }).catch(function () { return searchServers(tmdbId, mediaType, season, episode); });
 }
