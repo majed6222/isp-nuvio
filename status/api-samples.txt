@@ -1,15 +1,5 @@
 </div>
 
-<script src="js/app.js"></script>
-<!--
-<script src="js/main.js"></script>
--->
-<script src="js/apps.php"></script>
-<div>
-<center>
-</center>
-</div>
-
 </body>
 
 </html>
@@ -289,6 +279,16 @@
 
 
 ===== 2026-12-08T04:03:59.915Z Circle Network http://circleftp.net/api/v2/movies?page=1
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>404 Not Found</title>
+</head><body>
+<h1>Not Found</h1>
+<p>The requested URL /api/v2/movies was not found on this server.</p>
+</body></html>
+
+
+===== 2026-12-09T04:16:00.082Z Circle Network http://circleftp.net/api/v2/movies?page=1
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
 <html><head>
 <title>404 Not Found</title>
