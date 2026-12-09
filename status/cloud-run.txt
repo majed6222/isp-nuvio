@@ -1,15 +1,19 @@
-Titles from the phone: 78107, known from last time: 77961
-Looking again for posters and details of 6 titles...
+Titles from the phone: 79281, known from last time: 78107
+  posters: 200 / 1174
+  posters: 400 / 1174
+  posters: 600 / 1174
+  posters: 800 / 1174
+  posters: 1000 / 1174
+Looking again for posters and details of 11 titles...
 Found 4 more.
-OMDb: looked for 324 titles without a poster, found 58. (used today: 797 of 1000)
+OMDb: looked for 51 titles without a poster, found 16. (used today: 878 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 1 (Wikidata answered 48 searches, same name found for 4; answers: {"200":52,"429":45}).
-More posters: TVmaze 2, AniList 0, Wikipedia 3 (Wikipedia same name 6; answers {"tvmaze200":2,"anilist200":1,"wikipedia200":100,"wikipedia429":49}).
-  Wikipedia sample: LEGO -> List of characters in The Lego Movie franchise [Cast of American media franchise] ; List of Lego films and TV series []
-  Wikipedia sample: Spider -> Spider-Man: Brand New Day [2026 Marvel Studios film] +pic ; Spider-Man in film [Film adaptations of the Marvel Comics character] +pic
-  Wikipedia sample: Delhi -> Delhi Belly (film) [2011 Indian film by Abhinay Deo] +pic ; New Delhi (1987 film) [1987 film by Joshiy] +pic
-Posters from the server folders: 18
-Details to fetch: 37
+Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 56 searches, same name found for 4; answers: {"200":60,"429":49}).
+More posters: TVmaze 2, AniList 0, Wikipedia 4 (Wikipedia same name 12; answers {"tvmaze200":2,"wikipedia429":50,"wikipedia200":101}).
+  Wikipedia sample: Alibaba Aur 40 Chor -> Adventures of Ali-Baba and the Forty Thieves (film) [1980 Indian film] +pic ; Alibaba Aur 40 Chor [Topics referred to by the same term]
+  Wikipedia sample: Baaghi -> Baaghi (1990 film) [1990 film by Deepak Shivdasani] +pic ; Baaghi [Topics referred to by the same term]
+  Wikipedia sample: Badman The Movie -> Yellow Submarine (film) [1968 film by George Dunning] +pic ; Everest (1998 film) [1998 American documentary film by Greg MacGillivray and David Breashears] +pic
+Details to fetch: 26
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 40836 titles (251 changed).
-Finished. 78107 titles written to docs
+Links for the Nuvio plugin: 41204 titles (669 changed).
+Finished. 79281 titles written to docs
