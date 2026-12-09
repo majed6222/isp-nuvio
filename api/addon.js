@@ -424,11 +424,17 @@ module.exports = async (req, res) => {
       let id = String(seg[2]); try { id = decodeURIComponent(id); } catch (e) {}
       let list = [], net = null;
       try { [list, net] = await Promise.all([allLinks(seg[1], id), viewerNet(req)]); } catch (e) {}
-      const had = list.length, servers = new Set(list.map((x) => hostOf(x.url)));
-      if (net) list = list.filter((x) => net.hosts.has(hostOf(x.url)));
       list.forEach((x) => { if (/^ISP Server\b/.test(x.name || '') && /dhakamovie\.com/i.test(x.url || '')) x.name = x.name.replace(/^ISP Server/, 'Dhaka Movie'); });
+      if (net) {
+        const ok = list.filter((x) => net.hosts.has(hostOf(x.url)));
+        // nothing from a server that answered at the last scan: still show the others (a server can be back by
+        // now), marked so it is clear they may not play on this network
+        list = ok.length ? ok : list.map((x) => Object.assign({}, x, {
+          name: '⚠ ' + String(x.name || ''),
+          title: (x.title ? x.title + '\n' : '') + 'This server did not answer on ' + net.name.replace(/^AS\d+\s*/, '') + ' at the last scan: may not play.'
+        }));
+      }
       list = dedupeStreams(list);
-      if (!list.length && had && net) list = [{ name: 'Dhaka Movie', title: servers.size + ' server(s) have this, but none of them answered on your network (' + net.name.replace(/^AS\d+\s*/, '') + ') at the last scan.', url: 'http://127.0.0.1/dhaka-info' }];
       return send(200, { streams: list }, 0);   // depends on the viewer's network: never shared
     }
     if (seg[0] === 'stream' && process.env.ADDON_STREAMS === 'plugin') {
