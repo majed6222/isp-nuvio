@@ -2436,7 +2436,7 @@ if (process.argv[2] === 'crawl') {
           const ask = (withYear) => fetch('https://www.omdbapi.com/?apikey=' + okey + '&type=' + ty + '&t=' + encodeURIComponent(name) + (withYear && y ? '&y=' + y : '')).then((r) => r.json()).catch(() => null);
           let j = await ask(true); day.used++;
           if ((!j || j.Response !== 'True') && y) { j = await ask(false); day.used++; }
-          if (j && j.Error && !/not found/i.test(j.Error)) { omdbErr = j.Error; delete e.omdbTried2; if (/limit|invalid/i.test(j.Error)) { k = list.length; } continue; }
+          if (j && j.Error && !/not found/i.test(j.Error)) { omdbErr = j.Error; delete e.omdbTried2; if (/limit|invalid/i.test(j.Error)) { k = list.length; if (/limit/i.test(j.Error)) day.used = 900; } continue; }
           if (!j || j.Response !== 'True' || normT(j.Title) !== normT(name)) continue;
           const jy = parseInt(j.Year, 10) || 0;
           if (ty === 'movie' && y && jy && Math.abs(jy - y) > 1) continue;
