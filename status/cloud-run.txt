@@ -1,14 +1,15 @@
-Titles from the phone: 77961, known from last time: 77961
+Titles from the phone: 78107, known from last time: 77961
 Looking again for posters and details of 6 titles...
 Found 4 more.
-OMDb: looked for 328 titles without a poster, found 0. OMDb said: Request limit reached! (used today: 252 of 1000)
+OMDb: looked for 324 titles without a poster, found 58. (used today: 797 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 56 searches, same name found for 2; answers: {"200":58,"429":44}).
-More posters: TVmaze 2, AniList 0, Wikipedia 5 (Wikipedia same name 12; answers {"tvmaze200":2,"wikipedia200":93,"wikipedia429":49}).
-  Wikipedia sample: www.TamilRockers -> Suhail Nayyar [Indian actor (born 1989)] +pic ; Trance (2020 film) [2020 Indian film directed by Anwar Rasheed] +pic
-  Wikipedia sample: www.TamilRockers -> TamilRockers [BitTorrent website] ; Trance (2020 film) [2020 Indian film directed by Anwar Rasheed] +pic
-  Wikipedia sample: Ying ging hing dai -> Stanley Fung [Hong Kong-Taiwanese actor and film director (1944–2025)] +pic ; List of Hong Kong films of 1960 []
-Details to fetch: 24
+Wikidata: looked for 500 titles without a poster, found 1 (Wikidata answered 48 searches, same name found for 4; answers: {"200":52,"429":45}).
+More posters: TVmaze 2, AniList 0, Wikipedia 3 (Wikipedia same name 6; answers {"tvmaze200":2,"anilist200":1,"wikipedia200":100,"wikipedia429":49}).
+  Wikipedia sample: LEGO -> List of characters in The Lego Movie franchise [Cast of American media franchise] ; List of Lego films and TV series []
+  Wikipedia sample: Spider -> Spider-Man: Brand New Day [2026 Marvel Studios film] +pic ; Spider-Man in film [Film adaptations of the Marvel Comics character] +pic
+  Wikipedia sample: Delhi -> Delhi Belly (film) [2011 Indian film by Abhinay Deo] +pic ; New Delhi (1987 film) [1987 film by Joshiy] +pic
+Posters from the server folders: 18
+Details to fetch: 37
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 40807 titles (0 changed).
-Finished. 77961 titles written to docs
+Links for the Nuvio plugin: 40836 titles (251 changed).
+Finished. 78107 titles written to docs
