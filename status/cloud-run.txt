@@ -1,19 +1,14 @@
-Titles from the phone: 79281, known from last time: 78107
-  posters: 200 / 1174
-  posters: 400 / 1174
-  posters: 600 / 1174
-  posters: 800 / 1174
-  posters: 1000 / 1174
+Titles from the phone: 79281, known from last time: 79281
 Looking again for posters and details of 11 titles...
 Found 4 more.
-OMDb: looked for 51 titles without a poster, found 16. (used today: 878 of 1000)
+OMDb: looked for 11 titles without a poster, found 5. (used today: 893 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 56 searches, same name found for 4; answers: {"200":60,"429":49}).
-More posters: TVmaze 2, AniList 0, Wikipedia 4 (Wikipedia same name 12; answers {"tvmaze200":2,"wikipedia429":50,"wikipedia200":101}).
-  Wikipedia sample: Alibaba Aur 40 Chor -> Adventures of Ali-Baba and the Forty Thieves (film) [1980 Indian film] +pic ; Alibaba Aur 40 Chor [Topics referred to by the same term]
-  Wikipedia sample: Baaghi -> Baaghi (1990 film) [1990 film by Deepak Shivdasani] +pic ; Baaghi [Topics referred to by the same term]
-  Wikipedia sample: Badman The Movie -> Yellow Submarine (film) [1968 film by George Dunning] +pic ; Everest (1998 film) [1998 American documentary film by Greg MacGillivray and David Breashears] +pic
-Details to fetch: 26
+Wikidata: looked for 500 titles without a poster, found 1 (Wikidata answered 48 searches, same name found for 13; answers: {"200":60,"429":44}).
+More posters: TVmaze 2, AniList 0, Wikipedia 3 (Wikipedia same name 8; answers {"tvmaze200":2,"wikipedia429":49,"wikipedia200":100}).
+  Wikipedia sample: Barroz -> Barroz 3D [2024 film by Mohanlal] +pic ; Barroz (soundtrack) [2024 soundtrack album] +pic
+  Wikipedia sample: Didi -> Dìdi [2024 film by Sean Wang] +pic ; Sumo Didi [2023 Indian film by Jayant Rohatgi] +pic
+  Wikipedia sample: Spark Life -> Spark Life [2023 Indian film] +pic ; Chevrolet Spark [City car] +pic
+Details to fetch: 24
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 41204 titles (669 changed).
+Links for the Nuvio plugin: 41204 titles (0 changed).
 Finished. 79281 titles written to docs
