@@ -2333,7 +2333,10 @@ if (process.argv[2] === 'crawl') {
       hosts.delete('');
       const nf = path.join(repo, 'data', 'networks.json');
       let nets = {}; try { nets = JSON.parse(fs.readFileSync(nf, 'utf8')); } catch (e) {}
-      nets[process.env.DHAKA_NET] = { at: Date.now(), hosts: Array.from(hosts).sort() };
+      // hosts are saved as short fingerprints (sha256), so the public file does not list the servers' addresses;
+      // the addon makes the same fingerprint from a link's host and compares
+      const hash = (h) => require('crypto').createHash('sha256').update(h).digest('hex').slice(0, 16);
+      nets[process.env.DHAKA_NET] = { at: Date.now(), hashed: true, hosts: Array.from(hosts).filter((h) => !deniedHost('http://' + h + '/')).map(hash).sort() };
       const keep = Object.keys(nets).sort((a, b) => nets[b].at - nets[a].at).slice(0, 20);
       const out = {}; keep.forEach((k) => { out[k] = nets[k]; });
       fs.mkdirSync(path.join(repo, 'data'), { recursive: true });

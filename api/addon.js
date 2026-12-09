@@ -282,9 +282,12 @@ async function viewerNet(req) {
   const nets = await loadNets();
   const key = Object.keys(nets).find((k) => k.split(' ')[0].toUpperCase() === asn);
   if (!key || Date.now() - (nets[key].at || 0) > 30 * 24 * 3600000) return null;
-  return { name: key, hosts: new Set((nets[key].hosts || []).map((h) => String(h).toLowerCase())) };
+  return { name: key, hashed: !!nets[key].hashed, hosts: new Set((nets[key].hosts || []).map((h) => String(h).toLowerCase())) };
 }
 const hostOf = (u) => { try { return new URL(u).host.toLowerCase(); } catch (e) { return ''; } };
+// networks.json keeps hosts as sha256 fingerprints (first 16 hex), not as addresses
+const hostHash = (h) => require('crypto').createHash('sha256').update(h).digest('hex').slice(0, 16);
+const onNet = (net, u) => { const h = hostOf(u); return !!h && net.hosts.has(net.hashed ? hostHash(h) : h); };
 const tidCache = new Map();
 async function tidOf(kind, base) {
   if (/^tt\d+$/i.test(base)) {
@@ -426,7 +429,7 @@ module.exports = async (req, res) => {
       try { [list, net] = await Promise.all([allLinks(seg[1], id), viewerNet(req)]); } catch (e) {}
       list.forEach((x) => { if (/^ISP Server\b/.test(x.name || '') && /dhakamovie\.com/i.test(x.url || '')) x.name = x.name.replace(/^ISP Server/, 'Dhaka Movie'); });
       if (net) {
-        const ok = list.filter((x) => net.hosts.has(hostOf(x.url)));
+        const ok = list.filter((x) => onNet(net, x.url));
         // nothing from a server that answered at the last scan: still show the others (a server can be back by
         // now), marked so it is clear they may not play on this network
         list = ok.length ? ok : list.map((x) => Object.assign({}, x, {
@@ -434,6 +437,9 @@ module.exports = async (req, res) => {
           title: (x.title ? x.title + '\n' : '') + 'This server did not answer on ' + net.name.replace(/^AS\d+\s*/, '') + ' at the last scan: may not play.'
         }));
       }
+      if (!net && list.length) list = list.map((x) => Object.assign({}, x, {
+        title: (x.title ? x.title + '\n' : '') + 'Your network has not been scanned yet: this server is not checked here.'
+      }));
       list = dedupeStreams(list);
       return send(200, { streams: list }, 0);   // depends on the viewer's network: never shared
     }

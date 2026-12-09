@@ -65,8 +65,9 @@ push to GitHub yourself, and keep anything they must do to a single short step.
 - Since 2026-12-08 (addon 3.9.0): the Vercel addon answers stream requests for dm.* AND tt* ids itself (resource
   idPrefixes), so its links sit above plugins in Nuvio. It takes every server's links (links/<tmdb>.json, else the
   card's stream page) and keeps only hosts that answered on the VIEWER's network: viewer IP → ipinfo ASN → entry in
-  data/networks.json (written by the phone's crawl: DHAKA_NET → hosts that answered there). Unknown network → all
-  links. Responses are no-store. ADDON_STREAMS=plain = old behaviour. The plugin (1.5.x) still works but is optional.
+  data/networks.json (written by the phone's crawl: DHAKA_NET → hosts that answered there, saved as sha256[0:16]
+  fingerprints with "hashed":true). Nothing answering → other links marked ⚠. Unknown network → all links, each
+  marked "not checked here". Responses are no-store. ADDON_STREAMS=plain = old behaviour. The plugin (1.5.x) still works but is optional.
 
 ## Rules
 - Use only servers the owner gave or public BDIX lists; never bypass logins; public no-password users are ok;
