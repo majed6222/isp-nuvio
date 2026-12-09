@@ -1,0 +1,65 @@
+// Tests with fake servers (the real BDIX servers cannot be reached from GitHub or a developer's computer).
+// Run: node tests/run.js   — exits 1 when a check fails. Uses only Node (no packages).
+// Covers: phone crawl → cloud build → addon pages, network file, blocked host, addon network filter, plugin.
+const { spawn, spawnSync } = require('child_process');
+const fs = require('fs'), path = require('path'), os = require('os'), assert = require('assert');
+const ROOT = path.join(__dirname, '..');
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'dhaka-test-'));
+let failed = 0;
+const check = (name, fn) => { try { fn(); console.log('ok   ' + name); } catch (e) { failed++; console.log('FAIL ' + name + ': ' + e.message); } };
+const node = (args, env) => spawnSync(process.execPath, args, { cwd: TMP, encoding: 'utf8', timeout: 240000,
+  env: Object.assign({}, process.env, { AUDIO_FILE: path.join(TMP, 'audio.json') }, env) });
+
+const mock = spawn(process.execPath, [path.join(__dirname, 'mock-servers.js')], { stdio: 'ignore' });
+setTimeout(async () => {
+  try {
+    // 1. phone part
+    fs.mkdirSync(path.join(TMP, 'repo'));
+    const phone = node(['-r', path.join(__dirname, 'stub-tmdb.js'), path.join(ROOT, 'addon/dhaka-addon.js'), 'crawl', path.join(TMP, 'repo'), 'nopush'], {
+      DHAKA_NET: 'AS64000 Test ISP', BASE: 'http://127.0.0.1:7791/dm/', FS10_FILES: 'http://127.0.0.1:7791/fs/FILE--SERVER/',
+      FS10_EMBY: 'http://127.0.0.1:7791/emby', BDIX_LIST: path.join(__dirname, 'bdix-list.txt'), INDEX_FILE: path.join(TMP, 'phone/dhaka-index.json') });
+    check('phone crawl finishes', () => assert.strictEqual(phone.status, 0, phone.stdout.slice(-400) + phone.stderr.slice(-400)));
+    if (process.env.DEBUG) console.log(phone.stdout);
+    const titles = +((phone.stdout.match(/Titles in list: (\d+)/) || [])[1] || 0);
+    check('phone crawl finds the test titles (>= 10)', () => assert.ok(titles >= 10, 'found ' + titles));
+    check('bundle written', () => assert.ok(fs.existsSync(path.join(TMP, 'repo/data/crawl.json.gz'))));
+    check('networks.json keeps fingerprints, not addresses', () => {
+      const n = JSON.parse(fs.readFileSync(path.join(TMP, 'repo/data/networks.json'), 'utf8'))['AS64000 Test ISP'];
+      assert.ok(n && n.hashed && n.hosts.length > 0, 'no hashed hosts');
+      assert.ok(n.hosts.every((h) => /^[0-9a-f]{16}$/.test(h)), 'a plain address was saved');
+    });
+    // 2. cloud part
+    const cloud = node(['-r', path.join(__dirname, 'stub-tmdb.js'), path.join(ROOT, 'addon/dhaka-addon.js'), 'cloud', path.join(TMP, 'repo/data/crawl.json.gz'), path.join(TMP, 'docs')], {
+      CLOUD: '1', EXTRA_POSTERS: '0', OMDB_KEY: '', KMDB_KEY: '', INDEX_FILE: path.join(TMP, 'cloud/dhaka-index.json') });
+    check('cloud build finishes', () => assert.strictEqual(cloud.status, 0, cloud.stdout.slice(-400) + cloud.stderr.slice(-400)));
+    check('addon pages are valid', () => {
+      JSON.parse(fs.readFileSync(path.join(TMP, 'docs/manifest.json'), 'utf8'));
+      const idx = JSON.parse(fs.readFileSync(path.join(TMP, 'docs/search-index.json'), 'utf8'));
+      assert.ok(idx.length >= 5, 'search index has ' + idx.length);
+      assert.ok(fs.readdirSync(path.join(TMP, 'docs/links/movie')).length > 0, 'no links files');
+    });
+    // 3. blocked host: never contacted, also not through a redirect
+    const deny = node(['-e', `
+      const src = require('fs').readFileSync(${JSON.stringify(path.join(ROOT, 'addon/dhaka-addon.js'))}, 'utf8');
+      eval(src.slice(src.indexOf('const DENY_HOSTS'), src.indexOf('async function getText')) + ';global.deniedHost = deniedHost;');
+      const out = [];
+      (async () => {
+        for (const u of ['http://come2speed.com/', 'http://www.come2speed.com/x', 'http://127.0.0.1:7791/redirect-to-blocked']) {
+          try { await fetch(u); out.push('open'); } catch (e) { out.push(/blocked/.test(e.message) ? 'blocked' : 'other'); }
+        }
+        out.push(deniedHost('http://come2speed.com.example.org/') ? 'wrong' : 'fine');
+        console.log(out.join(','));
+      })();`]);
+    check('come2speed.com blocked (host, subdomain, redirect; look-alike allowed)', () => assert.strictEqual(deny.stdout.trim(), 'blocked,blocked,blocked,fine', deny.stdout + deny.stderr));
+    // 4. addon: links fit the viewer's network
+    const ad = node([path.join(__dirname, 'addon-network.js')]);
+    check('addon network filter', () => assert.strictEqual(ad.status, 0, ad.stdout + ad.stderr));
+    // 5. plugin
+    const pl = node([path.join(__dirname, 'plugin.js')]);
+    check('plugin keeps only servers that answer', () => assert.strictEqual(pl.status, 0, pl.stdout + pl.stderr));
+  } catch (e) { failed++; console.log('FAIL ' + e.message); }
+  mock.kill();
+  fs.rmSync(TMP, { recursive: true, force: true });
+  console.log(failed ? failed + ' check(s) failed' : 'all checks passed');
+  process.exit(failed ? 1 : 0);
+}, 800);

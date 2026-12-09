@@ -30,7 +30,10 @@ jobs:
           path: cloud-cache
           key: dhaka-index-${{ github.run_id }}
           restore-keys: dhaka-index-
+      - name: Tests with fake servers (nothing is published when one fails)
+        run: node tests/run.js
       - name: Posters, details and pages
+        shell: bash
         env:
           CLOUD: '1'
           OMDB_KEY: ${{ secrets.OMDB_KEY }}
@@ -39,6 +42,15 @@ jobs:
         run: |
           mkdir -p status
           node addon/dhaka-addon.js cloud data/crawl.json.gz docs 2>&1 | grep -v 'titles done, about' | tee status/cloud-run.txt | tail -n 40
+      - name: Check the new pages before publishing (the old pages stay when this fails)
+        run: |
+          node -e "
+            const fs = require('fs');
+            const m = JSON.parse(fs.readFileSync('docs/manifest.json', 'utf8'));
+            const idx = JSON.parse(fs.readFileSync('docs/search-index.json', 'utf8'));
+            if (!m.id || !Array.isArray(idx) || idx.length < 1000) { console.log('pages look broken: ' + idx.length + ' titles'); process.exit(1); }
+            const ids = new Set(); idx.forEach((r) => { if (ids.has(r[0])) { console.log('duplicate id ' + r[0]); process.exit(1); } ids.add(r[0]); });
+            console.log('pages ok: ' + idx.length + ' titles');"
       - name: Keep what the cloud learned
         if: always()
         uses: actions/cache/save@v4

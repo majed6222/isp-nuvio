@@ -420,11 +420,18 @@ function fromLinks(list) {
   return Promise.all(origins.map(function (o) { return reachable(o, firstUrl[o]); })).then(function (oks) {
     var ok = {};
     origins.forEach(function (o, i) { ok[o] = oks[i]; });
-    // on the servers that answer, check each file too (a removed file answers 404): at most 16, all at once
-    var live = list.filter(function (st) { return ok[originOf(st.url)]; }).slice(0, 16);
-    return Promise.all(live.map(function (st) { return fileAlive(st.url); })).then(function (alive) {
-      return live.filter(function (st, i) { return alive[i]; });
-    });
+    // on the servers that answer, check each file too (a removed file answers 404): 16 at once; when none of a
+    // group of 16 is alive, the next 16 are tried (at most 48 files in all)
+    var cand = list.filter(function (st) { return ok[originOf(st.url)]; }).slice(0, 48);
+    function batch(from) {
+      var live = cand.slice(from, from + 16);
+      if (!live.length) return Promise.resolve([]);
+      return Promise.all(live.map(function (st) { return fileAlive(st.url); })).then(function (alive) {
+        var good = live.filter(function (st, i) { return alive[i]; });
+        return good.length ? good : batch(from + 16);
+      });
+    }
+    return batch(0);
   }).then(function (kept) {
     var seen = {}, out = [];
     kept.forEach(function (st) {
@@ -458,7 +465,7 @@ function loadServers() {
   }).then(function (j) { return (j && j.emby) || []; });
 }
 function embyCall(srv, path, token, body) {
-  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.5.0"' + (token ? ', Token="' + token + '"' : '');
+  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.5.2"' + (token ? ', Token="' + token + '"' : '');
   var p = fetch(srv.base + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth, 'Authorization': auth }, body: body ? JSON.stringify(body) : undefined })
     .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   return withTimeout(p, 5000, null);

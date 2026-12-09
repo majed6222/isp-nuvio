@@ -1,0 +1,100 @@
+const http=require('http');
+const tree={
+ dm:{'Movies':{'Bollywood':{'Bhooth Bangla (2026)':{'Bhooth.Bangla.2026.1080p.WEB-DL.mkv':1}},'Hollywood':{"Mickey's Big Day (2001)":{'Mickey.2001.720p.mkv':1}}},
+     'Tv_Shows':{'English':{'Show A (2020)':{'Season 1':{'Show.A.S01E01.720p.mkv':1}}}}},
+ bx:{'ftpdata':{'English Movies':{'2019':{'Avengers Endgame (2019) 1080p':{'Avengers.Endgame.2019.1080p.mkv':1},'Zzqx Unknown Junk (2019)':{'zzqx.mkv':1}}},'TV Series':{'Show A (2020)':{'Season 1':{'Show.A.S01E01.mkv':1,'Show.A.S01E03.mkv':1}}},'Software':{'setup.exe':1}}},
+ fs:{'FILE--SERVER':{'FTP-1':{'English Movies':{'1996':{'Broken.Arrow.1996.mp4':1}}},
+   'FTP-2':{'Hindi Movies':{'2026':{'Bhooth Bangla (2026) 720p':{'Bhooth Bangla 2026 720p.mkv':1},'Only On FTP (2026)':{'Only.On.FTP.2026.1080p.mkv':1}}},
+     'Awards & TV Shows':{'Show A (2020)':{'Season 1':{'Show.A.S01E01.1080p.mkv':1,'Show.A.S01E02.1080p.mkv':1}}},
+     'Bangla Collection':{'BANGLA':{'Web Series':{'Charitraheen (2018)':{'Season 1':{'Charitraheen.S01E01.mp4':1}}},'Kolkata Bangla Movies':{}}}}}}
+};
+function node(root,parts){let n=tree[root];for(const p of parts){if(!n||typeof n!=='object')return null;n=n[p];}return n;}
+const esc=(s)=>s.replace(/&/g,'&amp;');
+const items=[
+ {Name:'Bhooth Bangla',ProductionYear:2026,Path:'/var/www/html/FILE--SERVER/FTP-2/Hindi Movies/2026/Bhooth Bangla (2026) 720p/Bhooth Bangla 2026 720p.mkv',ProviderIds:{Tmdb:'1239134'},MediaSources:[{Size:1500000000,MediaStreams:[{Type:'Audio',Language:'hin'}]}]},
+ {Name:'Only On FTP',ProductionYear:2026,Path:'/var/www/html/FILE--SERVER/FTP-2/Hindi Movies/2026/Only On FTP (2026)/Only.On.FTP.2026.1080p.mkv',ProviderIds:{Tmdb:'777'},MediaSources:[{Size:2500000000,MediaStreams:[{Type:'Audio',Language:'hin'},{Type:'Audio',Language:'eng'}]}]},
+ {Name:'Broken Arrow',ProductionYear:1996,Path:'/var/www/html/FILE--SERVER/FTP-1/English Movies/1996/Broken.Arrow.1996.mp4',ProviderIds:{Tmdb:'9208'},MediaSources:[{Size:900000000,MediaStreams:[{Type:'Audio',Language:'eng'}]}]},
+ {Name:'Charitraheen E1',ProductionYear:2018,Path:'/var/www/html/FILE--SERVER/FTP-2/Bangla Collection/BANGLA/Web Series/Charitraheen (2018)/Season 1/Charitraheen.S01E01.mp4',ProviderIds:{},MediaSources:[{}]}
+];
+http.createServer((req,res)=>{
+ const u=decodeURIComponent(req.url.split('?')[0]);
+ const host=(req.headers.host||'');const qs=new URL(req.url,'http://x').searchParams;const H=(b)=>{res.setHeader('Content-Type','text/html');res.end('<html><head><title>T</title></head><body>'+b+'</body></html>');};
+ if(host.startsWith('127.0.0.6')){ // api v2
+   res.setHeader('Content-Type','application/json');
+   if(u==='/')return res.end('<html><title>Circle FTP</title><body>Movies</body></html>');
+   if(u==='/api/v2/movies')return res.end(JSON.stringify(qs.get('page')==='1'?{data:[{id:101,title:'Avengers Endgame',year:2019,tmdb_id:299534},{id:102,title:'Hotel Rwanda',year:2004}]}:{data:[]}));
+   if(u==='/api/v2/series')return res.end(JSON.stringify({data:[]}));
+   return res.end('VIDEO');}
+ if(host.startsWith('127.0.0.3')){ // flixhub
+   if(u==='/')return H('<a href="/movies">Movies</a><a href="/tv-shows">TV Series</a><a href="/watch/movie/avengers-endgame-2019"><img alt="Avengers Endgame"> 2019 FHD</a>');
+   if(u==='/movies')return H(qs.get('page')==='1'?'<a href="/watch/movie/zz-unknown-2011">Zz Unknown 2011</a>':'');
+   if(u==='/tv-shows')return H(qs.get('page')==='1'?'<a href="/watch/series/show-a"><img alt="Show A"> 2020</a>':'');
+   if(u==='/watch/series/show-a')return H('<a href="/stream/series/show-a/Show.A.S01E09.mkv">E9</a> <video><source src="http://127.0.0.3:7791/files/Show.A.S01E10.mkv"></video>');
+   return res.end('VIDEO');}
+ if(host.startsWith('127.0.0.4')){ // cms
+   if(u==='/')return H('<a href="view.php?id=7"><img alt="Avengers Endgame">Avengers Endgame 2019</a><a href="tview.php?id=3">Show A 2020</a><script>load_more_movies.php</script>');
+   if(u==='/load_more_movies.php')return H(qs.get('offset')==='0'?'<a href="view.php?id=8">Hotel Rwanda 2004</a>':'');
+   if(u==='/view.php'&&qs.get('id')==='7')return H('<a href="player.php?id=7">Play</a>');
+   if(u==='/view.php'&&qs.get('id')==='8')return H('<a href="player.php?id=8">Play</a>');
+   if(u==='/player.php')return H('<video src="http://127.0.0.4:7791/data/movie'+qs.get('id')+'.1080p.mkv"></video><a href="http://127.0.0.4:7791/data/movie'+qs.get('id')+'.1080p.mkv">dl</a>');
+   if(u==='/tview.php')return H('<a href="play.php?id=3&season=1&ep=11">E11</a>');
+   if(u==='/play.php')return H('<a href="http://127.0.0.4:7791/data/showa.s01e11.mkv">dl</a>');
+   return res.end('VIDEO');}
+ if(host.startsWith('127.0.0.5')){ // softin
+   if(u==='/'){res.statusCode=302;res.setHeader('Location','/dashboard.php?session=abcdefabcdefabcdef12');return res.end();}
+   if(u==='/dashboard.php'){const c=qs.get('category');if(qs.get('page'))return H('');
+     if(c==='0'||c===null)return H('<a href="dashboard.php?session=abcdefabcdefabcdef12&category=5">Hollywood 120</a><a href="dashboard.php?session=abcdefabcdefabcdef12&category=9">Software 10</a><a href="player.php?session=abcdefabcdefabcdef12&play=41"><img alt="Avengers Endgame (2019)"></a>');
+     if(c==='5')return H('<a href="player.php?session=abcdefabcdefabcdef12&play=42">Hotel Rwanda (2004)</a>');return H('');}
+   if(u==='/player.php')return H('<source src="http://127.0.0.5:7791/m/'+qs.get('play')+'.720p.mp4">');
+   return res.end('VIDEO');}
+ if(u==='/isptv/'){res.setHeader('Content-Type','text/html');return res.end('<html><title>Live TV</title><video id="video" class="video-js"></video><script src="js/app.js"></script><script src="js/apps.php"></script></html>');}
+ if(u==='/isptv/js/app.js'){return res.end('var x=1;');}
+ if(u==='/isptv/js/apps.php'){return res.end("var player=videojs('video');player.playlist([{name:'Somoy TV',sources:[{src:'http://172.17.50.112:8080/hls/somoy.m3u8',type:'application/x-mpegURL'}],thumbnail:[{src:'img/somoy.png'}]},{name:'T Sports HD',sources:[{src:'http://172.17.50.112:8080/hls/tsports.m3u8',type:'application/x-mpegURL'}],thumbnail:[{src:'img/ts.png'}]},{name:'Jamuna',sources:[{src:'/hls/jamuna.m3u8'}]}]);");}
+ if(u==='/jp/live-tv.html'){res.setHeader('Content-Type','text/html');return res.end('<html><a href="/jp/live/somoy.html"><img alt="Somoy TV"></a><a href="/jp/live/tsports.html"><img alt="T Sports"></a><a href="/jp/live/btv.html">BTV</a><a href="/jp/movies/x.html">Movie</a></html>');}
+ if(u==='/redirect-to-blocked'){res.writeHead(302,{location:'http://come2speed.com/'});return res.end();}
+ if(u.startsWith('/jp/live/')){res.setHeader('Content-Type','text/html');const n=u.split('/').pop().replace('.html','');if(n==='btv')return res.end('<html><title>BTV</title><iframe src="/jp/player/btv.html"></iframe></html>');return res.end('<html><title>'+n+'</title><script>var src="http://127.0.0.1:7791/hls/'+n+'/index.m3u8";</script></html>');}
+ if(u==='/jp/player/btv.html'){return res.end('<video><source src="http://127.0.0.1:7791/hls/btv.m3u8"></video>');}
+ if(u==='/jtv/'){res.setHeader('Content-Type','text/html');return res.end('<html><title>Live TV</title><script src="/jtv/app.js"></script></html>');}
+ if(u==='/jtv/app.js'){return res.end('fetch("/jtv/data/list.json")');}
+ if(u==='/jtv/data/list.json'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({groups:[{title:'News',items:[{channel_name:'Jamuna TV',stream:'http://127.0.0.1:7791/hls/jamuna.m3u8',category:'News'}]},{title:'Sports',items:[{channel_name:'T Sports',stream:'http://127.0.0.1:7791/hls/ts.m3u8',category:'Sports'}]}]}));}
+ if(u==='/live/api/channels'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify([{id:1,name:'Somoy TV',url:'/live/somoy.m3u8',logo:'/live/s.png',category:'News'},{id:2,name:'T Sports',url:'http://localhost:7791/live/ts.m3u8',category:'Sports'}]));}
+ if(u==='/iptv.m3u'){return res.end('#EXTM3U\n#EXTINF:-1 tvg-logo="x.png" group-title="News",Somoy TV\nhttp://localhost:7791/b/somoy.m3u8\n#EXTINF:-1 group-title="Kids",Duronto\nhttp://localhost:7791/b/duronto.m3u8\n');}
+ if(u==='/jss/'){res.setHeader('Content-Type','text/html');return res.end('<html><head><title>CTG Movies Test</title><script src="/jss/app.js"></script></head><body><div id=root></div></body></html>');}
+ if(u==='/jss/app.js'){return res.end('fetch("/jss/api/movies?page=1").then(r=>r.json());const x="/jss/api/login";');}
+ if(u==='/jss/api/movies'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({data:[{title:'Avengers Endgame',year:2019,file:'http://127.0.0.2:7791/media3/a.mkv'},{name:'Show A',seasons:[{episodes:[{url:'http://127.0.0.2:7791/media3/Show.A.S01E07.mkv'}]}]}]}));}
+ if(u.startsWith('/site/')){res.setHeader('Content-Type','text/html');
+   if(u==='/site/')return res.end('<html><head><title>Test FTP Movies</title></head><body>Movies Series Download <a href="/site/movie/1">Avengers</a> <a href="/site/movie/2">Other</a> <a href="/site/series/a">Show A</a> <a href="/site/login">login</a></body></html>');
+   if(u==='/site/movie/1')return res.end('<html><head><meta property="og:title" content="Avengers Endgame (2019) - Test FTP"></head><body><h1>x</h1><a href="http://localhost:7791/media2/Movies/Avengers.Endgame.2019.720p.mkv">Download</a></body></html>');
+   if(u==='/site/movie/2')return res.end('<html><head><title>Zzqx Nothing (2011)</title></head><body><a href="../files/zzqx.2011.mp4">dl</a></body></html>');
+   if(u==='/site/series/a')return res.end('<html><head><title>Show A</title></head><body><script>var d={"eps":["http:\\/\\/localhost:7791\\/media2\\/TV\\/Show.A.S01E05.720p.mkv","http:\\/\\/localhost:7791\\/media2\\/TV\\/Show.A.S01E06.720p.mkv"]}</script></body></html>');
+   res.statusCode=404;return res.end('nf');}
+ if(u.startsWith('/media2/')){return res.end('VIDEO');}
+ if(u==='/portal/'){res.setHeader('Content-Type','text/html');return res.end('<html><title>Portal</title><a href="http://localhost:7791/jf/">Main Server</a><a href="https://facebook.com/x">fb</a></html>');}
+ if(u.startsWith('/jf/')){
+   res.setHeader('Content-Type','application/json');
+   const q=new URL(req.url,'http://x').searchParams;
+   if(u==='/jf/')return res.end('<html><head><title>Jellyfin</title><script src="main.js"></script></head></html>');
+   if(u==='/jf/System/Info/Public')return res.end(JSON.stringify({ServerName:'Test JF',Version:'10.9'}));
+   if(u==='/jf/Users/Public')return res.end(JSON.stringify([{Name:'guest',HasPassword:false}]));
+   if(u==='/jf/Users/AuthenticateByName')return res.end(JSON.stringify({AccessToken:'JT',User:{Id:'g1'}}));
+   if(u==='/jf/Users/g1/Items'){const t=q.get('IncludeItemTypes');if(+q.get('StartIndex'))return res.end(JSON.stringify({Items:[],TotalRecordCount:1}));
+     if(t==='Movie')return res.end(JSON.stringify({Items:[{Id:'m1',Name:'Avengers Endgame',ProductionYear:2019,Path:'/media/English Movies/Avengers Endgame (2019)/Avengers.Endgame.2019.2160p.mkv',ProviderIds:{Tmdb:'299534'},MediaSources:[{Size:9000000000}]}],TotalRecordCount:1}));
+     if(t==='Series')return res.end(JSON.stringify({Items:[{Id:'s1',Name:'Show A',ProductionYear:2020,Path:'/media/TV/Show A',ProviderIds:{Tmdb:'500'}}],TotalRecordCount:1}));
+     if(t==='Episode')return res.end(JSON.stringify({Items:[{Id:'e4',SeriesId:'s1',ParentIndexNumber:1,IndexNumber:4,Path:'/media/TV/Show A/S01E04.mkv',MediaSources:[{Size:500000000}]}],TotalRecordCount:1}));}
+   if(u==='/jf/Shows/s1/Episodes')return res.end(JSON.stringify({Items:[{Id:'e4',ParentIndexNumber:1,IndexNumber:4,Path:'/media/TV/Show A/S01E04.1080p.mkv',MediaSources:[{Size:500000000}]}]}));
+   if(u.startsWith('/jf/Videos/'))return res.end('VIDEO');
+   res.statusCode=404;return res.end('{}');
+ }
+ if(u.startsWith('/emby/')){
+   res.setHeader('Content-Type','application/json');
+   if(u==='/emby/Users/AuthenticateByName')return res.end(JSON.stringify({AccessToken:'TOK',User:{Id:'u1'}}));
+   if(u==='/emby/Users/u1/Items'){const st=+new URL(req.url,'http://x').searchParams.get('StartIndex');return res.end(JSON.stringify({Items:st?[]:items,TotalRecordCount:items.length}));}
+   res.statusCode=404;return res.end('{}');
+ }
+ const parts=u.split('/').filter(Boolean);const root=parts.shift();
+ const n=node(root,parts);
+ if(n===1){res.end('VIDEO');return;}
+ if(!n){res.statusCode=404;return res.end('nf');}
+ const rows=Object.keys(n).map(k=>{const d=typeof n[k]==='object';const href=encodeURIComponent(k).replace(/%26/g,'&amp;').replace(/%27/g,"'")+(d?'/':'');return `<tr><td><a href="${href}">${esc(k)}${d?'/':''}</a></td><td align="right">2024-01-01 10:00  </td><td align="right">${d?'-':'1.4G'}</td></tr>`;}).join('\n');
+ res.setHeader('Content-Type','text/html');res.end(`<html><head><title>Index of /x</title></head><body><table><tr><th><a href="?C=N;O=D">Name</a></th></tr><tr><td><a href="/">Parent Directory</a></td></tr>\n${rows}</table></body></html>`);
+}).listen(7791,()=>console.log('mock up'));

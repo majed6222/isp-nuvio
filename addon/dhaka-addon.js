@@ -1345,6 +1345,7 @@ async function buildIndex(incremental, skipPosters) {
     fresh[id] = Object.assign({}, old || {}, {
       id, type, url, cat: cat || 'Other', name: cleanName(seg), year: yearOf(seg), isFile: !!isFile
     });
+    delete fresh[id].missing;
     // when a title is first seen it gets a date (used by the "Recently Added" row); the very first build leaves it empty
     if (!old) { fresh[id].added = hadAny ? Date.now() : 0; state.newCount = (state.newCount || 0) + 1; }
     if (type === 'movie' && files && files.length) fresh[id].files = files.map((f) => Object.assign({ file: f.name, url: f.url }, f.size ? { size: f.size } : {}));
@@ -1403,6 +1404,15 @@ async function buildIndex(incremental, skipPosters) {
       }
     }
     index.forEach((e) => { if (!done.has(srcOf(e)) && !fresh[e.id]) fresh[e.id] = e; });
+    // a title not seen on a server that WAS read is kept until it is missing 3 runs in a row (a folder that did not
+    // load, a site read only part way, a server busy for a moment must not wipe titles)
+    let kept = 0, gone = 0;
+    index.forEach((e) => {
+      if (fresh[e.id] || !done.has(srcOf(e))) return;
+      e.missing = (e.missing || 0) + 1;
+      if (e.missing < 3) { fresh[e.id] = e; kept++; } else gone++;
+    });
+    if (kept || gone) console.log('Titles not seen this time: ' + kept + ' kept for now, ' + gone + ' removed (missing 3 runs in a row).');
     state.doneSrc = done;
     if (typeof state.bdixRoots === 'object' && state.bdixRoots) {
       // file servers seen behind movie websites: checked as servers of their own next time
@@ -2281,11 +2291,13 @@ if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
   const repo = path.resolve(process.argv[3] || 'repo');
+  fs.mkdirSync(path.dirname(CFG.indexFile), { recursive: true });
   loadIndex();
   (async () => {
     console.log('Looking for new titles on the servers (phone part)...');
     const before = new Set(Object.keys(byId));
     await buildIndex(true, true);
+    if (state.error) console.log('Problem while reading: ' + state.error);
     console.log('Titles in list: ' + index.length + '. New since last time: ' + (state.newCount || 0));
     // file / episode lists the cloud cannot read itself: new titles first, then old ones a few at a time
     const week = 7 * 24 * 3600 * 1000, max = parseInt(process.env.LIST_MAX || '400', 10);
@@ -2395,6 +2407,12 @@ if (process.argv[2] === 'crawl') {
     byId[e.id] = e;
   });
   console.log('Titles from the phone: ' + index.length + ', known from last time: ' + Object.keys(old).length);
+  // safety: a phone upload that lost most titles (broken run) must not replace the pages people use
+  const oldN = Object.keys(old).length;
+  if (oldN > 2000 && index.length < oldN * 0.6 && process.env.FORCE !== '1') {
+    console.log('STOPPED: only ' + index.length + ' titles vs ' + oldN + ' last time. The old pages stay. (FORCE=1 to accept.)');
+    process.exit(4);
+  }
   (async () => {
     // series whose folder year is the upload year (not the show's first year) were skipped before: try once more
     index.forEach((e) => { if (!e.tid && !e.dup && (e.mv || 0) < 4) { e.posterTried = false; e.mv = 4; } });
@@ -2442,7 +2460,7 @@ if (process.argv[2] === 'crawl') {
     index.forEach((e) => { if (!e.poster && e.omdbPoster) e.poster = e.omdbPoster; });
     // Wikidata (free, no key): the world's film index from national archives; gives the TMDB / IMDb id under
     // another spelling, or a free picture. Up to 500 titles a run, each tried once a month.
-    {
+    if (process.env.EXTRA_POSTERS !== '0') {
       const month = 30 * 24 * 3600 * 1000, UA = { 'User-Agent': 'DhakaMovieAddon/1.0 (github.com/majed6222/isp-nuvio)' };
       const codes = {};
       const wj = async (u) => {
@@ -2510,7 +2528,7 @@ if (process.argv[2] === 'crawl') {
     }
     // Big free sources with no key, for titles still without a poster (each title tried once a month):
     // TVmaze (TV shows), AniList (anime), Wikipedia (the poster in the film's own article)
-    {
+    if (process.env.EXTRA_POSTERS !== '0') {
       const month = 30 * 24 * 3600 * 1000, UA = { 'User-Agent': 'DhakaMovieAddon/1.0 (github.com/majed6222/isp-nuvio)' };
       const bcodes = {};
       const ask = async (u, opt) => {

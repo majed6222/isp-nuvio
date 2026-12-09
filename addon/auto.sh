@@ -20,8 +20,15 @@ STATE="$HOME/.dhaka-auto-net"
 # only one update at a time (a folder as the lock; a lock older than 6 hours is stale)
 LOCKD="$HOME/.dhaka-auto.lockdir"
 if ! mkdir "$LOCKD" 2>/dev/null; then
-  [ -n "$(find "$LOCKD" -maxdepth 0 -mmin +360 2>/dev/null)" ] && rm -rf "$LOCKD" && mkdir "$LOCKD" 2>/dev/null || { echo "An update is already running. Progress: tail -f ~/dhaka-auto.log"; exit 0; }
+  # the lock holds the run's process number: if that process is gone (phone restarted, Termux killed), the lock is
+  # stale and is taken over at once; a lock older than 6 hours is taken over too
+  OLDPID=$(cat "$LOCKD/pid" 2>/dev/null)
+  if { [ -n "$OLDPID" ] && ! kill -0 "$OLDPID" 2>/dev/null; } || [ -n "$(find "$LOCKD" -maxdepth 0 -mmin +360 2>/dev/null)" ]; then
+    rm -rf "$LOCKD" && mkdir "$LOCKD" 2>/dev/null && TAKEN=1 && echo "$(date '+%Y-%m-%d %H:%M') old lock (pid ${OLDPID:-?}) was left by a stopped run: taken over" >> "$LOG"
+  fi
+  [ "$TAKEN" = 1 ] || { echo "An update is already running. Progress: tail -f ~/dhaka-auto.log"; exit 0; }
 fi
+echo $$ > "$LOCKD/pid"
 trap 'rm -rf "$LOCKD"' EXIT
 
 NET=$(curl -s -m 15 https://ipinfo.io/org 2>/dev/null | tr -d '\r\n')

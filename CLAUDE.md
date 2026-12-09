@@ -69,6 +69,13 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   fingerprints with "hashed":true). Nothing answering → other links marked ⚠. Unknown network → all links, each
   marked "not checked here". Responses are no-store. ADDON_STREAMS=plain = old behaviour. The plugin (1.5.x) still works but is optional.
 
+- Safety (2026-12-09): `node tests/run.js` = fake-server tests (crawl → cloud → pages, networks.json fingerprints,
+  come2speed block, addon network filter, plugin); the workflow runs them first and checks the new pages (valid JSON,
+  ≥1000 titles, unique ids) before committing; the cloud stops (exit 4) when the phone sends <60% of last titles
+  (FORCE=1 overrides). A title missing on a server that was read is kept until missing 3 runs in a row (e.missing).
+  auto.sh lock holds the pid (stale lock of a dead run is taken over). Plugin 1.5.2 checks files 16 at a time, up to 48.
+  EXTRA_POSTERS=0 skips Wikidata/TVmaze/AniList/Wikipedia (tests).
+
 ## Rules
 - Use only servers the owner gave or public BDIX lists; never bypass logins; public no-password users are ok;
   come2speed.com is blocked in code (DENY_HOSTS in dhaka-addon.js: every request, redirect and saved title).
