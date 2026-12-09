@@ -1,45 +1,18 @@
-Run: 2026-12-09 12:58   Network: First n Fast IT Ltd   Took: 16 minutes (started 12:42)
+Run: 2026-12-09 16:53   Network: TM International Bangladesh Ltd.Internet service Provider,Gulshan-1,Dhaka-1212   Took: 15 minutes (started 16:38)
 Dhaka Movie: not reachable on this network. Its titles from last time are kept.
-Taltola FTP movies: 18373 titles
-Reading Taltola FTP series folders...
-Found 300 more server addresses through links on server pages.
-Answering here: 1876 of 2529. Open folder listings with videos: 3 (beaconlink.net, amaderftp.net/hindi, amaderftp.net/bangla)
+Taltola FTP: not reachable on this network (Emby ECONNREFUSED). Its titles from last time are kept.
+Answering here: 35 of 6358. Open folder listings with videos: 0
 Emby / Jellyfin servers with a public user: 0
-Movie websites to read: 12 (Circle Network, Mathanosto, Smile It & Broadband Service, tv.linktech.net.bd, abistation.net, sunplex.net/streaming, 103.203.93.2/login, 103.225.94.27/mediaserver, iftp.cc, flixhub.net/watch/movie/dc, apps.sunplex.net, quetelbd.net/media)
-Reading amaderftp.net/hindi ...
-amaderftp.net/hindi: 1172 titles
-Reading amaderftp.net/bangla ...
-amaderftp.net/bangla: 0 titles
+Movie websites to read: 2 (103.203.93.2/login, 103.225.94.27/mediaserver)
+Reading website 103.203.93.2/login ...
+103.203.93.2/login: 8 pages, 0 video links, 0 titles
 Reading website 103.225.94.27/mediaserver ...
   103.225.94.27/mediaserver: 100 pages, 1 video links
   103.225.94.27/mediaserver: 200 pages, 3 video links
-103.225.94.27/mediaserver: 232 pages, 3 video links, 3 titles (stopped: time limit)
-Reading website iftp.cc ...
-iftp.cc: 1 pages, 0 video links, 0 titles
-Reading website flixhub.net/watch/movie/dc ...
-  flixhub.net/watch/movie/dc (flixhub): 2109 titles listed
-flixhub.net/watch/movie/dc: 2109 titles on the site, 0 new read, 2037 from last time (155 pages)
-Reading website apps.sunplex.net ...
-apps.sunplex.net: 4 pages, 0 video links, 0 titles
-Reading website quetelbd.net/media ...
-quetelbd.net/media: 30 pages, 0 video links, 0 titles
-Reading website Circle Network ...
-Circle Network: 1 pages, 0 video links, 0 titles
-Reading website Mathanosto ...
-Mathanosto: 2 pages, 0 video links, 0 titles
-Reading website Smile It & Broadband Service ...
-Smile It & Broadband Service: 27 pages, 0 video links, 0 titles
-Reading website tv.linktech.net.bd ...
-tv.linktech.net.bd: 5 pages, 2 video links, 1 titles
-Reading website abistation.net ...
-abistation.net: 2 pages, 0 video links, 0 titles
-Reading website sunplex.net/streaming ...
-  sunplex.net/streaming: 100 pages, 45 video links
-  sunplex.net/streaming: 200 pages, 86 video links
-sunplex.net/streaming: 289 pages, 86 video links, 86 titles (stopped: time limit)
-Problem while reading: fetch failed
-Titles in list: 79281. New since last time: 1174
+103.225.94.27/mediaserver: 224 pages, 3 video links, 3 titles (stopped: time limit)
+Problem while reading: Emby ECONNREFUSED
+Titles in list: 79281. New since last time: 0
 File lists read for 400 titles.
 Packed 79281 titles (16 MB). Uploading...
 Uploaded. GitHub now makes the posters and pages (about 10-30 minutes).
-===== finished (code 0) 12:57
+===== finished (code 0) 16:53
