@@ -400,7 +400,6 @@ http://citynetbd.com  # Citynet
 http://cloudone.com.bd  # Cloudone Internet
 http://cnc.net.bd  # C&C Communication
 http://cns.net.bd  # Crescent Network Service
-http://come2speed.com  # Speed Tech Online (Timenai)
 http://content2.binodonmela.net  # Amberit
 http://crazyctg.com  # Crazy CTG
 http://creativait.net  # Creativait Net
@@ -764,7 +763,6 @@ http://www.chillbd.net  # Unified Core Internet
 http://www.cinebioscope.com  # Cine Bioscope
 http://www.cinehub24.com  # Link3 Internet
 http://www.colbd.com  # Chittagong Online Limited
-http://www.come2speed.com  # Speed Tech Online
 http://www.crazyhd.com
 http://www.ctgflix.com  # CTG Flix
 http://www.ctghall.com  # CTG Hall

@@ -78,15 +78,38 @@ function lastSeg(u) { return safeDecode(u.split('?')[0].split('/').filter(Boolea
 
 // every request has a hard time limit that also covers reading the answer: a server that sends the start of
 // an answer and then stops sending used to make the whole run wait forever
+// hosts this project must never contact (owner's rule): exact host or any subdomain of it.
+// Checked on EVERY request (redirects too) and on every saved title, so a list or a link cannot bring them back.
+const DENY_HOSTS = ['come2speed.com'];
+const deniedHost = (u) => {
+  let h = ''; try { h = new URL(String(u)).hostname.toLowerCase().replace(/\.$/, ''); } catch (e) { return false; }
+  return DENY_HOSTS.some((d) => h === d || h.endsWith('.' + d));
+};
 const _fetch = global.fetch;
-global.fetch = (url, opt) => {
+global.fetch = async (url, opt) => {
   opt = opt || {};
+  if (deniedHost(url)) throw new Error('blocked host');
+  if (opt.redirect === undefined) {
+    // follow redirects by hand so a redirect to a blocked host is refused too
+    let u = String(url);
+    for (let hop = 0; hop < 5; hop++) {
+      const r = await guardedFetch(u, Object.assign({}, opt, { redirect: 'manual' }));
+      const loc = r.status >= 300 && r.status < 400 && r.headers.get('location');
+      if (!loc) return r;
+      u = new URL(loc, u).href;
+      if (deniedHost(u)) throw new Error('blocked host');
+    }
+    throw new Error('too many redirects');
+  }
+  return guardedFetch(url, opt);
+};
+function guardedFetch(url, opt) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), opt.hardMs || 120000);
   if (t.unref) t.unref();
   if (opt.signal) { if (opt.signal.aborted) ctl.abort(); else opt.signal.addEventListener('abort', () => ctl.abort(), { once: true }); }
   return _fetch(url, Object.assign({}, opt, { signal: ctl.signal }));
-};
+}
 async function getText(url) {
   for (let i = 0; i < 2; i++) {
     try {
@@ -619,7 +642,7 @@ async function scanBdix() {
   const skipHost = [CFG.base, FS10.files, FS10.emby, 'http://dhakamovie.com/', 'http://www.dhakamovie.com/'].map((u) => { try { return new URL(u).host; } catch (e) { return ''; } });
   // servers found through links on other servers' pages last time are checked again too
   Object.keys(known).forEach((u) => { if (known[u].from) urls.push(u); });
-  urls = Array.from(new Set(urls.map((u) => u.split('#')[0]).filter((u) => { try { return skipHost.indexOf(new URL(u).host) < 0; } catch (e) { return false; } })));
+  urls = Array.from(new Set(urls.map((u) => u.split('#')[0]).filter((u) => { if (deniedHost(u)) return false; try { return skipHost.indexOf(new URL(u).host) < 0; } catch (e) { return false; } })));
   const queued = new Set(urls.map((u) => u.replace(/\/$/, '').toLowerCase()));
   let discovered = 0;
   if (!urls.length) { console.log('BDIX list not found (' + (BDIX_LIST || 'addon/bdix-list.txt') + '), skipped.'); return []; }
@@ -1408,7 +1431,7 @@ function loadIndex() {
   loadAudio();
   try {
     const j = JSON.parse(fs.readFileSync(CFG.indexFile, 'utf8'));
-    index = j.items || []; byId = {};
+    index = (j.items || []).filter((e) => !deniedHost(e.url)); byId = {};
     const moved = {};
     index.forEach((e) => { const nid = enc(e.url); if (nid !== e.id) moved[e.id] = nid; e.id = nid; byId[e.id] = e; });
     if (Object.keys(moved).length) index.forEach((e) => {
@@ -2361,7 +2384,7 @@ if (process.argv[2] === 'crawl') {
   fs.writeFileSync(path.join(dir, 'dhaka-bdix.json'), JSON.stringify(pack.bdix || {}));
   fs.writeFileSync(path.join(dir, 'dhaka-fixes.json'), JSON.stringify(pack.fixes || {}));
   audioMap = pack.audio || {};
-  index = pack.items || []; byId = {};
+  index = (pack.items || []).filter((e) => !deniedHost(e.url)); byId = {};
   index.forEach((e) => {
     e.id = enc(e.url);
     const o = old[e.id];

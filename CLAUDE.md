@@ -70,6 +70,7 @@ push to GitHub yourself, and keep anything they must do to a single short step.
 
 ## Rules
 - Use only servers the owner gave or public BDIX lists; never bypass logins; public no-password users are ok;
+  come2speed.com is blocked in code (DENY_HOSTS in dhaka-addon.js: every request, redirect and saved title).
   never commit passwords. come2speed.com exposes private files — never read it.
 - Test with mock servers (Node http) before pushing; the real servers cannot be reached from the cloud.
 - Commit with the attribution lines from the session; push with `git -c push.negotiate=true push`.
