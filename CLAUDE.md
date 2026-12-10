@@ -99,4 +99,7 @@ and `research/README.md` (Janala + AsiaFun findings).
 - OXOO reader (2026-12-11, siteKind 'oxoo'): jatrapala.com web pages (REST api answers 403 without the app's key —
   not used). Lists /movies.html + /tv-series.html and their page links, opens /watch/<slug>.html, takes the player's
   video links; episodes from links on the watch page. Paid items show no video and are skipped. jatrapala is read
-  first every run (FIRST_SITES). status/site-samples.txt v2 = the useful lines of its list/watch/episode pages.
+  first every run (FIRST_SITES; added even when the scan missed it: FIRST_SITE_URLS; its time is not counted in
+  SITES_MIN). Lists come from sitemap.xml + POST filter_movies/<page>, filter_tvseries/<page> (sample in api-samples);
+  player = OvooVideojs.mount({"source":"…/playlist.m3u8"}) on jatrapala.com:8083 (hlsName = folder name). 10 min per run,
+  half for listing. status/site-samples.txt v2 = the useful lines of its list/watch/episode pages.

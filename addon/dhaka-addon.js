@@ -869,6 +869,13 @@ function pageLinks(html, base) {
   }
   return out;
 }
+// file name of a video address; for HLS (".../Movie (2026) 1080p.mp4/playlist.m3u8") the folder part is the name
+function hlsName(v) {
+  const parts = String(v).split('?')[0].split('/').map((x) => safeDecode(x));
+  let f = parts.pop();
+  if (/^(playlist|index|master|chunklist)[^/]*\.m3u8$/i.test(f) && parts.length) f = parts.pop();
+  return f;
+}
 function videosIn(html, base) {
   const out = new Set();
   (String(html).match(VIDEO_URL) || []).forEach((v) => out.add(v.replace(/\\\//g, '/').replace(/\\u0026/g, '&')));
@@ -892,7 +899,8 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   const base = (first.url || srv.url);
   const extra = { src: srv.key, srcLabel: srv.label };
   const maxNew = parseInt(process.env.SITE_NEW || '1500', 10);
-  const until = Date.now() + parseInt(process.env.SITE_MAX_MIN || '5', 10) * 60000;
+  const until = Date.now() + parseInt(process.env.SITE_MAX_MIN || (kind === 'oxoo' ? '10' : '5'), 10) * 60000;
+  const listUntil = kind === 'oxoo' ? Date.now() + (until - Date.now()) / 2 : until;   // oxoo: half the time for listing, half for the new titles' players
   const items = new Map();      // ref -> { ref, title, year, type, cat }
   let opened = 0, reused = 0, fresh = 0;
   const idFor = (ref) => origin + '/#' + kind + '=' + encodeURIComponent(ref);
@@ -940,19 +948,61 @@ async function crawlSiteKind(kind, srv, add, known, first) {
         let title = (l.alt || l.text || '').replace(/\b(FHD|HD|4K|CAM|Watch Now|Play)\b/gi, '').replace(/\s+/g, ' ').trim();
         if (!title || title.length > 150) title = fromSlug.replace(/\b(19|20)\d{2}\b/, '').trim();
         const year = (slug.match(/-((?:19|20)\d{2})(?:-|$)/) || l.text.match(/\b(19|20)\d{2}\b/) || [])[1] || '';
-        const t2 = type || (/-(series|tv-series|web-series|drama)$/i.test(slug) ? 'series' : 'movie');
+        const t2 = type || (/-movie$/i.test(slug) ? 'movie' : /-(series|tv-series|web-series|drama|season-\d+)$/i.test(slug) ? 'series' : 'movie');
         items.set(ref, { ref, slug, title, year: year.length === 4 ? year : '', type: t2, cat });
         n++;
       });
       return n;
     };
-    grab(first.txt, '', '');
+    // links also inside script / JSON text (escaped slashes)
+    const grabRaw = (txt, cat, type) => {
+      const t = String(txt || '').replace(/\\\//g, '/');
+      const re = /(?:https?:\/\/[^"'\s<>]+)?\/watch\/([a-z0-9][a-z0-9-]*)\.html/gi; let m, n = 0;
+      const pseudo = [];
+      while ((m = re.exec(t))) pseudo.push('<a href="' + origin + '/watch/' + m[1] + '.html"></a>');
+      if (pseudo.length) n = grab(pseudo.join(''), cat, type);
+      return n + grab(t, cat, type);
+    };
+    grabRaw(first.txt, '', '');
+    // 1) sitemap (OVOO makes one)
+    const smQueue = [origin + '/sitemap.xml'], smSeen = new Set();
+    while (smQueue.length && smSeen.size < 30 && Date.now() < listUntil) {
+      const su = smQueue.shift(); if (smSeen.has(su)) continue; smSeen.add(su);
+      const r = await peekUrl(su, 15000); opened++;
+      if (!r || !r.txt || r.status >= 400) continue;
+      const locs = (r.txt.match(/<loc>\s*([^<\s]+)\s*<\/loc>/gi) || []).map((x) => x.replace(/<\/?loc>/gi, '').trim());
+      locs.filter((l) => /\.xml(\?|$)/i.test(l)).forEach((l) => { try { if (new URL(l).host === new URL(origin).host) smQueue.push(l); } catch (e) {} });
+      grabRaw(locs.filter((l) => /\/watch\//i.test(l)).map((l) => '<a href="' + l + '"></a>').join(''), '', '');
+    }
+    if (items.size) console.log('  ' + srv.label + ': ' + items.size + ' titles in its sitemap');
+    // 2) the list pages' own data requests (filter_movies/<page>, filter_tvseries/<page>)
+    const filters = [];
+    for (const [sp, cat, type] of [['/movies.html', 'Movies', 'movie'], ['/tv-series.html', 'TV Series', 'series']]) {
+      const r = sp === '/movies.html' && /movies\.html/.test(first.url || '') ? first : await peekUrl(origin + sp, 10000); opened++;
+      const fu = r && (r.txt.match(/url:\s*["']([^"']*filter_[a-z]+\/)["']\s*\+\s*page/i) || [])[1];
+      if (r) grabRaw(r.txt, cat, type);
+      if (fu) filters.push([new URL(fu, origin + '/').href, cat, type]);
+    }
+    for (const [fu, cat, type] of filters) {
+      let empty = 0;
+      for (let p = 1; p <= 2000 && Date.now() < listUntil && empty < 2; p++) {
+        let txt = '';
+        try {
+          const body = 'action=fetch_data&minimum_rating=0&maximum_rating=10&category=&country=&language=&sort=&page=' + p;
+          const r = await fetch(fu + p, { method: 'POST', headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' }, body, signal: AbortSignal.timeout(12000) });
+          txt = await r.text();
+        } catch (e) {}
+        opened++;
+        if (p === 1) apiSample(srv.label, fu + '1', txt);
+        if (!grabRaw(txt, cat, type)) empty++; else empty = 0;
+      }
+    }
     const sections = [[origin + '/movies.html', 'Movies', 'movie'], [origin + '/tv-series.html', 'TV Series', 'series']];
     for (const [u, cat, type] of sections) {
       // walk the section's own page links (page numbers), however the site writes them
       const seen = new Set([u]), queue = [u];
       const sec = u.replace(/\.html$/, '');
-      while (queue.length && Date.now() < until && seen.size <= 800) {
+      while (queue.length && Date.now() < listUntil && seen.size <= 800) {
         const pu = queue.shift();
         const r = await peekUrl(pu, 10000); opened++;
         if (!r || !r.txt) continue;
@@ -1043,12 +1093,15 @@ async function crawlSiteKind(kind, srv, add, known, first) {
         } else if (kind === 'oxoo') {
           const r = await peekUrl(it.ref, 10000); opened++;
           const html = (r && r.txt) || '';
-          const vids = videosIn(html, it.ref);
+          const ovoo = (t, b) => { const out = []; const re = /"(?:source|src|file)"\s*:\s*"((?:[^"\\]|\\.)*)"/g; let m; while ((m = re.exec(t))) { try { const v = JSON.parse('"' + m[1] + '"'); if (/^https?:\/\/|^\//.test(v) && /\.(m3u8|mp4|mkv|webm|m4v)(\?|$)|\/download\//i.test(v)) out.push(new URL(v.replace(/ /g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29'), b).href); } catch (e) {} } return out; };
+          const both = (t, b) => Array.from(new Set(ovoo(t, b).concat(videosIn(t, b))));
+          const vids = both(html, it.ref);
           // series: episode links on the page (same page with a key / episode in its address, or episode pages)
           const epLinks = new Map();
           pageLinks(html, it.ref).forEach((l) => {
             const h = l.href.split('#')[0];
             if (h.indexOf(origin) !== 0 || h === it.ref) return;
+            if (/^server\s*#?\s*\d+$/i.test(String(l.text).trim()) && it.type === 'movie') return;   // other servers of the same movie
             if (h.indexOf(it.ref + '?') === 0 || (/\/watch\//i.test(h) && h.indexOf('/watch/' + it.slug) >= 0 && h !== it.ref) || /episode/i.test(l.text) && /\/watch\//.test(h)) epLinks.set(h, l.text);
           });
           if (epLinks.size) {
@@ -1059,16 +1112,16 @@ async function crawlSiteKind(kind, srv, add, known, first) {
               const en = Number((text.match(/(?:E|Ep|Episode)\s*-?\s*0*(\d+)/i) || [])[1] || q.get('ep') || q.get('episode')) || 0;
               if (se) season = Number(se);
               const pr = await peekUrl(h, 10000); opened++;
-              const pv = videosIn((pr && pr.txt) || '', h);
+              const pv = both((pr && pr.txt) || '', h);
               if (!pv[0]) continue;
-              const f = safeDecode(pv[0].split('?')[0].split('/').pop());
+              const f = hlsName(pv[0]);
               const pe = parseEpisode(f, pv[0]);
               const e2 = en || pe.episode;
               if (e2 != null) eps.push({ file: f, url: pv[0], season: Number(q.get('season')) || pe.season || season, episode: e2 });
             }
           }
-          if (!eps.length && vids.length > 1 && it.type === 'series') vids.forEach((v) => { const f = safeDecode(v.split('?')[0].split('/').pop()); const pe = parseEpisode(f, v); if (pe.episode != null) eps.push({ file: f, url: v, season: pe.season || 1, episode: pe.episode }); });
-          if (!eps.length) files = vids.filter((v) => !/trailer|youtube/i.test(v)).map((v) => ({ file: safeDecode(v.split('?')[0].split('/').pop()), url: v }));
+          if (!eps.length && vids.length > 1 && it.type === 'series') vids.forEach((v) => { const f = hlsName(v); const pe = parseEpisode(f, v); if (pe.episode != null) eps.push({ file: f, url: v, season: pe.season || 1, episode: pe.episode }); });
+          if (!eps.length) files = vids.filter((v) => !/trailer|youtube/i.test(v)).map((v) => ({ file: hlsName(v), url: v }));
         } else if (kind === 'cms') {
           const r = await peekUrl(it.ref, 10000); opened++;
           const html = (r && r.txt) || '';
@@ -1502,10 +1555,16 @@ async function buildIndex(incremental, skipPosters) {
       // the owner's favourite sites are read every run, before the others take turns
       const FIRST_SITES = /jatrapala\.com/i;
       ordered = ordered.filter((x) => FIRST_SITES.test(x.url)).concat(ordered.filter((x) => !FIRST_SITES.test(x.url)));
-      const sitesUntil = Date.now() + parseInt(process.env.SITES_MIN || '6', 10) * 60000;
+      // read even when the scan missed it this time (it was unreachable before the local DNS fix)
+      (process.env.FIRST_SITE_URLS || 'http://jatrapala.com/').split(',').map((x) => x.trim()).filter(Boolean).forEach((u) => {
+        let o; try { o = new URL(u).origin; } catch (e) { return; }
+        if (!ordered.some((x) => { try { return new URL(x.url).host === new URL(o).host; } catch (e) { return false; } })) ordered.unshift({ kind: 'site', url: u, key: keyOf(o), label: hostLabel(u) });
+      });
+      let sitesUntil = Infinity;
       let readSites = 0;
       for (const srv of fast.concat(ordered)) {
         if (srv.kind === 'site') {
+          if (sitesUntil === Infinity && !FIRST_SITES.test(srv.url)) sitesUntil = Date.now() + parseInt(process.env.SITES_MIN || '6', 10) * 60000;
           if (Date.now() > sitesUntil) { console.log('Websites: time for this run used up; ' + (ordered.length - readSites) + ' left for the next runs.'); break; }
           readSites++;
           try { fs.writeFileSync(turnFile, String(turn + readSites)); } catch (e) {}

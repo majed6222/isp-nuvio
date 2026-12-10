@@ -17,12 +17,12 @@ setTimeout(async () => {
     fs.mkdirSync(path.join(TMP, 'repo'));
     const phone = node(['-r', path.join(__dirname, 'stub-tmdb.js'), path.join(ROOT, 'addon/dhaka-addon.js'), 'crawl', path.join(TMP, 'repo'), 'nopush'], {
       DHAKA_NET: 'AS64000 Test ISP', BASE: 'http://127.0.0.1:7791/dm/', FS10_FILES: 'http://127.0.0.1:7791/fs/FILE--SERVER/',
-      FS10_EMBY: 'http://127.0.0.1:7791/emby', BDIX_LIST: path.join(__dirname, 'bdix-list.txt'), INDEX_FILE: path.join(TMP, 'phone/dhaka-index.json') });
+      FS10_EMBY: 'http://127.0.0.1:7791/emby', BDIX_LIST: path.join(__dirname, 'bdix-list.txt'), INDEX_FILE: path.join(TMP, 'phone/dhaka-index.json'), FIRST_SITE_URLS: 'http://127.0.0.7:7791/' });
     check('phone crawl finishes', () => assert.strictEqual(phone.status, 0, phone.stdout.slice(-400) + phone.stderr.slice(-400)));
     if (process.env.DEBUG) console.log(phone.stdout);
     const titles = +((phone.stdout.match(/Titles in list: (\d+)/) || [])[1] || 0);
     check('phone crawl finds the test titles (>= 10)', () => assert.ok(titles >= 10, 'found ' + titles));
-    check('OXOO site (jatrapala type): free titles read, paid one skipped', () => assert.ok(/Oxoo test: 4 titles on the site, 3 new read/.test(phone.stdout), (phone.stdout.match(/Oxoo test.*/g) || []).join(' | ')));
+    check('OXOO site (jatrapala type): free titles read, paid one skipped', () => assert.ok(/: 5 titles on the site, 4 new read/.test(phone.stdout), (phone.stdout.match(/.*(127\.0\.0\.7|oxoo).*/gi) || []).join(' | ')));
     check('bundle written', () => assert.ok(fs.existsSync(path.join(TMP, 'repo/data/crawl.json.gz'))));
     check('networks.json keeps fingerprints, not addresses', () => {
       const n = JSON.parse(fs.readFileSync(path.join(TMP, 'repo/data/networks.json'), 'utf8'))['AS64000 Test ISP'];

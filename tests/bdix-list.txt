@@ -4,4 +4,3 @@ http://localhost:7791/bx/ftpdata/English%20Movies/
 http://localhost:7791/bx/ftpdata/
 http://localhost:7791/jf/
 http://localhost:7791/site/
-http://127.0.0.7:7791/  # Oxoo test

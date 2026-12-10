@@ -25,14 +25,21 @@ http.createServer((req,res)=>{
    if(u==='/api/v2/movies')return res.end(JSON.stringify(qs.get('page')==='1'?{data:[{id:101,title:'Avengers Endgame',year:2019,tmdb_id:299534},{id:102,title:'Hotel Rwanda',year:2004}]}:{data:[]}));
    if(u==='/api/v2/series')return res.end(JSON.stringify({data:[]}));
    return res.end('VIDEO');}
- if(host.startsWith('127.0.0.7')){ // oxoo (jatrapala-like)
-   if(u==='/')return H('<script src="/assets/player/js/ovoo-videojs.js"></script><a href="/movies.html">Movies</a><a href="/tv-series.html">Series</a><a href="/watch/broken-arrow-1996-movie.html">Broken Arrow</a>');
-   if(u==='/movies.html')return H(qs.get('page')==='2'?'<a href="/watch/hotel-rwanda-2004-movie.html"><img alt="Hotel Rwanda"></a>':'<a href="/watch/broken-arrow-1996-movie.html"><img alt="Broken Arrow"></a><a href="/watch/paid-one-2025-movie.html"><img alt="Paid One"></a><a href="/movies.html?page=2">2</a>');
-   if(u==='/tv-series.html')return H('<a href="/watch/show-b-2021.html"><img alt="Show B"></a>');
-   if(u==='/watch/broken-arrow-1996-movie.html')return H('<video id="p"><source src="http://127.0.0.7:7791/v/Broken.Arrow.1996.720p.mp4" type="video/mp4"></video>');
-   if(u==='/watch/hotel-rwanda-2004-movie.html')return H('<script>var sources=[{file:"http://127.0.0.7:7791/v/Hotel.Rwanda.2004.mkv"}]</script>');
+ if(host.startsWith('127.0.0.7')){ // oxoo (jatrapala-like): lists come from filter_movies/<page> (POST), sitemap, player JSON
+   const O='http://127.0.0.7:7791';
+   if(u==='/')return H('<script src="/assets/player/js/ovoo-videojs.js"></script><a href="'+O+'/movies.html">Movies</a><a href="'+O+'/tv-series.html">Series</a><a href="'+O+'/watch/broken-arrow-1996-movie.html">Broken Arrow</a>');
+   if(u==='/sitemap.xml'){res.setHeader('Content-Type','text/xml');return res.end('<urlset><url><loc>'+O+'/watch/zz-sitemap-only-2020-movie.html</loc></url></urlset>');}
+   if(u==='/movies.html')return H('<script>function filter_data(page){$.ajax({url: "'+O+'/filter_movies/" + page,})}</script>');
+   if(u==='/tv-series.html')return H('<script>url: "'+O+'/filter_tvseries/" + page,</script>');
+   if(u.startsWith('/filter_movies/')){const pg=u.split('/').pop();res.setHeader('Content-Type','application/json');
+     return res.end(JSON.stringify(req.method!=='POST'?{}:pg==='1'?{product_list:'<a href="'+O+'/watch/broken-arrow-1996-movie.html"><img alt="Broken Arrow"></a><a href="'+O+'/watch/paid-one-2025-movie.html"><img alt="Paid One"></a>'}:pg==='2'?{product_list:'<a href="'+O+'/watch/hotel-rwanda-2004-movie.html"><img alt="Hotel Rwanda"></a>'}:{product_list:''}));}
+   if(u.startsWith('/filter_tvseries/')){const pg=u.split('/').pop();res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(pg==='1'?{product_list:'<a href="'+O+'/watch/show-b-2021.html"><img alt="Show B"></a>'}:{}));}
+   const mount=(src)=>'<video id="play"></video><script>window.OvooVideojs && window.OvooVideojs.mount({"id":"play","source":'+JSON.stringify(src).replace(/\//g,'\\/')+',"live":false})</script>';
+   if(u==='/watch/broken-arrow-1996-movie.html')return H(mount(O+'/download/Broken%20Arrow%20(1996)/Broken%20Arrow%20(1996)%20720p.mp4/playlist.m3u8')+'<a href="'+O+'/watch/broken-arrow-1996-movie.html?key=abc" class="btn">Server#1</a>');
+   if(u==='/watch/zz-sitemap-only-2020-movie.html')return H(mount(O+'/download/Zz.Sitemap.Only.2020.mp4/playlist.m3u8'));
+   if(u==='/watch/hotel-rwanda-2004-movie.html')return H('<script>var sources=[{file:"'+O+'/v/Hotel.Rwanda.2004.mkv"}]</script>');
    if(u==='/watch/paid-one-2025-movie.html')return H('<div>Oxoo Prime: subscribe to watch</div>');
-   if(u==='/watch/show-b-2021.html')return H(qs.get('ep')==='2'?'<source src="http://127.0.0.7:7791/v/Show.B.S01E02.mp4">':'<source src="http://127.0.0.7:7791/v/Show.B.S01E01.mp4"><a href="/watch/show-b-2021.html?ep=1">Episode 1</a><a href="/watch/show-b-2021.html?ep=2">Episode 2</a>');
+   if(u==='/watch/show-b-2021.html')return H(qs.get('ep')==='2'?mount(O+'/v/Show.B.S01E02.mp4/playlist.m3u8'):mount(O+'/v/Show.B.S01E01.mp4/playlist.m3u8')+'<a href="'+O+'/watch/show-b-2021.html?key=k1&ep=1">Episode 1</a><a href="'+O+'/watch/show-b-2021.html?key=k1&ep=2">Episode 2</a>');
    return res.end('VIDEO');}
  if(host.startsWith('127.0.0.3')){ // flixhub
    if(u==='/')return H('<a href="/movies">Movies</a><a href="/tv-shows">TV Series</a><a href="/watch/movie/avengers-endgame-2019"><img alt="Avengers Endgame"> 2019 FHD</a>');
