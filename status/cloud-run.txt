@@ -1,21 +1,16 @@
-Titles from the phone: 80696, known from last time: 79181
-  posters: 200 / 1538
-  posters: 400 / 1538
-  posters: 600 / 1538
-  posters: 800 / 1538
-  posters: 1000 / 1538
-  posters: 1200 / 1538
-  posters: 1400 / 1538
+Titles from the phone: 99774, known from last time: 80696
+  posters: 200 / 401
+  posters: 400 / 401
 Looking again for posters and details of 17 titles...
 Found 4 more.
-OMDb: looked for 62 titles without a poster, found 13. (used today: 703 of 1000)
+OMDb: looked for 98 titles without a poster, found 19. (used today: 873 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 4 (Wikidata answered 52 searches, same name found for 9; answers: {"200":61,"429":47}).
-More posters: TVmaze 1, AniList 0, Wikipedia 1 (Wikipedia same name 5; answers {"tvmaze200":1,"wikipedia200":100,"wikipedia429":49}).
-  Wikipedia sample: How to -> How to Rob a Bank (2026 film) [American film by David Leitch] +pic ; Goofy (film series) [American animated short film series] +pic
-  Wikipedia sample:  -> Film [Visual art consisting of moving images] +pic ; List of highest-grossing films [] +pic
-  Wikipedia sample: Doraemon the Movie: Nobita's Art World Tales -> Doraemon: Nobita's Art World Tales [2025 film by Yukiyo Teramoto] +pic ; Doraemon: Nobita's Dinosaur [1980 film by Hiroshi Fukutomi] +pic
-Details to fetch: 24
+Wikidata: looked for 500 titles without a poster, found 2 (Wikidata answered 53 searches, same name found for 7; answers: {"200":60,"429":50}).
+More posters: TVmaze 2, AniList 7, Wikipedia 2 (Wikipedia same name 12; answers {"tvmaze404":25,"tvmaze200":5,"anilist200":18,"wikipedia200":100,"wikipedia429":47}).
+  Wikipedia sample: 2 Crore Ki Shaadi -> Daadi Ki Shaadi [2026 Indian film by Ashish R. Mohan] +pic ; Chameli Ki Shaadi [1986 comedy film by Basu Chatterjee] +pic
+  Wikipedia sample: 8 Mile -> 8 Mile (film) [2002 film by Curtis Hanson] +pic ; The Green Mile (film) [1999 film by Frank Darabont] +pic
+  Wikipedia sample: 30 Il -> Sesham Mike-il Fathima [2023 Indian film by Manu C. Kumar] +pic ; Ferrari (2023 film) [2023 film directed by Michael Mann] +pic
+Details to fetch: 19
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 41218 titles (694 changed).
-Finished. 80696 titles written to docs
+Links for the Nuvio plugin: 41278 titles (9649 changed).
+Finished. 99774 titles written to docs
