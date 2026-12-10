@@ -133,3 +133,11 @@ into our own app (see `../APP-BLUEPRINT.md`), and what we must not copy.
 - Others named (VX Movie, Netfly, CinemaHQ, Cine Drop, sigmaplay, IPTV players) are piracy or IPTV apps: no sources taken.
 - Ideas to keep: auto next episode with countdown; several watch profiles each with its own Trakt;
   "My List"; hero banner + tabs like FlixQuest; Infuse-style library straight from network shares.
+
+## PordaX (pordax.pages.dev, checked 2026-12-10) and NetOut (netout.pages.dev)
+- PordaX: web aggregator for Hindi / Hindi-dubbed / Bangla movies, series, anime + "150+ live TV"; routes
+  /discover /library /livetv /app, detail pages under /vega/s14/detail?link=… (looks like the "Vega" scraper-app
+  style: links from public piracy sites); "we don't host any movies". Not added (not BDIX, unknown sources).
+  Ideas: language tags on cards (HI DUB, BN, MULTI, ORG Hindi, KO), Genre + Language filters, CTRL+K search,
+  Library page, Telegram community link, "Get Apps" page.
+- NetOut: Netflix look-alike flagged High Risk / phishing by scanners — avoid; no data taken.
