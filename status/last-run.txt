@@ -1,4 +1,26 @@
-Run: 2026-12-10 23:54   Network: Antaranga Dot Com Ltd   Took: 0 minutes (started 23:53)
-          throw new InvalidArgumentError("Argument dispatcher must implement dispatch");
-InvalidArgumentError: Argument dispatcher must implement dispatch
-===== finished (code 1) 23:54
+Run: 2026-12-11 00:26   Network: Antaranga Dot Com Ltd   Took: 17 minutes (started 00:09)
+Taltola FTP movies: 18373 titles
+Reading Taltola FTP series folders...
+Found 300 more server addresses through links on server pages.
+Answering here: 2768 of 3783. Open folder listings with videos: 5 (futurenet-bd.com, amaderftp.net/hindi, amaderftp.net/bangla, amaderftp.net/english, sunplex.net/requests/feed)
+Emby / Jellyfin servers with a public user: 1 (Ctgstream)
+Movie websites to read: 30 (Radisson Technologies (Flixhub), Khulna Plex, nagordola.live, Sbnetwork, Smile It & Broadband Service, Ectlink, Dit Net, Digital Dot Net (Ctgmovies), Active Multimedia, abistation.net, Extreme Net, dreamnetbd.com/SERVER/FTP_2.html ...)
+Reading amaderftp.net/hindi ...
+amaderftp.net/hindi: 2 titles
+Reading amaderftp.net/bangla ...
+amaderftp.net/bangla: 0 titles
+Reading amaderftp.net/english ...
+amaderftp.net/english: 1 titles
+Reading Ctgstream (Emby / Jellyfin) ...
+Ctgstream: 19075 titles
+Reading website Radisson Technologies (Flixhub) ...
+  Radisson Technologies (Flixhub) (flixhub): 2109 titles listed
+Radisson Technologies (Flixhub): 2109 titles on the site, 0 new read, 2037 from last time (166 pages)
+Reading website Khulna Plex ...
+  Khulna Plex: 100 pages, 32 video links
+Khulna Plex: 141 pages, 32 video links, 3 titles
+Titles in list: 99774. New since last time: 19078
+File lists read for 400 titles.
+Packed 99774 titles (20 MB). Uploading...
+Uploaded. GitHub now makes the posters and pages (about 10-30 minutes).
+===== finished (code 0) 00:26
