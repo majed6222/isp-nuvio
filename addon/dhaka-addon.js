@@ -964,6 +964,12 @@ async function crawlSiteKind(kind, srv, add, known, first) {
       return n + grab(t, cat, type);
     };
     grabRaw(first.txt, '', '');
+    // titles read on earlier runs stay, even when this run's listing does not reach them
+    if (known) Object.keys(known).forEach((kk) => {
+      const e = known[kk];
+      if (!e || srcOf(e) !== srv.key || String(e.url || '').indexOf(origin + '/#oxoo=') !== 0 || !((e.files && e.files.length) || (e.eps && e.eps.length))) return;
+      add(e.type, e.url, e.cat, false, null, () => Object.assign({}, extra, { name: e.name, year: e.year, files: e.files, eps: e.eps }));
+    });
     // 1) sitemap (OVOO makes one)
     const smQueue = [origin + '/sitemap.xml'], smSeen = new Set();
     while (smQueue.length && smSeen.size < 30 && Date.now() < listUntil) {
@@ -983,9 +989,18 @@ async function crawlSiteKind(kind, srv, add, known, first) {
       if (r) grabRaw(r.txt, cat, type);
       if (fu) filters.push([new URL(fu, origin + '/').href, cat, type]);
     }
-    for (const [fu, cat, type] of filters) {
-      let empty = 0;
-      for (let p = 1; p <= 2000 && Date.now() < listUntil && empty < 2; p++) {
+    // each list gets its share of the time; the newest pages first, then on from where the last run stopped
+    const curFile = path.join(path.dirname(CFG.indexFile), 'dhaka-oxoo-' + srv.key + '.json');
+    let cur = {}; try { cur = JSON.parse(fs.readFileSync(curFile, 'utf8')); } catch (e) {}
+    const t0 = Date.now(), share = (listUntil - t0) / Math.max(1, filters.length);
+    for (let fi = 0; fi < filters.length; fi++) {
+      const [fu, cat, type] = filters[fi];
+      const fUntil = t0 + share * (fi + 1);
+      let empty = 0, last = 0;
+      const pagesToRead = [1, 2, 3, 4, 5];
+      for (let p = Math.max(6, (cur[fu] || 0) + 1); p <= 3000; p++) pagesToRead.push(p);
+      for (const p of pagesToRead) {
+        if (Date.now() >= fUntil || empty >= 2) break;
         let txt = '';
         try {
           const body = 'action=fetch_data&minimum_rating=0&maximum_rating=10&category=&country=&language=&sort=&page=' + p;
@@ -994,9 +1009,11 @@ async function crawlSiteKind(kind, srv, add, known, first) {
         } catch (e) {}
         opened++;
         if (p === 1) apiSample(srv.label, fu + '1', txt);
-        if (!grabRaw(txt, cat, type)) empty++; else empty = 0;
+        if (!grabRaw(txt, cat, type)) empty++; else { empty = 0; last = p; }
       }
+      cur[fu] = empty >= 2 ? 0 : last;    // reached the end: start over next time
     }
+    try { fs.writeFileSync(curFile, JSON.stringify(cur)); } catch (e) {}
     const sections = [[origin + '/movies.html', 'Movies', 'movie'], [origin + '/tv-series.html', 'TV Series', 'series']];
     for (const [u, cat, type] of sections) {
       // walk the section's own page links (page numbers), however the site writes them
