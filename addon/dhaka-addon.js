@@ -2336,7 +2336,7 @@ if (process.argv[2] === 'crawl') {
     // samples of sites to write a reader for (owner's request): first part of each page, at most once a day
     try {
       const sf = path.join(repo, 'status', 'site-samples.txt');
-      const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000;
+      const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000 && !/fetch failed/.test(fs.readFileSync(sf, 'utf8'));
       if (!fresh1) {
         const pages = ['http://jatrapala.com/', 'http://jatrapala.com/movies.html', 'http://jatrapala.com/tv-series.html', 'http://jatrapala.com/movies',
           'http://jatrapala.com/rest-api/v130/config', 'http://jatrapala.com/rest-api/v130/home_content_for_android', 'http://jatrapala.com/rest-api/v130/movies?page=1'];
@@ -2347,7 +2347,13 @@ if (process.argv[2] === 'crawl') {
             const r = await fetch(u, { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
             const txt = await r.text(); clearTimeout(t);
             out += '\n===== ' + u + ' -> ' + r.status + ' ' + (r.headers.get('content-type') || '') + ' (' + txt.length + ' chars)\n' + txt.slice(0, 6000) + '\n';
-          } catch (err) { out += '\n===== ' + u + ' -> failed: ' + err.message + '\n'; }
+          } catch (err) { out += '\n===== ' + u + ' -> failed: ' + err.message + ' ' + ((err.cause && (err.cause.code || err.cause.message)) || '') + '\n'; }
+        }
+        // what the phone's DNS says for the name, and the same pages over https
+        try { const a = await require('dns').promises.lookup('jatrapala.com', { all: true }); out += '\nDNS jatrapala.com -> ' + JSON.stringify(a) + '\n'; } catch (err) { out += '\nDNS jatrapala.com -> failed: ' + (err.code || err.message) + '\n'; }
+        for (const u of ['https://jatrapala.com/', 'http://www.jatrapala.com/']) {
+          try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' } }); const txt = await r.text(); out += '\n===== ' + u + ' -> ' + r.status + ' (' + txt.length + ' chars)\n' + txt.slice(0, 3000) + '\n'; }
+          catch (err) { out += '\n===== ' + u + ' -> failed: ' + err.message + ' ' + ((err.cause && (err.cause.code || err.cause.message)) || '') + '\n'; }
         }
         fs.mkdirSync(path.dirname(sf), { recursive: true });
         fs.writeFileSync(sf, out);
