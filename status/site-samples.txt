@@ -1,0 +1,15 @@
+Samples 2026-12-10T15:00:13.241Z on AS132298 Antaranga Dot Com Ltd
+
+===== http://jatrapala.com/ -> failed: fetch failed
+
+===== http://jatrapala.com/movies.html -> failed: fetch failed
+
+===== http://jatrapala.com/tv-series.html -> failed: fetch failed
+
+===== http://jatrapala.com/movies -> failed: fetch failed
+
+===== http://jatrapala.com/rest-api/v130/config -> failed: fetch failed
+
+===== http://jatrapala.com/rest-api/v130/home_content_for_android -> failed: fetch failed
+
+===== http://jatrapala.com/rest-api/v130/movies?page=1 -> failed: fetch failed
