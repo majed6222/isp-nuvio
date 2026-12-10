@@ -1,14 +1,14 @@
-Titles from the phone: 77961, known from last time: 77961
-Looking again for posters and details of 6 titles...
+Titles from the phone: 79181, known from last time: 79181
+Looking again for posters and details of 9 titles...
 Found 4 more.
-OMDb: looked for 328 titles without a poster, found 0. OMDb said: Request limit reached! (used today: 252 of 1000)
+OMDb: looked for 450 titles without a poster, found 45. (used today: 640 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 56 searches, same name found for 2; answers: {"200":58,"429":44}).
-More posters: TVmaze 2, AniList 0, Wikipedia 5 (Wikipedia same name 12; answers {"tvmaze200":2,"wikipedia200":93,"wikipedia429":49}).
-  Wikipedia sample: www.TamilRockers -> Suhail Nayyar [Indian actor (born 1989)] +pic ; Trance (2020 film) [2020 Indian film directed by Anwar Rasheed] +pic
-  Wikipedia sample: www.TamilRockers -> TamilRockers [BitTorrent website] ; Trance (2020 film) [2020 Indian film directed by Anwar Rasheed] +pic
-  Wikipedia sample: Ying ging hing dai -> Stanley Fung [Hong Kong-Taiwanese actor and film director (1944–2025)] +pic ; List of Hong Kong films of 1960 []
+Wikidata: looked for 500 titles without a poster, found 1 (Wikidata answered 53 searches, same name found for 8; answers: {"200":60,"429":45}).
+More posters: TVmaze 1, AniList 0, Wikipedia 1 (Wikipedia same name 6; answers {"tvmaze200":1,"wikipedia429":50,"wikipedia200":100}).
+  Wikipedia sample: Vanvaas -> Utkarsh Sharma [Indian actor (born 1994)] +pic ; List of Hindi films of 2024 []
+  Wikipedia sample: Veer The Fighter -> Chandan K Anand [Indian television actor] ; Om Prakash Taneja [Indian Air Force officer]
+  Wikipedia sample: Waiting for Cecilia -> Cecilia Cheung [Hong Kong actress and singer (born 1980)] +pic ; Ferrari (2023 film) [2023 film directed by Michael Mann] +pic
 Details to fetch: 24
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 40807 titles (0 changed).
-Finished. 77961 titles written to docs
+Links for the Nuvio plugin: 41203 titles (12 changed).
+Finished. 79181 titles written to docs
