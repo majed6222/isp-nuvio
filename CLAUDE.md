@@ -91,3 +91,8 @@ push to GitHub yourself, and keep anything they must do to a single short step.
 ## Next big project
 See `APP-BLUEPRINT.md`: the owner's own movie app (Nuvio + Stremio + Cloudstream + Netflix + Janala in one),
 and `research/README.md` (Janala + AsiaFun findings).
+
+- Plugin 1.6.0 (2026-12-10): live search from the device on public BDIX sites (ideas from StreamBDIX, GPL — own code,
+  nothing copied): CircleFTP /api/posts, DFLIX /search, DhakaFlix h5ai search (172.16.50.14 movies, .12 series),
+  ICC FTP index.php psearch (movies), FTPBD + RoarZone Emby guest users. Only sites that answer are asked;
+  CONFIG.liveSites=false turns it off. Vercel addon cannot do this (cloud cannot reach BDIX) — the plugin must stay on.

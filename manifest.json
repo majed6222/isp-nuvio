@@ -1,12 +1,12 @@
 {
   "name": "#1 ISP Local Server",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "scrapers": [
     {
       "id": "isp-local",
       "name": "ISP Server",
       "description": "Links from Dhaka Movie, Taltola FTP and other BDIX servers - shows only the servers that answer on the network you are on",
-      "version": "1.5.2",
+      "version": "1.6.0",
       "author": "me",
       "supportedTypes": [
         "movie",

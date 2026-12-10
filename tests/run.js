@@ -57,6 +57,8 @@ setTimeout(async () => {
     // 5. plugin
     const pl = node([path.join(__dirname, 'plugin.js')]);
     check('plugin keeps only servers that answer', () => assert.strictEqual(pl.status, 0, pl.stdout + pl.stderr));
+    const pl2 = node([path.join(__dirname, 'plugin-live.js')]);
+    check('plugin live search (CircleFTP, DhakaFlix, FTPBD guest)', () => assert.strictEqual(pl2.status, 0, pl2.stdout + pl2.stderr));
   } catch (e) { failed++; console.log('FAIL ' + e.message); }
   mock.kill();
   fs.rmSync(TMP, { recursive: true, force: true });

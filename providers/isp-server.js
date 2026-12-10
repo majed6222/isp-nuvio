@@ -16,7 +16,8 @@ var CONFIG = {
   linksBase: 'https://majed6222.github.io/isp-nuvio/links/',
   // the same files through the Vercel addon, for networks where github.io or TMDB do not open
   mirrorBase: 'https://isp-nuvio-vercel.vercel.app/dm/',
-  explain: true,      // when no link can be shown, one line that says why
+  explain: true,
+  liveSites: true,    // search CircleFTP, DFLIX, DhakaFlix, ICC FTP, FTPBD, RoarZone live from the device      // when no link can be shown, one line that says why
   reachMs: 5000,          // how long to wait for a server to answer
   reachCacheMs: 180000,   // remember the answer for 3 minutes
   debug: false        // when nothing is found, show "ISP DEBUG" sources that say why
@@ -465,7 +466,7 @@ function loadServers() {
   }).then(function (j) { return (j && j.emby) || []; });
 }
 function embyCall(srv, path, token, body) {
-  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.5.2"' + (token ? ', Token="' + token + '"' : '');
+  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.6.0"' + (token ? ', Token="' + token + '"' : '');
   var p = fetch(srv.base + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth, 'Authorization': auth }, body: body ? JSON.stringify(body) : undefined })
     .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   return withTimeout(p, 5000, null);
@@ -525,6 +526,137 @@ function tmdbBasic(tid, mediaType) {
 // the same Emby item from the list file and from the live search: keep one
 function embyKey(u) { var m = String(u).match(/^(https?:\/\/[^\/]+).*\/Videos\/([^\/]+)\//i); return m ? (m[1] + '|' + m[2]).toLowerCase() : String(u); }
 
+// ---------- live search on well-known public BDIX sites (searched from the device, at the moment a title opens) ----------
+// Only sites that answer on this network are asked. Public guest users only (no passwords). Each site 5 s at most.
+var BUILTIN_EMBY = [
+  { name: 'FTPBD', base: 'http://media.ftpbd.net:8096/emby', user: 'BNET- -USER' },
+  { name: 'RoarZone', base: 'https://play.roarzone.info/emby', user: 'RoarZone_Guest' }
+];
+var VIDEO_EXT = /\.(mkv|mp4|avi|m4v|webm|ts)(\?|$)/i;
+function normName(t) { return String(t || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim(); }
+function sameTitle(a, b) { a = normName(a); b = normName(b); return !!a && !!b && (a === b || a.indexOf(b + ' ') === 0 || b.indexOf(a + ' ') === 0); }
+function epOf(text) {
+  var m = String(text).match(/S(?:eason)?\s*0*(\d+)\s*[ ._-]*E(?:p(?:isode)?)?\s*0*(\d+)/i);
+  if (m) return { s: +m[1], e: +m[2] };
+  m = String(text).match(/Episode[\s._-]*0*(\d+)/i);
+  return m ? { s: 0, e: +m[1] } : null;
+}
+function fileName(u) { try { return decodeURIComponent(String(u).split('?')[0].split('/').pop()); } catch (e) { return String(u).split('/').pop(); } }
+function linkOf(site, url, extra) {
+  var q = guessQuality(fileName(url) + ' ' + (extra || ''));
+  return { name: site + '\n' + [q].filter(Boolean).join(' \u00b7 '), title: fileName(url), url: url };
+}
+function getT(url, opt, ms) { return withTimeout(fetch(url, opt || { headers: { 'User-Agent': 'Mozilla/5.0' } }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }), ms || 5000, ''); }
+function abs(base, href) { try { return new URL(href, base).href; } catch (e) { return ''; } }
+
+// CircleFTP: public JSON list (/api/posts?searchTerm=…, /api/posts/<id>)
+function siteCircle(info, tv, season, episode) {
+  var api = 'http://new.circleftp.net:5000/api';
+  return getT(api + '/posts?searchTerm=' + encodeURIComponent(info.title) + '&order=desc').then(function (txt) {
+    var posts = []; try { posts = JSON.parse(txt).posts || []; } catch (e) {}
+    posts = posts.filter(function (p) { return (tv ? p.type === 'series' : p.type === 'singleVideo') && sameTitle(p.name || p.title, info.title) && (tv || !info.year || !p.year || Math.abs(parseInt(p.year, 10) - info.year) <= 1); }).slice(0, 3);
+    return Promise.all(posts.map(function (p) {
+      return getT(api + '/posts/' + p.id).then(function (t) {
+        var d = null; try { d = JSON.parse(t); } catch (e) {}
+        if (!d) return [];
+        if (!tv) return typeof d.content === 'string' && /^https?:/.test(d.content) ? [linkOf('CircleFTP', d.content, p.quality)] : [];
+        var out = [];
+        (Array.isArray(d.content) ? d.content : []).forEach(function (sn) {
+          if (parseInt(String(sn.seasonName || '').replace(/\D/g, ''), 10) !== Number(season)) return;
+          (sn.episodes || []).forEach(function (ep) { var x = epOf(ep.title); if (x && x.e === Number(episode) && ep.link) out.push(linkOf('CircleFTP', ep.link, p.quality)); });
+        });
+        return out;
+      });
+    })).then(function (l) { return [].concat.apply([], l); });
+  });
+}
+// DFLIX (Discovery FTP): site search, then the title's page (movies) or its file folder (series)
+function siteDflix(info, tv, season, episode) {
+  var base = 'https://movies.discoveryftp.net';
+  return getT(base + '/search', { method: 'POST', headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'term=' + encodeURIComponent(info.title) + '&types=' + (tv ? 's' : 'm') }).then(function (html) {
+    var hits = [], re = /href="(\/[ms]\/view\/\d+)"[\s\S]*?class="searchtitle"[^>]*>([^<]+)</gi, m;
+    while ((m = re.exec(html)) && hits.length < 3) if (sameTitle(m[2], info.title)) hits.push(base + m[1]);
+    return Promise.all(hits.map(function (u) {
+      return getT(u).then(function (page) {
+        var links = [], r2 = /href="([^"]+)"/gi, x;
+        if (!tv) {
+          while ((x = r2.exec(page))) if (VIDEO_EXT.test(x[1])) links.push(linkOf('DFLIX', abs(u, x[1])));
+          return links;
+        }
+        var cdn = (page.match(/href="(https?:\/\/cdn\d*\.discoveryftp\.net\/[^"]+\/)"/i) || [])[1];
+        if (!cdn) return [];
+        return getT(cdn).then(function (dir) {
+          var sre = new RegExp('href="([^"]*season[ %20._-]*0*' + Number(season) + '\\/)"', 'i');
+          var sf = (dir.match(sre) || [])[1];
+          return sf ? getT(abs(cdn, sf)).then(function (sd) {
+            var r3 = /href="([^"]+)"/gi, y, out = [];
+            while ((y = r3.exec(sd))) { if (!VIDEO_EXT.test(y[1])) continue; var e2 = epOf(fileName(y[1])); if (e2 && e2.e === Number(episode)) out.push(linkOf('DFLIX', abs(abs(cdn, sf), y[1]))); }
+            return out;
+          }) : [];
+        });
+      });
+    })).then(function (l) { return [].concat.apply([], l); });
+  });
+}
+// DhakaFlix (h5ai file servers): h5ai's own search
+function siteDhakaFlix(info, tv, season, episode) {
+  var srv = tv ? { url: 'http://172.16.50.12', name: 'DHAKA-FLIX-12' } : { url: 'http://172.16.50.14', name: 'DHAKA-FLIX-14' };
+  var body = JSON.stringify({ action: 'get', search: { href: '/' + srv.name + '/', pattern: info.title, ignorecase: true } });
+  return getT(srv.url + '/' + srv.name + '/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }).then(function (t) {
+    var items = []; try { items = JSON.parse(t).search || []; } catch (e) {}
+    var out = [];
+    items.forEach(function (it) {
+      var href = String(it.href || ''); if (!VIDEO_EXT.test(href)) return;
+      var path = (function () { try { return decodeURIComponent(href); } catch (e) { return href; } })();
+      if (normName(path).indexOf(normName(info.title)) < 0) return;
+      if (tv) { var x = epOf(fileName(href)); if (!x || x.e !== Number(episode) || (x.s && x.s !== Number(season))) return; }
+      else if (info.year && /\b(19|20)\d\d\b/.test(path) && path.indexOf(String(info.year)) < 0 && path.indexOf(String(info.year - 1)) < 0 && path.indexOf(String(info.year + 1)) < 0) return;
+      out.push(linkOf('DhakaFlix', srv.url + href));
+    });
+    return out.slice(0, 8);
+  });
+}
+// ICC FTP: the site's search form (with its page token), then the player page (movies)
+function siteIcc(info, tv) {
+  if (tv) return Promise.resolve([]);
+  var base = 'http://10.16.100.244';
+  return getT(base + '/advancedsrch.php?modal=1').then(function (pg) {
+    var token = (pg.match(/name="token" value="([^"]+)"/) || [])[1];
+    if (!token) return [];
+    return getT(base + '/index.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'token=' + encodeURIComponent(token) + '&psearch=' + encodeURIComponent(info.title) }).then(function (html) {
+      var ids = [], re = /play=(\d+)"[^>]*><img[^>]*alt="([^"]+)"/gi, m;
+      while ((m = re.exec(html)) && ids.length < 3) if (sameTitle(m[2], info.title)) ids.push(m[1]);
+      return Promise.all(ids.map(function (id) {
+        return getT(base + '/player.php?play=' + id).then(function (p) {
+          var out = [], r2 = /<source\s+src='([^']+)'/gi, x;
+          while ((x = r2.exec(p))) if (VIDEO_EXT.test(x[1])) out.push(linkOf('ICC FTP', abs(base, x[1])));
+          return out;
+        });
+      })).then(function (l) { return [].concat.apply([], l); });
+    });
+  });
+}
+var LIVE_SITES = [
+  { origin: 'http://new.circleftp.net:5000', probe: 'http://new.circleftp.net:5000/api/posts?searchTerm=a', fn: siteCircle },
+  { origin: 'https://movies.discoveryftp.net', probe: 'https://movies.discoveryftp.net/', fn: siteDflix },
+  { origin: 'http://172.16.50.14', probe: 'http://172.16.50.14/', fn: siteDhakaFlix },
+  { origin: 'http://10.16.100.244', probe: 'http://10.16.100.244/', fn: siteIcc }
+];
+function liveSites(tid, mediaType, season, episode) {
+  if (!CONFIG.liveSites) return Promise.resolve([]);
+  return tmdbBasic(tid, mediaType).then(function (info) {
+    if (!info) return [];
+    var tv = mediaType === 'tv';
+    var jobs = LIVE_SITES.map(function (s) {
+      var probe = tv && s.fn === siteDhakaFlix ? 'http://172.16.50.12/' : s.probe;
+      return reachable(originOf(probe), probe).then(function (ok) { return ok ? withTimeout(s.fn(info, tv, season, episode).catch(function () { return []; }), 9000, []) : []; });
+    }).concat(BUILTIN_EMBY.map(function (srv) {
+      return reachable(originOf(srv.base), srv.base + '/System/Info/Public').then(function (ok) { return ok ? embySearch(srv, info, tid, mediaType, season, episode) : []; });
+    }));
+    return Promise.all(jobs).then(function (l) { return [].concat.apply([], l); });
+  }).catch(function () { return []; });
+}
+
 function explainLine(msg) {
   return [{ name: 'ISP Server', title: msg, url: 'http://127.0.0.1/isp-server-info', quality: 'Unknown', provider: 'isp-local' }];
 }
@@ -550,8 +682,8 @@ function getStreams(tmdbId, mediaType, season, episode) {
   var raw = String(tmdbId || '');
   if (/^dm\./.test(raw)) return dmStreams(raw.split(':')[0], mediaType, season, episode).catch(function () { return []; });
   return resolveTid(tmdbId, mediaType).then(function (tid) {
-    return Promise.all([loadLinks(tid, mediaType, tmdbId), liveEmby(tid, mediaType, season, episode)]).then(function (r) {
-      var j = r[0], live = r[1] || [];
+    return Promise.all([loadLinks(tid, mediaType, tmdbId), liveEmby(tid, mediaType, season, episode), liveSites(tid, mediaType, season, episode)]).then(function (r) {
+      var j = r[0], live = (r[1] || []).concat(r[2] || []);
       var list = null;
       if (j && mediaType === 'tv') list = (j.episodes || {})[season + ':' + episode] || null;
       else if (j) list = j.streams || null;
