@@ -76,6 +76,11 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   auto.sh lock holds the pid (stale lock of a dead run is taken over). Plugin 1.5.2 checks files 16 at a time, up to 48.
   EXTRA_POSTERS=0 skips Wikidata/TVmaze/AniList/Wikipedia (tests).
 
+- Local DNS (2026-12-10): Termux resolves with 8.8.8.8, Android apps with the router/ISP DNS. installLocalDns() (crawl
+  mode) swaps Node's fetch dispatcher for one whose lookup falls back to the router DNS (ip route / getprop / common
+  router IPs) on ENOTFOUND — jatrapala.com (OXOO script: /watch/<slug>.html, rest-api/v130) needed this.
+  status/site-samples.txt = samples of jatrapala pages for writing its reader.
+
 ## Rules
 - Use only servers the owner gave or public BDIX lists; never bypass logins; public no-password users are ok;
   come2speed.com is blocked in code (DENY_HOSTS in dhaka-addon.js: every request, redirect and saved title).

@@ -110,6 +110,41 @@ function guardedFetch(url, opt) {
   if (opt.signal) { if (opt.signal.aborted) ctl.abort(); else opt.signal.addEventListener('abort', () => ctl.abort(), { once: true }); }
   return _fetch(url, Object.assign({}, opt, { signal: ctl.signal }));
 }
+// Termux asks Google's DNS (8.8.8.8); Android apps ask the router / ISP DNS, which also knows the ISP's local names
+// (jatrapala.com plays in its app but did not resolve in Termux). When a name is not found, ask the router / ISP DNS.
+async function installLocalDns() {
+  if (CLOUD) return;
+  const dns = require('dns');
+  const sym = Symbol.for('undici.globalDispatcher.1');
+  try { await _fetch('http://127.0.0.1:9/'); } catch (e) {}   // makes Node create its connection pool
+  const Agent = globalThis[sym] && globalThis[sym].constructor;
+  if (!Agent) return;
+  let local = [];
+  try { local = (require('child_process').execSync('ip route 2>/dev/null; getprop net.dns1 2>/dev/null; getprop net.dns2 2>/dev/null', { timeout: 4000 }).toString().match(/\b(?:10|172|192)\.\d+\.\d+\.\d+\b/g) || []); } catch (e) {}
+  local = Array.from(new Set(local.filter((ip) => !/\.0$/.test(ip)).concat(['192.168.0.1', '192.168.1.1', '192.168.10.1', '10.0.0.1'])));
+  const cache = new Map();
+  const viaLocal = async (host) => {
+    if (cache.has(host)) return cache.get(host);
+    let ip = '';
+    // the first DNS that answers at all (even "no such name") is the router's: use only that one from then on
+    for (const d of local) {
+      try { const R = new dns.promises.Resolver({ timeout: 2000, tries: 1 }); R.setServers([d]); ip = (await R.resolve4(host))[0]; local = [d]; break; }
+      catch (e) { if (/ENOTFOUND|ENODATA/.test(e.code || '')) { local = [d]; break; } }
+    }
+    cache.set(host, ip);
+    return ip;
+  };
+  globalThis[sym] = new Agent({ connect: { lookup: (host, opts, cb) => {
+    dns.lookup(host, opts, (err, addr, fam) => {
+      if (!err || !/ENOTFOUND|EAI_AGAIN|ESERVFAIL/.test(err.code || '')) return cb(err, addr, fam);
+      viaLocal(host).then((ip) => {
+        if (!ip) return cb(err);
+        state.localDns = (state.localDns || 0) + 1;
+        return opts && opts.all ? cb(null, [{ address: ip, family: 4 }]) : cb(null, ip, 4);
+      });
+    });
+  } } });
+}
 async function getText(url) {
   for (let i = 0; i < 2; i++) {
     try {
@@ -2294,6 +2329,7 @@ if (process.argv[2] === 'crawl') {
   fs.mkdirSync(path.dirname(CFG.indexFile), { recursive: true });
   loadIndex();
   (async () => {
+    await installLocalDns();
     console.log('Looking for new titles on the servers (phone part)...');
     const before = new Set(Object.keys(byId));
     await buildIndex(true, true);
@@ -2338,7 +2374,7 @@ if (process.argv[2] === 'crawl') {
       const sf = path.join(repo, 'status', 'site-samples.txt');
       const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000 && !/fetch failed/.test(fs.readFileSync(sf, 'utf8'));
       if (!fresh1) {
-        const pages = ['http://jatrapala.com/', 'http://jatrapala.com/movies.html', 'http://jatrapala.com/tv-series.html', 'http://jatrapala.com/movies',
+        const pages = ['http://jatrapala.com/', 'http://jatrapala.com/watch/garividi-lakshmi-2026-movie.html', 'http://jatrapala.com/movies.html', 'http://jatrapala.com/tv-series.html', 'http://jatrapala.com/movies',
           'http://jatrapala.com/rest-api/v130/config', 'http://jatrapala.com/rest-api/v130/home_content_for_android', 'http://jatrapala.com/rest-api/v130/movies?page=1'];
         let out = 'Samples ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
         for (const u of pages) {
