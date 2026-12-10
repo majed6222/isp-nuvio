@@ -141,3 +141,10 @@ into our own app (see `../APP-BLUEPRINT.md`), and what we must not copy.
   Ideas: language tags on cards (HI DUB, BN, MULTI, ORG Hindi, KO), Genre + Language filters, CTRL+K search,
   Library page, Telegram community link, "Get Apps" page.
 - NetOut: Netflix look-alike flagged High Risk / phishing by scanners — avoid; no data taken.
+- PordaBox 1.4.18 APK: a MovieBox client — its API is aoneroom.com (h5-api / api3–6 / api4sg), plus
+  api.inmoviebox.com, officialmoviebox.com, fmoviesunblocked.net, ulluwebseries.me (adult). DNS-over-HTTPS
+  (dns.google, 1.1.1.1) to get around ISP blocks. Netflix-style UI: profiles (add / edit / delete), My List,
+  Continue watching, Trending Now, More Episodes, downloads, Chromecast, audio & subtitle language choice,
+  subtitle appearance, video quality, playback speed. Not used (piracy API).
+- PordaX phone 2.2 APK: a WebView wrapper of pordax.pages.dev (JavaScript bridge + DownloadManager). Idea for us:
+  a tiny Android wrapper around our own web page is the cheapest way to an "app".
