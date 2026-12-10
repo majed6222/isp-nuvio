@@ -2351,6 +2351,17 @@ if (process.argv[2] === 'crawl') {
         }
         // what the phone's DNS says for the name, and the same pages over https
         try { const a = await require('dns').promises.lookup('jatrapala.com', { all: true }); out += '\nDNS jatrapala.com -> ' + JSON.stringify(a) + '\n'; } catch (err) { out += '\nDNS jatrapala.com -> failed: ' + (err.code || err.message) + '\n'; }
+        // Termux asks 8.8.8.8 by default; Android apps ask the router / ISP DNS, which may know local names
+        try { out += 'resolv.conf: ' + fs.readFileSync((process.env.PREFIX || '') + '/etc/resolv.conf', 'utf8').replace(/\n/g, ' | ') + '\n'; } catch (e) {}
+        let gw = [];
+        try { gw = (require('child_process').execSync('ip route 2>/dev/null; getprop net.dns1 2>/dev/null; getprop net.dns2 2>/dev/null', { timeout: 5000 }).toString().match(/\b\d+\.\d+\.\d+\.\d+\b/g) || []); } catch (e) {}
+        const tryDns = Array.from(new Set(gw.concat(['192.168.0.1', '192.168.1.1', '192.168.10.1', '10.0.0.1', '1.1.1.1'])));
+        for (const d of tryDns) {
+          try {
+            const R = new (require('dns').promises.Resolver)({ timeout: 3000, tries: 1 }); R.setServers([d]);
+            out += 'DNS via ' + d + ' -> ' + JSON.stringify(await R.resolve4('jatrapala.com')) + '\n';
+          } catch (err) { out += 'DNS via ' + d + ' -> ' + (err.code || err.message) + '\n'; }
+        }
         for (const u of ['https://jatrapala.com/', 'http://www.jatrapala.com/']) {
           try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' } }); const txt = await r.text(); out += '\n===== ' + u + ' -> ' + r.status + ' (' + txt.length + ' chars)\n' + txt.slice(0, 3000) + '\n'; }
           catch (err) { out += '\n===== ' + u + ' -> failed: ' + err.message + ' ' + ((err.cause && (err.cause.code || err.cause.message)) || '') + '\n'; }
