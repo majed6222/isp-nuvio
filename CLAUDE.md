@@ -96,3 +96,7 @@ and `research/README.md` (Janala + AsiaFun findings).
   nothing copied): CircleFTP /api/posts, DFLIX /search, DhakaFlix h5ai search (172.16.50.14 movies, .12 series),
   ICC FTP index.php psearch (movies), FTPBD + RoarZone Emby guest users. Only sites that answer are asked;
   CONFIG.liveSites=false turns it off. Vercel addon cannot do this (cloud cannot reach BDIX) — the plugin must stay on.
+- OXOO reader (2026-12-11, siteKind 'oxoo'): jatrapala.com web pages (REST api answers 403 without the app's key —
+  not used). Lists /movies.html + /tv-series.html and their page links, opens /watch/<slug>.html, takes the player's
+  video links; episodes from links on the watch page. Paid items show no video and are skipped. jatrapala is read
+  first every run (FIRST_SITES). status/site-samples.txt v2 = the useful lines of its list/watch/episode pages.

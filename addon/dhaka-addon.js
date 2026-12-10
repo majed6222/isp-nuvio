@@ -880,6 +880,8 @@ function videosIn(html, base) {
   return Array.from(out);
 }
 function siteKind(html, url) {
+  // OXOO / OVOO movie script (jatrapala.com): /movies.html, /tv-series.html, items /watch/<slug>.html
+  if (/\/watch\/[a-z0-9][a-z0-9-]*\.html/i.test(html) && /ovoo|oxoo|tv-series\.html/i.test(html)) return 'oxoo';
   if (/dashboard\.php\?session=|player\.php\?session=/i.test(html) || /dashboard\.php/i.test(url)) return 'softin';
   if (/\/watch\/(movie|series|tv)\//i.test(html)) return 'flixhub';
   if (/load_more_movies\.php|(?:view|tview)\.php\?id=\d+/i.test(html)) return 'cms';
@@ -922,6 +924,45 @@ async function crawlSiteKind(kind, srv, add, known, first) {
         const r = await peekUrl(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'page=' + p, 10000);
         opened++;
         if (!r || !grab(r.txt, cat)) break;
+      }
+    }
+  } else if (kind === 'oxoo') {
+    // free titles only: a page that shows no video (paid "Prime" items) simply gives nothing
+    const grab = (html, cat, type) => {
+      let n = 0;
+      pageLinks(html, base).forEach((l) => {
+        const m = l.href.match(/\/watch\/([a-z0-9][a-z0-9-]*)\.html(?:$|[?#])/i);
+        if (!m || l.href.indexOf(origin) !== 0) return;
+        const ref = origin + '/watch/' + m[1] + '.html';
+        if (items.has(ref)) return;
+        const slug = m[1];
+        const fromSlug = slug.replace(/-(movie|series|tv-series|web-series|drama)$/i, '').replace(/-/g, ' ');
+        let title = (l.alt || l.text || '').replace(/\b(FHD|HD|4K|CAM|Watch Now|Play)\b/gi, '').replace(/\s+/g, ' ').trim();
+        if (!title || title.length > 150) title = fromSlug.replace(/\b(19|20)\d{2}\b/, '').trim();
+        const year = (slug.match(/-((?:19|20)\d{2})(?:-|$)/) || l.text.match(/\b(19|20)\d{2}\b/) || [])[1] || '';
+        const t2 = type || (/-(series|tv-series|web-series|drama)$/i.test(slug) ? 'series' : 'movie');
+        items.set(ref, { ref, slug, title, year: year.length === 4 ? year : '', type: t2, cat });
+        n++;
+      });
+      return n;
+    };
+    grab(first.txt, '', '');
+    const sections = [[origin + '/movies.html', 'Movies', 'movie'], [origin + '/tv-series.html', 'TV Series', 'series']];
+    for (const [u, cat, type] of sections) {
+      // walk the section's own page links (page numbers), however the site writes them
+      const seen = new Set([u]), queue = [u];
+      const sec = u.replace(/\.html$/, '');
+      while (queue.length && Date.now() < until && seen.size <= 800) {
+        const pu = queue.shift();
+        const r = await peekUrl(pu, 10000); opened++;
+        if (!r || !r.txt) continue;
+        grab(r.txt, cat, type);
+        pageLinks(r.txt, pu).forEach((l) => {
+          const h = l.href.split('#')[0];
+          if (seen.has(h) || h.indexOf(sec) !== 0) return;
+          if (!/[?&](page|per_page|p)=\d+|\/page\/\d+|\/\d+(\.html)?$/i.test(h)) return;
+          seen.add(h); queue.push(h);
+        });
       }
     }
   } else if (kind === 'cms') {
@@ -999,6 +1040,35 @@ async function crawlSiteKind(kind, srv, add, known, first) {
           const vids = new Set(videosIn((r && r.txt) || '', it.ref));
           (((r && r.txt) || '').match(/["'](\/stream\/[^"']+)["']/g) || []).forEach((s) => vids.add(new URL(s.slice(1, -1), it.ref).href));
           vids.forEach((v) => { const pe = parseEpisode(safeDecode(v.split('/').pop()), v); if (pe.episode != null) eps.push({ file: safeDecode(v.split('?')[0].split('/').pop()), url: v, season: pe.season || 1, episode: pe.episode }); });
+        } else if (kind === 'oxoo') {
+          const r = await peekUrl(it.ref, 10000); opened++;
+          const html = (r && r.txt) || '';
+          const vids = videosIn(html, it.ref);
+          // series: episode links on the page (same page with a key / episode in its address, or episode pages)
+          const epLinks = new Map();
+          pageLinks(html, it.ref).forEach((l) => {
+            const h = l.href.split('#')[0];
+            if (h.indexOf(origin) !== 0 || h === it.ref) return;
+            if (h.indexOf(it.ref + '?') === 0 || (/\/watch\//i.test(h) && h.indexOf('/watch/' + it.slug) >= 0 && h !== it.ref) || /episode/i.test(l.text) && /\/watch\//.test(h)) epLinks.set(h, l.text);
+          });
+          if (epLinks.size) {
+            let season = 1;
+            for (const [h, text] of Array.from(epLinks).slice(0, 120)) {
+              const q = new URL(h).searchParams;
+              const se = (text.match(/S(?:eason)?\s*0*(\d+)/i) || [])[1];
+              const en = Number((text.match(/(?:E|Ep|Episode)\s*-?\s*0*(\d+)/i) || [])[1] || q.get('ep') || q.get('episode')) || 0;
+              if (se) season = Number(se);
+              const pr = await peekUrl(h, 10000); opened++;
+              const pv = videosIn((pr && pr.txt) || '', h);
+              if (!pv[0]) continue;
+              const f = safeDecode(pv[0].split('?')[0].split('/').pop());
+              const pe = parseEpisode(f, pv[0]);
+              const e2 = en || pe.episode;
+              if (e2 != null) eps.push({ file: f, url: pv[0], season: Number(q.get('season')) || pe.season || season, episode: e2 });
+            }
+          }
+          if (!eps.length && vids.length > 1 && it.type === 'series') vids.forEach((v) => { const f = safeDecode(v.split('?')[0].split('/').pop()); const pe = parseEpisode(f, v); if (pe.episode != null) eps.push({ file: f, url: v, season: pe.season || 1, episode: pe.episode }); });
+          if (!eps.length) files = vids.filter((v) => !/trailer|youtube/i.test(v)).map((v) => ({ file: safeDecode(v.split('?')[0].split('/').pop()), url: v }));
         } else if (kind === 'cms') {
           const r = await peekUrl(it.ref, 10000); opened++;
           const html = (r && r.txt) || '';
@@ -1428,7 +1498,10 @@ async function buildIndex(incremental, skipPosters) {
       const fast = list.filter((x) => x.kind !== 'site'), sites = list.filter((x) => x.kind === 'site');
       const turnFile = path.join(path.dirname(CFG.indexFile), 'dhaka-site-turn.txt');
       let turn = 0; try { turn = parseInt(fs.readFileSync(turnFile, 'utf8'), 10) || 0; } catch (e) {}
-      const ordered = sites.length ? sites.slice(turn % sites.length).concat(sites.slice(0, turn % sites.length)) : [];
+      let ordered = sites.length ? sites.slice(turn % sites.length).concat(sites.slice(0, turn % sites.length)) : [];
+      // the owner's favourite sites are read every run, before the others take turns
+      const FIRST_SITES = /jatrapala\.com/i;
+      ordered = ordered.filter((x) => FIRST_SITES.test(x.url)).concat(ordered.filter((x) => !FIRST_SITES.test(x.url)));
       const sitesUntil = Date.now() + parseInt(process.env.SITES_MIN || '6', 10) * 60000;
       let readSites = 0;
       for (const srv of fast.concat(ordered)) {
@@ -2380,8 +2453,28 @@ if (process.argv[2] === 'crawl') {
     // samples of sites to write a reader for (owner's request): first part of each page, at most once a day
     try {
       const sf = path.join(repo, 'status', 'site-samples.txt');
-      const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000 && !/fetch failed/.test(fs.readFileSync(sf, 'utf8'));
+      const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000 && /^Samples v2/.test(fs.readFileSync(sf, 'utf8'));
       if (!fresh1) {
+        // v2: the parts that matter (item links, page numbers, player, episodes, paid marks) of list and watch pages
+        const pick = (txt) => txt.split('\n').filter((l) => /watch\/|page|<source|\.m3u8|\.mp4|\.mkv|file\s*[:=]|sources|episode|season|prime|premium|subscri|player|<video|iframe|data-/i.test(l) && !/<link|stylesheet|<meta/i.test(l))
+          .slice(0, 160).map((l) => l.trim().slice(0, 400)).join('\n');
+        let out2 = 'Samples v2 ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
+        const got = async (u) => { try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) }); return { s: r.status, t: await r.text() }; } catch (e) { return { s: 'failed ' + e.message, t: '' }; } };
+        const list2 = ['http://jatrapala.com/movies.html', 'http://jatrapala.com/tv-series.html', 'http://jatrapala.com/watch/garividi-lakshmi-2026-movie.html'];
+        const tv = await got('http://jatrapala.com/tv-series.html');
+        const w = (tv.t.match(/href=["'](http:\/\/jatrapala\.com\/watch\/[^"']+)["']/i) || [])[1];
+        if (w) list2.push(w);
+        for (const u of list2) { const r = await got(u); out2 += '\n===== ' + u + ' -> ' + r.s + ' (' + r.t.length + ' chars)\n' + pick(r.t) + '\n'; }
+        if (w) {
+          const r = await got(w);
+          const ep = (r.t.match(/href=["']([^"']*(?:episode|[?&]ep=|key=)[^"']*)["']/i) || [])[1];
+          if (ep) { const u2 = new URL(ep.replace(/&amp;/g, '&'), w).href; const r2 = await got(u2); out2 += '\n===== ' + u2 + ' -> ' + r2.s + '\n' + pick(r2.t) + '\n'; }
+        }
+        fs.mkdirSync(path.dirname(sf), { recursive: true });
+        fs.writeFileSync(sf, out2);
+        console.log('Site samples saved (status/site-samples.txt).');
+      }
+      if (false) {
         const pages = ['http://jatrapala.com/', 'http://jatrapala.com/watch/garividi-lakshmi-2026-movie.html', 'http://jatrapala.com/movies.html', 'http://jatrapala.com/tv-series.html', 'http://jatrapala.com/movies',
           'http://jatrapala.com/rest-api/v130/config', 'http://jatrapala.com/rest-api/v130/home_content_for_android', 'http://jatrapala.com/rest-api/v130/movies?page=1'];
         let out = 'Samples ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';

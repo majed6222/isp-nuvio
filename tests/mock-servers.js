@@ -25,6 +25,15 @@ http.createServer((req,res)=>{
    if(u==='/api/v2/movies')return res.end(JSON.stringify(qs.get('page')==='1'?{data:[{id:101,title:'Avengers Endgame',year:2019,tmdb_id:299534},{id:102,title:'Hotel Rwanda',year:2004}]}:{data:[]}));
    if(u==='/api/v2/series')return res.end(JSON.stringify({data:[]}));
    return res.end('VIDEO');}
+ if(host.startsWith('127.0.0.7')){ // oxoo (jatrapala-like)
+   if(u==='/')return H('<script src="/assets/player/js/ovoo-videojs.js"></script><a href="/movies.html">Movies</a><a href="/tv-series.html">Series</a><a href="/watch/broken-arrow-1996-movie.html">Broken Arrow</a>');
+   if(u==='/movies.html')return H(qs.get('page')==='2'?'<a href="/watch/hotel-rwanda-2004-movie.html"><img alt="Hotel Rwanda"></a>':'<a href="/watch/broken-arrow-1996-movie.html"><img alt="Broken Arrow"></a><a href="/watch/paid-one-2025-movie.html"><img alt="Paid One"></a><a href="/movies.html?page=2">2</a>');
+   if(u==='/tv-series.html')return H('<a href="/watch/show-b-2021.html"><img alt="Show B"></a>');
+   if(u==='/watch/broken-arrow-1996-movie.html')return H('<video id="p"><source src="http://127.0.0.7:7791/v/Broken.Arrow.1996.720p.mp4" type="video/mp4"></video>');
+   if(u==='/watch/hotel-rwanda-2004-movie.html')return H('<script>var sources=[{file:"http://127.0.0.7:7791/v/Hotel.Rwanda.2004.mkv"}]</script>');
+   if(u==='/watch/paid-one-2025-movie.html')return H('<div>Oxoo Prime: subscribe to watch</div>');
+   if(u==='/watch/show-b-2021.html')return H(qs.get('ep')==='2'?'<source src="http://127.0.0.7:7791/v/Show.B.S01E02.mp4">':'<source src="http://127.0.0.7:7791/v/Show.B.S01E01.mp4"><a href="/watch/show-b-2021.html?ep=1">Episode 1</a><a href="/watch/show-b-2021.html?ep=2">Episode 2</a>');
+   return res.end('VIDEO');}
  if(host.startsWith('127.0.0.3')){ // flixhub
    if(u==='/')return H('<a href="/movies">Movies</a><a href="/tv-shows">TV Series</a><a href="/watch/movie/avengers-endgame-2019"><img alt="Avengers Endgame"> 2019 FHD</a>');
    if(u==='/movies')return H(qs.get('page')==='1'?'<a href="/watch/movie/zz-unknown-2011">Zz Unknown 2011</a>':'');
