@@ -2333,6 +2333,27 @@ if (process.argv[2] === 'crawl') {
     }));
     console.log('File lists read for ' + needs.length + ' titles.');
     save();
+    // samples of sites to write a reader for (owner's request): first part of each page, at most once a day
+    try {
+      const sf = path.join(repo, 'status', 'site-samples.txt');
+      const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000;
+      if (!fresh1) {
+        const pages = ['http://jatrapala.com/', 'http://jatrapala.com/movies.html', 'http://jatrapala.com/tv-series.html', 'http://jatrapala.com/movies',
+          'http://jatrapala.com/rest-api/v130/config', 'http://jatrapala.com/rest-api/v130/home_content_for_android', 'http://jatrapala.com/rest-api/v130/movies?page=1'];
+        let out = 'Samples ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
+        for (const u of pages) {
+          try {
+            const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 12000);
+            const r = await fetch(u, { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
+            const txt = await r.text(); clearTimeout(t);
+            out += '\n===== ' + u + ' -> ' + r.status + ' ' + (r.headers.get('content-type') || '') + ' (' + txt.length + ' chars)\n' + txt.slice(0, 6000) + '\n';
+          } catch (err) { out += '\n===== ' + u + ' -> failed: ' + err.message + '\n'; }
+        }
+        fs.mkdirSync(path.dirname(sf), { recursive: true });
+        fs.writeFileSync(sf, out);
+        console.log('Site samples saved (status/site-samples.txt).');
+      }
+    } catch (e) {}
     // which servers answer on this network (for the addon: it shows each viewer only the servers of their network)
     if (process.env.DHAKA_NET) {
       const hostOf = (u) => { try { return new URL(u).host.toLowerCase(); } catch (e) { return ''; } };
@@ -2362,7 +2383,7 @@ if (process.argv[2] === 'crawl') {
     console.log('Packed ' + items.length + ' titles (' + Math.round(fs.statSync(path.join(repo, 'data', 'crawl.json.gz')).size / 1048576) + ' MB). Uploading...');
     if (process.argv[4] !== 'nopush') {
       const run = (c) => { try { execSync(c, { cwd: repo, stdio: 'inherit' }); return true; } catch (err) { return false; } };
-      run('git add data/crawl.json.gz data/networks.json');
+      run('git add data/crawl.json.gz data/networks.json status/site-samples.txt');
       run('git commit -q -m "phone crawl"');
       // right after a network change the internet (DNS) can take a minute to work: try a few times
       // some networks cannot look up the name github.com (DNS): then GitHub's address is asked over HTTPS
