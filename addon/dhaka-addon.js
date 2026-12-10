@@ -134,7 +134,9 @@ async function installLocalDns() {
     cache.set(host, ip);
     return ip;
   };
-  globalThis[sym] = new Agent({ connect: { lookup: (host, opts, cb) => {
+  const before = globalThis[sym];
+  let agent;
+  try { agent = new Agent({ connect: { lookup: (host, opts, cb) => {
     dns.lookup(host, opts, (err, addr, fam) => {
       if (!err || !/ENOTFOUND|EAI_AGAIN|ESERVFAIL/.test(err.code || '')) return cb(err, addr, fam);
       viaLocal(host).then((ip) => {
@@ -143,7 +145,13 @@ async function installLocalDns() {
         return opts && opts.all ? cb(null, [{ address: ip, family: 4 }]) : cb(null, ip, 4);
       });
     });
-  } } });
+  } } }); } catch (e) { return; }
+  // only keep it when it really works on this Node (some versions build it differently): else stay as before
+  if (!agent || typeof agent.dispatch !== 'function') return;
+  globalThis[sym] = agent;
+  try { await _fetch('http://127.0.0.1:9/'); } catch (e) {
+    if (/dispatch|InvalidArgument/i.test(String(e && (e.message + ' ' + (e.cause && e.cause.message))))) { globalThis[sym] = before; console.log('Local DNS fallback not available on this phone.'); }
+  }
 }
 async function getText(url) {
   for (let i = 0; i < 2; i++) {
@@ -2329,7 +2337,7 @@ if (process.argv[2] === 'crawl') {
   fs.mkdirSync(path.dirname(CFG.indexFile), { recursive: true });
   loadIndex();
   (async () => {
-    await installLocalDns();
+    try { await installLocalDns(); } catch (e) { console.log('Local DNS fallback skipped: ' + e.message); }
     console.log('Looking for new titles on the servers (phone part)...');
     const before = new Set(Object.keys(byId));
     await buildIndex(true, true);
