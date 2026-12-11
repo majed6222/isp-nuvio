@@ -1520,6 +1520,18 @@ function linkMirrors() {
     p.mirrors = g.slice(1).map((x) => x.id);
     g.slice(1).forEach((x) => { x.dup = p.id; n++; });
   });
+  // titles TMDB does not know: same type + name + year as another card → one card (no duplicate cards)
+  const nk = (e) => (e.year ? e.type + '|' + String(e.name || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9\u0980-\u09ff]+/g, ' ').trim() + '|' + e.year : '');
+  const byName = new Map();
+  index.forEach((e) => { if (e.dup || !e.tid) return; const k = nk(e); if (!k) return; const v = byName.get(k); if (!v) byName.set(k, e); else if (v.tid !== e.tid) byName.set(k, null); });
+  index.forEach((e) => {
+    if (e.dup || e.tid) return;
+    const k = nk(e); if (!k || k.split('|')[1].length < 2) return;
+    const p = byName.get(k);
+    if (p === null) return;                      // two different films share the name: leave it
+    if (!p) { byName.set(k, e); return; }        // first of its name: it is the card
+    (p.mirrors = p.mirrors || []).push(e.id); e.dup = p.id; n++;
+  });
   // titles from auto-found servers that TMDB does not know stay off the rows (their names are often junk)
   index.forEach((e) => { if (!e.dup && !e.tid && /^bx/.test(srcOf(e))) e.hide = 1; });
   tidMap = null;
