@@ -1,27 +1,11 @@
 Titles from the phone: 103793, known from last time: 103793
-Jatrapala titles without a match tried again: 39, matched now: 0.
-  still no match: movie | 2021 | delhi 2026
-  still no match: movie | 1947 | batwara 2026
-  still no match: series | 2020 | panchayat tv
-  still no match: movie | 2008 | open
-  still no match: movie | 1998 | pokmon the first movie
-  still no match: movie | 2018 | lego dc comics super heroes aquaman rage of atlantis
-  still no match: movie | 2016 | lego dc comics super heroes justice league gotham city breakout
-  still no match: movie | 2015 | lego dc comics super heroes justice league vs bizarro league
-  still no match: movie | 2018 | lego dc comics super heroes the flash
-  still no match: movie | 2017 | lego dc super hero girls brain drain
-  still no match: movie | 2014 | the prophet
-  still no match: movie | 2020 | lego dc shazam magic and monsters
-  still no match: movie | 2015 | bapjaner
-  still no match: movie | 2023 | buker moddhye agun
-  still no match: movie | 2024 | 362436
 Looking again for posters and details of 6 titles...
 Found 4 more.
 OMDb: looked for 0 titles without a poster, found 0. (used today: 900 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 10 (Wikidata answered 47 searches, same name found for 13; answers: {"200":60,"429":48}).
+Wikidata: looked for 500 titles without a poster, found 13 (Wikidata answered 41 searches, same name found for 20; answers: {"200":60,"429":45}).
 More posters: TVmaze 2, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":2}).
 Details to fetch: 25
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 42102 titles (8 changed).
+Links for the Nuvio plugin: 42103 titles (10188 changed).
 Finished. 103793 titles written to docs
