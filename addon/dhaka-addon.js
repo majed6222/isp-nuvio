@@ -433,6 +433,13 @@ const lev = (a, b) => { const m = a.length, n = b.length; if (!m || !n) return M
 const overlap = (a, b) => { const x = a.split(' '), y = b.split(' '); const sy = new Set(y); const hit = x.filter((w) => sy.has(w)).length; return Math.min(x.length, y.length) >= 2 ? hit / Math.min(x.length, y.length) : 0; };
 const sim = (a, b) => { const x = a.split(' '), y = b.split(' '); const sy = new Set(y); const hit = x.filter((w) => sy.has(w)).length; return hit / Math.max(x.length, y.length); };
 async function tmdbPoster(e) {
+  const fail0 = NET.fail;
+  try { await tmdbPoster1(e); } finally {
+    // TMDB did not answer (too many requests / network): not a real "not found", ask again next run
+    if (!e.tid && NET.fail > fail0) { e.posterTried = false; NET.retryLater = (NET.retryLater || 0) + 1; }
+  }
+}
+async function tmdbPoster1(e) {
   e.posterTried = true;
   e.poster = ''; e.background = ''; e.description = ''; e.tid = 0; e.det = null;
   if (!CFG.tmdbKey) return;
@@ -1501,6 +1508,17 @@ async function postersPhase() {
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (i < todo.length) { const e = todo[i++]; await tmdbPoster(e); e.retryAt = Date.now(); if (i % 200 === 0) { save(); console.log('  posters: ' + i + ' / ' + todo.length); } }
   }));
+  if (NET.retryLater) console.log('TMDB did not answer for ' + NET.retryLater + ' titles: they are asked again next run.');
+  // site titles that found no TMDB match on a busy run (Jatrapala, 2026-12-11): one more try
+  const once = index.filter((e) => !e.tid && !e.dup && /#oxoo=/.test(e.url || '') && e.posterTried && !e.oxooRetry).slice(0, 2000);
+  if (once.length) {
+    let j = 0, got = 0;
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      while (j < once.length) { const e = once[j++]; e.posterTried = false; await tmdbPoster(e); if (e.posterTried) e.oxooRetry = 1; if (e.tid) got++; }
+    }));
+    console.log('Jatrapala titles without a match tried again: ' + once.length + ', matched now: ' + got + '.');
+    index.filter((e) => /#oxoo=/.test(e.url || '') && !e.tid && !e.dup).slice(0, 15).forEach((e) => console.log('  still no match: ' + e.type + ' | ' + e.year + ' | ' + e.name));
+  }
   // titles still without a poster: try again once a week (new films reach TMDB / IMDb later), 300 per run
   const week = 7 * 24 * 3600 * 1000;
   const again = index.filter((e) => !e.poster && !e.dup && e.posterTried && Date.now() - (e.retryAt || 0) > week).slice(0, 300);
@@ -2482,7 +2500,7 @@ async function exportSite(outDir) {
 // ---------- phone + cloud split ----------
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
-const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster', 'bigTried2', 'bigPoster', 'tvmTried', 'aniTried'];
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster', 'bigTried2', 'bigPoster', 'tvmTried', 'aniTried', 'oxooRetry'];
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
