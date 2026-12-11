@@ -466,7 +466,7 @@ function loadServers() {
   }).then(function (j) { return (j && j.emby) || []; });
 }
 function embyCall(srv, path, token, body) {
-  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.6.0"' + (token ? ', Token="' + token + '"' : '');
+  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.6.1"' + (token ? ', Token="' + token + '"' : '');
   var p = fetch(srv.base + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth, 'Authorization': auth }, body: body ? JSON.stringify(body) : undefined })
     .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   return withTimeout(p, 5000, null);
@@ -658,7 +658,9 @@ function liveSites(tid, mediaType, season, episode) {
 }
 
 function explainLine(msg) {
-  return [{ name: 'ISP Server', title: msg, url: 'http://127.0.0.1/isp-server-info', quality: 'Unknown', provider: 'isp-local' }];
+  // not a playable link: the reason is put in the name, so it shows on the button itself
+  var short = /none of them answers/.test(msg) ? '\u26a0 \u098f\u0987 \u09a8\u09c7\u099f\u0993\u09df\u09be\u09b0\u09cd\u0995\u09c7 \u099a\u09b2\u09ac\u09c7 \u09a8\u09be' : '\u26a0 \u09b2\u09bf\u0982\u0995 \u09aa\u09be\u0993\u09df\u09be \u09af\u09be\u09df\u09a8\u09bf';
+  return [{ name: short, title: msg + ' (' + '\u098f\u099f\u09be \u09aa\u09cd\u09b2\u09c7 \u09b9\u09ac\u09c7 \u09a8\u09be' + ')', description: msg, url: 'http://127.0.0.1/isp-server-info', quality: msg.indexOf('server(s)') > 0 ? msg.split(' ')[0] + ' server' : 'info', provider: 'isp-local' }];
 }
 // a Dhaka Movie addon card (id dm.…): the Vercel addon finds its links (every server that has it)
 function dmStreams(dmId, mediaType, season, episode) {
