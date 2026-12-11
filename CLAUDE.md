@@ -106,5 +106,7 @@ and `research/README.md` (Janala + AsiaFun findings).
 - Cloud (2026-12-11): a card whose main entry's files were not sent this run but got a NEW mirror (mirrors changed)
   now merges the mirror's links into its existing stream pages (was skipped: Jatrapala links missing on Dhaka Movie
   cards). TMDB no-answer → title asked again next run (not marked tried).
-- Battery (2026-12-11, owner saw Termux 12% for one 37-min run): auto.sh runs the update only while charging
-  (termux-battery-status); unplugged it waits unless the last update is >36 h old and battery >=60%. FORCE_RUN=1 skips.
+- Battery (2026-12-11, owner saw Termux 12% for one 37-min run; owner does NOT want a charging-only rule: he often
+  charges with Wi-Fi off and moves between networks): each network is read at most once per 48 h (~/.dhaka-net-runs,
+  "epoch<TAB>network"); a new network runs right away; rerun.txt still forces a run. SITES_MIN 4, LIST_MAX 250,
+  Jatrapala 6 min and, after one full pass of its lists, only the newest 5 pages per run (full pass weekly).

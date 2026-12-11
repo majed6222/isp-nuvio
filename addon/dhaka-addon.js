@@ -918,7 +918,7 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   const base = (first.url || srv.url);
   const extra = { src: srv.key, srcLabel: srv.label };
   const maxNew = parseInt(process.env.SITE_NEW || '1500', 10);
-  const until = Date.now() + parseInt(process.env.SITE_MAX_MIN || (kind === 'oxoo' ? '10' : '5'), 10) * 60000;
+  const until = Date.now() + parseInt(process.env.SITE_MAX_MIN || (kind === 'oxoo' ? '6' : '5'), 10) * 60000;
   const listUntil = kind === 'oxoo' ? Date.now() + (until - Date.now()) / 2 : until;   // oxoo: half the time for listing, half for the new titles' players
   const items = new Map();      // ref -> { ref, title, year, type, cat }
   let opened = 0, reused = 0, fresh = 0;
@@ -1017,7 +1017,9 @@ async function crawlSiteKind(kind, srv, add, known, first) {
       const fUntil = t0 + share * (fi + 1);
       let empty = 0, last = 0;
       const pagesToRead = [1, 2, 3, 4, 5];
-      for (let p = Math.max(6, (cur[fu] || 0) + 1); p <= 3000; p++) pagesToRead.push(p);
+      // after one complete pass only the newest pages are read (full pass again once a week): less work for the phone
+      const doneAt = (cur.done || {})[fu] || 0;
+      if (Date.now() - doneAt > 7 * 24 * 3600 * 1000) for (let p = Math.max(6, (cur[fu] || 0) + 1); p <= 3000; p++) pagesToRead.push(p);
       for (const p of pagesToRead) {
         if (Date.now() >= fUntil || empty >= 2) break;
         let txt = '';
@@ -1030,7 +1032,8 @@ async function crawlSiteKind(kind, srv, add, known, first) {
         if (p === 1) apiSample(srv.label, fu + '1', txt);
         if (!grabRaw(txt, cat, type)) empty++; else { empty = 0; last = p; }
       }
-      cur[fu] = empty >= 2 ? 0 : last;    // reached the end: start over next time
+      if (empty >= 2 && pagesToRead.length > 5) { cur.done = cur.done || {}; cur.done[fu] = Date.now(); cur[fu] = 0; }
+      else if (pagesToRead.length > 5) cur[fu] = last;
     }
     try { fs.writeFileSync(curFile, JSON.stringify(cur)); } catch (e) {}
     const sections = [[origin + '/movies.html', 'Movies', 'movie'], [origin + '/tv-series.html', 'TV Series', 'series']];
@@ -1615,7 +1618,7 @@ async function buildIndex(incremental, skipPosters) {
       let readSites = 0;
       for (const srv of fast.concat(ordered)) {
         if (srv.kind === 'site') {
-          if (sitesUntil === Infinity && !FIRST_SITES.test(srv.url)) sitesUntil = Date.now() + parseInt(process.env.SITES_MIN || '6', 10) * 60000;
+          if (sitesUntil === Infinity && !FIRST_SITES.test(srv.url)) sitesUntil = Date.now() + parseInt(process.env.SITES_MIN || '4', 10) * 60000;
           if (Date.now() > sitesUntil) { console.log('Websites: time for this run used up; ' + (ordered.length - readSites) + ' left for the next runs.'); break; }
           readSites++;
           try { fs.writeFileSync(turnFile, String(turn + readSites)); } catch (e) {}
@@ -2546,7 +2549,7 @@ if (process.argv[2] === 'crawl') {
     if (state.error) console.log('Problem while reading: ' + state.error);
     console.log('Titles in list: ' + index.length + '. New since last time: ' + (state.newCount || 0));
     // file / episode lists the cloud cannot read itself: new titles first, then old ones a few at a time
-    const week = 7 * 24 * 3600 * 1000, max = parseInt(process.env.LIST_MAX || '400', 10);
+    const week = 7 * 24 * 3600 * 1000, max = parseInt(process.env.LIST_MAX || '250', 10);
     const folder = (e) => String(e.url).indexOf('/#') < 0 && !/\/Items\/[^/]+$/.test(e.url);   // a folder on a file server
     const needs = index.filter((e) => !e.dup && folder(e) && (e.type === 'series'
         ? (!Array.isArray(e.eps) || Date.now() - (e.listedAt || 0) > week)

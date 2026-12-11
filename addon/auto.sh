@@ -63,21 +63,12 @@ LAST_CODE=$(sed -n 3p "$STATE" 2>/dev/null)
 # switching from the old way (code checksum) to rerun.txt does not count as a change
 if [ ${#LAST_CODE} -eq 32 ]; then LAST_CODE="$CODE"; [ -f "$STATE" ] && sed -i "3s/.*/$CODE/" "$STATE"; fi
 
-if [ "$NET" = "$LAST_NET" ] && [ "$CODE" = "$LAST_CODE" ] && [ $((NOW - LAST_RUN)) -lt 86400 ]; then echo "Nothing to do: same network, same code, last update less than 24 hours ago."; exit 0; fi
-
-# battery: the update runs while the phone is charging. Not charging: it waits, unless the last update is
-# more than 36 hours old and the battery has 60% or more (so the movie list never gets too old).
-BAT=$(timeout 10 termux-battery-status 2>/dev/null | tr -d ' \n')
-if [ -n "$BAT" ] && [ -z "$FORCE_RUN" ]; then
-  PLUG=$(echo "$BAT" | grep -o '"plugged":"[A-Z_]*"' | cut -d'"' -f4)
-  PCT=$(echo "$BAT" | grep -o '"percentage":[0-9]*' | cut -d: -f2)
-  if [ "$PLUG" = "UNPLUGGED" ]; then
-    if [ $((NOW - LAST_RUN)) -lt 129600 ] || [ "${PCT:-0}" -lt 60 ]; then
-      echo "battery: waiting for the charger (${PCT}%)" >> "$HOME/.dhaka-auto-check"
-      echo "Not charging (${PCT}%): the update waits until the phone is on the charger."; exit 0
-    fi
-  fi
-fi
+# battery: each network is read at most once every 48 hours (home <-> office every day no longer means 2 runs a day);
+# a network never seen before is read right away (its servers are learned), new code with rerun.txt too
+NETRUNS="$HOME/.dhaka-net-runs"
+NET_LAST=$(grep -F "	$NET" "$NETRUNS" 2>/dev/null | tail -1 | cut -f1)
+[ -z "$NET_LAST" ] && [ "$NET" = "$LAST_NET" ] && NET_LAST=$LAST_RUN
+if [ "$CODE" = "$LAST_CODE" ] && [ -n "$NET_LAST" ] && [ $((NOW - NET_LAST)) -lt 172800 ]; then echo "Nothing to do: this network was read less than 48 hours ago, same code."; exit 0; fi
 
 RUN="$HOME/.dhaka-auto-run.txt"
 START=$(date +%s)
@@ -94,7 +85,7 @@ START=$(date +%s)
   RC=$?
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"
-  if [ $RC -eq 0 ]; then printf '%s\n%s\n%s\n' "$NET" "$NOW" "$CODE" > "$STATE"; fi
+  if [ $RC -eq 0 ]; then printf '%s\n%s\n%s\n' "$NET" "$NOW" "$CODE" > "$STATE"; { grep -vF "	$NET" "$NETRUNS" 2>/dev/null; printf '%s\t%s\n' "$NOW" "$NET"; } | tail -n 50 > "$NETRUNS.tmp"; mv "$NETRUNS.tmp" "$NETRUNS"; fi
 } 2>&1 | tee "$RUN" >> "$LOG"      # the log fills while it works
 
 # a phone notification with what happened
