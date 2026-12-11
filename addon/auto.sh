@@ -65,6 +65,20 @@ if [ ${#LAST_CODE} -eq 32 ]; then LAST_CODE="$CODE"; [ -f "$STATE" ] && sed -i "
 
 if [ "$NET" = "$LAST_NET" ] && [ "$CODE" = "$LAST_CODE" ] && [ $((NOW - LAST_RUN)) -lt 86400 ]; then echo "Nothing to do: same network, same code, last update less than 24 hours ago."; exit 0; fi
 
+# battery: the update runs while the phone is charging. Not charging: it waits, unless the last update is
+# more than 36 hours old and the battery has 60% or more (so the movie list never gets too old).
+BAT=$(timeout 10 termux-battery-status 2>/dev/null | tr -d ' \n')
+if [ -n "$BAT" ] && [ -z "$FORCE_RUN" ]; then
+  PLUG=$(echo "$BAT" | grep -o '"plugged":"[A-Z_]*"' | cut -d'"' -f4)
+  PCT=$(echo "$BAT" | grep -o '"percentage":[0-9]*' | cut -d: -f2)
+  if [ "$PLUG" = "UNPLUGGED" ]; then
+    if [ $((NOW - LAST_RUN)) -lt 129600 ] || [ "${PCT:-0}" -lt 60 ]; then
+      echo "battery: waiting for the charger (${PCT}%)" >> "$HOME/.dhaka-auto-check"
+      echo "Not charging (${PCT}%): the update waits until the phone is on the charger."; exit 0
+    fi
+  fi
+fi
+
 RUN="$HOME/.dhaka-auto-run.txt"
 START=$(date +%s)
 {
