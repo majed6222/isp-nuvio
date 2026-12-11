@@ -924,7 +924,7 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   const jpDone = (() => { try { return fs.readFileSync(jpMark, 'utf8').trim(); } catch (e) { return ''; } })();
   const full = kind === 'oxoo' && (process.env.JP_FULL_RUN === '1' || (!!jpFlag && jpFlag !== jpDone));
   if (full) console.log('  ' + srv.label + ': full read this run (all pages, all titles)');
-  const maxNew = full ? 10000 : parseInt(process.env.SITE_NEW || '1500', 10);
+  const maxNew = full ? 30000 : parseInt(process.env.SITE_NEW || '1500', 10);
   const until = Date.now() + (full ? 40 : parseInt(process.env.SITE_MAX_MIN || (kind === 'oxoo' ? '6' : '5'), 10)) * 60000;
   const listUntil = full ? Date.now() + 15 * 60000 : kind === 'oxoo' ? Date.now() + (until - Date.now()) / 2 : until;   // oxoo: half the time for listing, half for the new titles' players
   const items = new Map();      // ref -> { ref, title, year, type, cat }
