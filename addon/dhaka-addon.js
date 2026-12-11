@@ -710,7 +710,14 @@ async function scanBdix() {
   if (lightScan) {
     const was = new Set(netMem.alive.map((u) => u.replace(/\/$/, '').toLowerCase()));
     const turn = (netMem.turn || 0) % 6;
-    const keep = urls.filter((u, k) => was.has(u.replace(/\/$/, '').toLowerCase()) || k % 6 === turn || dataHosts.has(hostOf(u)));
+    // a server we have titles from: one address of it is enough to know it answers (not all its folders)
+    const oneOf = new Set();
+    const keep = urls.filter((u, k) => {
+      if (was.has(u.replace(/\/$/, '').toLowerCase()) || k % 6 === turn) return true;
+      const h = hostOf(u);
+      if (!dataHosts.has(h) || oneOf.has(h)) return false;
+      oneOf.add(h); return true;
+    });
     // addresses not checked now did not answer on this network last time: treated as not answering
     urls.forEach((u0) => { if (keep.indexOf(u0) < 0) { const u = /\.[a-z0-9]{2,4}$|\?/i.test(u0) ? u0 : u0.replace(/\/?$/, '/'); known[u] = known[u] || {}; known[u].dead = Date.now(); skipped++; } });
     urls = keep; netMem.turn = turn + 1;
