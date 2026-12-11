@@ -703,10 +703,14 @@ async function scanBdix() {
   let netMem = null; try { netMem = JSON.parse(fs.readFileSync(netFile, 'utf8')); } catch (e) {}
   const lightScan = netMem && Array.isArray(netMem.alive) && Date.now() - (netMem.full || 0) < 7 * 24 * 3600 * 1000 && !process.env.FULL_SCAN;
   let skipped = 0;
+  // servers we already have titles from are always checked (one slow answer must not drop them for 6 runs)
+  const hostOf = (u) => { try { return new URL(u).host.toLowerCase().replace(/^www\./, ''); } catch (e) { return ''; } };
+  const dataHosts = new Set();
+  try { (index || []).forEach((e) => { const h = hostOf(e.url); if (h) dataHosts.add(h); }); } catch (e) {}
   if (lightScan) {
     const was = new Set(netMem.alive.map((u) => u.replace(/\/$/, '').toLowerCase()));
     const turn = (netMem.turn || 0) % 6;
-    const keep = urls.filter((u, k) => was.has(u.replace(/\/$/, '').toLowerCase()) || k % 6 === turn);
+    const keep = urls.filter((u, k) => was.has(u.replace(/\/$/, '').toLowerCase()) || k % 6 === turn || dataHosts.has(hostOf(u)));
     // addresses not checked now did not answer on this network last time: treated as not answering
     urls.forEach((u0) => { if (keep.indexOf(u0) < 0) { const u = /\.[a-z0-9]{2,4}$|\?/i.test(u0) ? u0 : u0.replace(/\/?$/, '/'); known[u] = known[u] || {}; known[u].dead = Date.now(); skipped++; } });
     urls = keep; netMem.turn = turn + 1;
@@ -718,7 +722,8 @@ async function scanBdix() {
     while (i < urls.length) {
       const u0 = urls[i++];
       const u = /\.[a-z0-9]{2,4}$|\?/i.test(u0) ? u0 : u0.replace(/\/?$/, '/');
-      const r = await peekUrl(u, 5000);
+      let r = await peekUrl(u, 5000);
+      if (!r && dataHosts.has(hostOf(u))) r = await peekUrl(u, 15000);   // a slow server we have titles from: wait longer
       const rec = known[u] || {};
       known[u] = rec;
       if (!r) { rec.dead = Date.now(); continue; }

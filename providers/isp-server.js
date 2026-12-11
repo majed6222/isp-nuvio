@@ -418,7 +418,9 @@ function fromLinks(list) {
   var firstUrl = {};
   list.forEach(function (st) { var o = originOf(st.url); if (o && !firstUrl[o]) firstUrl[o] = st.url; });
   var origins = Object.keys(firstUrl);
-  return Promise.all(origins.map(function (o) { return reachable(o, firstUrl[o]); })).then(function (oks) {
+  // Emby / Jellyfin: ask its small public info page (a HEAD on a stream can be slow and look like "no answer")
+  var testUrl = function (o) { var m = String(firstUrl[o]).match(/^(https?:\/\/[^\/]+(?:\/emby|\/jellyfin)?)\/Videos\//i); return m ? m[1] + '/System/Info/Public' : firstUrl[o]; };
+  return Promise.all(origins.map(function (o) { return reachable(o, testUrl(o)); })).then(function (oks) {
     var ok = {};
     origins.forEach(function (o, i) { ok[o] = oks[i]; });
     // on the servers that answer, check each file too (a removed file answers 404): 16 at once; when none of a
@@ -466,7 +468,7 @@ function loadServers() {
   }).then(function (j) { return (j && j.emby) || []; });
 }
 function embyCall(srv, path, token, body) {
-  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.6.1"' + (token ? ', Token="' + token + '"' : '');
+  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.6.2"' + (token ? ', Token="' + token + '"' : '');
   var p = fetch(srv.base + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth, 'Authorization': auth }, body: body ? JSON.stringify(body) : undefined })
     .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   return withTimeout(p, 5000, null);
