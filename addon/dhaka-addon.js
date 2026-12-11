@@ -1575,8 +1575,12 @@ async function buildIndex(incremental, skipPosters) {
       // read even when the scan missed it this time (it was unreachable before the local DNS fix)
       (process.env.FIRST_SITE_URLS || 'http://jatrapala.com/').split(',').map((x) => x.trim()).filter(Boolean).forEach((u) => {
         let o; try { o = new URL(u).origin; } catch (e) { return; }
-        if (!ordered.some((x) => { try { return new URL(x.url).host === new URL(o).host; } catch (e) { return false; } })) ordered.unshift({ kind: 'site', url: u, key: keyOf(o), label: hostLabel(u) });
+        // always from the front page (the scan may have found an inner page, e.g. /live-tv/ptv.html)
+        ordered = ordered.filter((x) => { try { return new URL(x.url).host !== new URL(o).host; } catch (e) { return true; } });
+        ordered.unshift({ kind: 'site', url: o + '/', key: keyOf(o), label: hostLabel(o + '/') });
       });
+      // live TV pages are not movie sites (live TV is in the owner's own app)
+      ordered = ordered.filter((x) => x.kind !== 'site' || !/\/live-?tv\//i.test(x.url));
       let sitesUntil = Infinity;
       let readSites = 0;
       for (const srv of fast.concat(ordered)) {
