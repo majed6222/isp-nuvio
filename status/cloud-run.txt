@@ -1,106 +1,97 @@
-Titles from the phone: 125934, known from last time: 105753
-  posters: 200 / 20182
-  posters: 400 / 20182
-  posters: 600 / 20182
-  posters: 800 / 20182
-  posters: 1000 / 20182
-  posters: 1200 / 20182
-  posters: 1400 / 20182
-  posters: 1600 / 20182
-  posters: 1800 / 20182
-  posters: 2000 / 20182
-  posters: 2200 / 20182
-  posters: 2400 / 20182
-  posters: 2600 / 20182
-  posters: 2800 / 20182
-  posters: 3000 / 20182
-  posters: 3200 / 20182
-  posters: 3400 / 20182
-  posters: 3600 / 20182
-  posters: 3800 / 20182
-  posters: 4000 / 20182
-  posters: 4200 / 20182
-  posters: 4400 / 20182
-  posters: 4600 / 20182
-  posters: 4800 / 20182
-  posters: 5000 / 20182
-  posters: 5200 / 20182
-  posters: 5400 / 20182
-  posters: 5600 / 20182
-  posters: 5800 / 20182
-  posters: 6000 / 20182
-  posters: 6200 / 20182
-  posters: 6400 / 20182
-  posters: 6600 / 20182
-  posters: 6800 / 20182
-  posters: 7000 / 20182
-  posters: 7200 / 20182
-  posters: 7400 / 20182
-  posters: 7600 / 20182
-  posters: 7800 / 20182
-  posters: 8000 / 20182
-  posters: 8200 / 20182
-  posters: 8400 / 20182
-  posters: 8600 / 20182
-  posters: 8800 / 20182
-  posters: 9000 / 20182
-  posters: 9200 / 20182
-  posters: 9400 / 20182
-  posters: 9600 / 20182
-  posters: 9800 / 20182
-  posters: 10000 / 20182
-  posters: 10200 / 20182
-  posters: 10400 / 20182
-  posters: 10600 / 20182
-  posters: 10800 / 20182
-  posters: 11000 / 20182
-  posters: 11200 / 20182
-  posters: 11400 / 20182
-  posters: 11600 / 20182
-  posters: 11800 / 20182
-  posters: 12000 / 20182
-  posters: 12200 / 20182
-  posters: 12400 / 20182
-  posters: 12600 / 20182
-  posters: 12800 / 20182
-  posters: 13000 / 20182
-  posters: 13200 / 20182
-  posters: 13400 / 20182
-  posters: 13600 / 20182
-  posters: 13800 / 20182
-  posters: 14000 / 20182
-  posters: 14200 / 20182
-  posters: 14400 / 20182
-  posters: 14600 / 20182
-  posters: 14800 / 20182
-  posters: 15000 / 20182
-  posters: 15200 / 20182
-  posters: 15400 / 20182
-  posters: 15600 / 20182
-  posters: 15800 / 20182
-  posters: 16000 / 20182
-  posters: 16200 / 20182
-  posters: 16400 / 20182
-  posters: 16600 / 20182
-  posters: 16800 / 20182
-  posters: 17000 / 20182
-  posters: 17200 / 20182
-  posters: 17400 / 20182
-  posters: 17600 / 20182
-  posters: 17800 / 20182
-  posters: 18000 / 20182
-  posters: 18200 / 20182
-  posters: 18400 / 20182
-  posters: 18600 / 20182
-  posters: 18800 / 20182
-  posters: 19000 / 20182
-  posters: 19200 / 20182
-  posters: 19400 / 20182
-  posters: 19600 / 20182
-  posters: 19800 / 20182
-  posters: 20000 / 20182
-TMDB did not answer for 2 titles: they are asked again next run.
-Jatrapala titles without a match tried again: 19, matched now: 0.
+Titles from the phone: 144292, known from last time: 125934
+  posters: 200 / 18362
+  posters: 400 / 18362
+  posters: 600 / 18362
+  posters: 800 / 18362
+  posters: 1000 / 18362
+  posters: 1200 / 18362
+  posters: 1400 / 18362
+  posters: 1600 / 18362
+  posters: 1800 / 18362
+  posters: 2000 / 18362
+  posters: 2200 / 18362
+  posters: 2400 / 18362
+  posters: 2600 / 18362
+  posters: 2800 / 18362
+  posters: 3000 / 18362
+  posters: 3200 / 18362
+  posters: 3400 / 18362
+  posters: 3600 / 18362
+  posters: 3800 / 18362
+  posters: 4000 / 18362
+  posters: 4200 / 18362
+  posters: 4400 / 18362
+  posters: 4600 / 18362
+  posters: 4800 / 18362
+  posters: 5000 / 18362
+  posters: 5200 / 18362
+  posters: 5400 / 18362
+  posters: 5600 / 18362
+  posters: 5800 / 18362
+  posters: 6000 / 18362
+  posters: 6200 / 18362
+  posters: 6400 / 18362
+  posters: 6600 / 18362
+  posters: 6800 / 18362
+  posters: 7000 / 18362
+  posters: 7200 / 18362
+  posters: 7400 / 18362
+  posters: 7600 / 18362
+  posters: 7800 / 18362
+  posters: 8000 / 18362
+  posters: 8200 / 18362
+  posters: 8400 / 18362
+  posters: 8600 / 18362
+  posters: 8800 / 18362
+  posters: 9000 / 18362
+  posters: 9200 / 18362
+  posters: 9400 / 18362
+  posters: 9600 / 18362
+  posters: 9800 / 18362
+  posters: 10000 / 18362
+  posters: 10200 / 18362
+  posters: 10400 / 18362
+  posters: 10600 / 18362
+  posters: 10800 / 18362
+  posters: 11000 / 18362
+  posters: 11200 / 18362
+  posters: 11400 / 18362
+  posters: 11600 / 18362
+  posters: 11800 / 18362
+  posters: 12000 / 18362
+  posters: 12200 / 18362
+  posters: 12400 / 18362
+  posters: 12600 / 18362
+  posters: 12800 / 18362
+  posters: 13000 / 18362
+  posters: 13200 / 18362
+  posters: 13400 / 18362
+  posters: 13600 / 18362
+  posters: 13800 / 18362
+  posters: 14000 / 18362
+  posters: 14200 / 18362
+  posters: 14400 / 18362
+  posters: 14600 / 18362
+  posters: 14800 / 18362
+  posters: 15000 / 18362
+  posters: 15200 / 18362
+  posters: 15400 / 18362
+  posters: 15600 / 18362
+  posters: 15800 / 18362
+  posters: 16000 / 18362
+  posters: 16200 / 18362
+  posters: 16400 / 18362
+  posters: 16600 / 18362
+  posters: 16800 / 18362
+  posters: 17000 / 18362
+  posters: 17200 / 18362
+  posters: 17400 / 18362
+  posters: 17600 / 18362
+  posters: 17800 / 18362
+  posters: 18000 / 18362
+  posters: 18200 / 18362
+TMDB did not answer for 8 titles: they are asked again next run.
+Jatrapala titles without a match tried again: 65, matched now: 0.
   still no match: movie | 2021 | delhi 2026
   still no match: movie | 1947 | batwara 2026
   still no match: series | 2020 | panchayat tv
@@ -117,15 +108,13 @@ Jatrapala titles without a match tried again: 19, matched now: 0.
   still no match: movie | 2023 | buker moddhye agun
   still no match: movie | 2024 | 362436
 Looking again for posters and details of 300 titles...
-Found 5 more.
+Found 4 more.
 OMDb: looked for 0 titles without a poster, found 0. (used today: 900 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 3 (Wikidata answered 50 searches, same name found for 11; answers: {"200":60,"429":48}).
-More posters: TVmaze 2, AniList 12, Wikipedia 0 (Wikipedia same name 8; answers {"tvmaze404":28,"tvmaze200":10,"anilist200":65,"anilist429":11,"wikipedia200":80,"wikipedia429":36}).
-  Wikipedia sample: Hotel Rawanda -> Hotel Rwanda [2004 biographical historical drama film] +pic ; Rwanda [Country in East Africa] +pic
-  Wikipedia sample: The Night Agent Ep 1 10 -> Saturday Night Live UK [British live sketch comedy variety show] ; Agent Kim Reactivated [2026 South Korean television series] +pic
-  Wikipedia sample: Chaman Bahaar -> Chaman Bahaar [2020 Hindi movie] +pic ; Alam Khan (actor) [Indian actor, model and dancer]
-Details to fetch: 24
+Wikidata: looked for 500 titles without a poster, found 2 (Wikidata answered 51 searches, same name found for 6; answers: {"200":56,"429":44}).
+More posters: TVmaze 0, AniList 1, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze404":391,"tvmaze200":9,"anilist200":154,"anilist429":33}).
+Posters from the server folders: 1
+Details to fetch: 28
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 42953 titles (17859 changed).
-Finished. 125934 titles written to docs
+Links for the Nuvio plugin: 46140 titles (15358 changed).
+Finished. 144292 titles written to docs
