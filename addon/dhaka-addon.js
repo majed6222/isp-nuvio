@@ -2533,16 +2533,17 @@ if (process.argv[2] === 'crawl') {
     // samples of sites to write a reader for (owner's request): first part of each page, at most once a day
     try {
       const sf = path.join(repo, 'status', 'site-samples.txt');
-      const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000 && /^Samples v2/.test(fs.readFileSync(sf, 'utf8'));
+      const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000 && /^Samples v3/.test(fs.readFileSync(sf, 'utf8'));
       if (!fresh1) {
         // v2: the parts that matter (item links, page numbers, player, episodes, paid marks) of list and watch pages
         const pick = (txt) => txt.split('\n').filter((l) => /watch\/|page|<source|\.m3u8|\.mp4|\.mkv|file\s*[:=]|sources|episode|season|prime|premium|subscri|player|<video|iframe|data-/i.test(l) && !/<link|stylesheet|<meta/i.test(l))
           .slice(0, 160).map((l) => l.trim().slice(0, 400)).join('\n');
-        let out2 = 'Samples v2 ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
+        let out2 = 'Samples v3 ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
         const got = async (u) => { try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) }); return { s: r.status, t: await r.text() }; } catch (e) { return { s: 'failed ' + e.message, t: '' }; } };
         const list2 = ['http://jatrapala.com/movies.html', 'http://jatrapala.com/tv-series.html', 'http://jatrapala.com/watch/garividi-lakshmi-2026-movie.html'];
-        const tv = await got('http://jatrapala.com/tv-series.html');
-        const w = (tv.t.match(/href=["'](http:\/\/jatrapala\.com\/watch\/[^"']+)["']/i) || [])[1];
+        let tvList = '';
+        try { const r = await fetch('http://jatrapala.com/filter_tvseries/1', { method: 'POST', headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' }, body: 'action=fetch_data&minimum_rating=0&maximum_rating=10&category=&country=&language=&sort=&page=1', signal: AbortSignal.timeout(12000) }); tvList = (await r.text()).replace(/\\\//g, '/'); } catch (e) {}
+        const w = (tvList.match(/(http:\/\/jatrapala\.com\/watch\/[a-z0-9-]+\.html)/i) || [])[1];
         if (w) list2.push(w);
         for (const u of list2) { const r = await got(u); out2 += '\n===== ' + u + ' -> ' + r.s + ' (' + r.t.length + ' chars)\n' + pick(r.t) + '\n'; }
         if (w) {
