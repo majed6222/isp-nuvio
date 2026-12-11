@@ -918,7 +918,12 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   const base = (first.url || srv.url);
   const extra = { src: srv.key, srcLabel: srv.label };
   // one-time full read of an OXOO site (owner asked to finish Jatrapala in one run): JP_FULL_RUN=1 from auto.sh
-  const full = kind === 'oxoo' && process.env.JP_FULL_RUN === '1';
+  // the engine checks the flag itself: addon/jatrapala-full.txt (in the repo) differs from ~/.dhaka-jp-full
+  const jpFlag = (() => { try { return fs.readFileSync(path.join(process.argv[3] || 'repo', 'addon', 'jatrapala-full.txt'), 'utf8').trim(); } catch (e) { return ''; } })();
+  const jpMark = path.join(os.homedir(), '.dhaka-jp-full');
+  const jpDone = (() => { try { return fs.readFileSync(jpMark, 'utf8').trim(); } catch (e) { return ''; } })();
+  const full = kind === 'oxoo' && (process.env.JP_FULL_RUN === '1' || (!!jpFlag && jpFlag !== jpDone));
+  if (full) console.log('  ' + srv.label + ': full read this run (all pages, all titles)');
   const maxNew = full ? 10000 : parseInt(process.env.SITE_NEW || '1500', 10);
   const until = Date.now() + (full ? 40 : parseInt(process.env.SITE_MAX_MIN || (kind === 'oxoo' ? '6' : '5'), 10)) * 60000;
   const listUntil = full ? Date.now() + 15 * 60000 : kind === 'oxoo' ? Date.now() + (until - Date.now()) / 2 : until;   // oxoo: half the time for listing, half for the new titles' players
@@ -1192,6 +1197,7 @@ async function crawlSiteKind(kind, srv, add, known, first) {
       else if (files.length) { putTitle(it, files.slice(0, 12), null); fresh++; }
     }
   }));
+  if (full && i >= work.length) { try { fs.writeFileSync(jpMark, jpFlag || '1'); } catch (e) {} }
   console.log(srv.label + ': ' + items.size + ' titles on the site, ' + fresh + ' new read, ' + reused + ' from last time' +
     (todo.length > work.length ? ', ' + (todo.length - work.length) + ' left for next time' : '') + ' (' + opened + ' pages)');
   return true;
