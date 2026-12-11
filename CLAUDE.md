@@ -103,3 +103,6 @@ and `research/README.md` (Janala + AsiaFun findings).
   SITES_MIN). Lists come from sitemap.xml + POST filter_movies/<page>, filter_tvseries/<page> (sample in api-samples);
   player = OvooVideojs.mount({"source":"…/playlist.m3u8"}) on jatrapala.com:8083 (hlsName = folder name). 10 min per run,
   half for listing. status/site-samples.txt v2 = the useful lines of its list/watch/episode pages.
+- Cloud (2026-12-11): a card whose main entry's files were not sent this run but got a NEW mirror (mirrors changed)
+  now merges the mirror's links into its existing stream pages (was skipped: Jatrapala links missing on Dhaka Movie
+  cards). TMDB no-answer → title asked again next run (not marked tried).

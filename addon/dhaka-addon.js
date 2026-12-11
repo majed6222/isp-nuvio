@@ -2450,6 +2450,25 @@ async function exportSite(outDir) {
         if (done % 25 === 0) { const el = (Date.now() - t0) / 1000; console.log(done + ' / ' + total + ' titles done, about ' + Math.round((total - done) * el / done / 60) + ' minutes left'); }
         continue;
       }
+      if (keepAsIs && mirChanged && fs.existsSync(mf)) {
+        // cloud, the main card's files were not sent this time but a new server has the same title (e.g. Jatrapala):
+        // add the new server's links to the pages already written, keep the old links
+        try {
+          const merge = (rel, fresh) => {
+            let old = null; try { old = JSON.parse(fs.readFileSync(path.join(outDir, rel), 'utf8')); } catch (err) {}
+            const seen = new Set(), out = [];
+            ((old && old.streams) || []).concat((fresh && fresh.streams) || []).forEach((x) => { if (x && x.url && !seen.has(x.url)) { seen.add(x.url); out.push(x); } });
+            if (out.length) w(rel, Object.assign({}, old || {}, { streams: out }));
+          };
+          if (e.type === 'movie') merge('stream/movie/' + e.id + '.json', await streams('movie', e.id));
+          else {
+            const j = JSON.parse(fs.readFileSync(mf, 'utf8'));
+            for (const v of ((j.meta && j.meta.videos) || [])) merge('stream/series/' + v.id + '.json', await streams('series', v.id));
+            showCache.delete(e.id);
+          }
+          e.mirDone = mirSig;
+        } catch (err) {}
+      }
       if (keepAsIs || (!process.env.REFRESH && !mirChanged && fs.existsSync(mf))) {
         // already exported: only refresh the picture and description
         try {
