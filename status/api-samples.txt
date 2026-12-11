@@ -1,13 +1,3 @@
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-    <title>Amaderftp | Home</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/slideshow.css">
-    <link rel="stylesheet" href="css/flix-slider.css">
-    <link rel="stylesheet" href="css/search-result.css">
-</head>
-<body>
-
 <div class="hero"></div>
 <div class="overlay"></div>
 
@@ -297,4 +287,14 @@
 
 ===== 2026-12-10T19:21:48.223Z jatrapala.com http://jatrapala.com/filter_movies/1
 {"movie_list":"<div class=\"col-md-3 col-lg-2 col-4 px-2\">\n  <div class=\"product mb-4\" data-toggle=\"popover\" data-container=\"body\" title=\"A Bug's Life\" data-original-title=\"A Bug's Life\" data-content=\"\n      <div class='trailer-container' >\n          <div class='trailer-foreground'>\n                          <iframe src='https:\/\/www.youtube.com\/embed\/mE35XQFxbeo?autoplay=1&loop=1&controls=0&showinfo=0' frameborder='0' allow='autoplay; encrypted-media; fullscreen'><\/iframe>\n                      <\/div>\n      <\/div>\">\n    <div class=\"product-image mb-2 gPoster\" data-rating=\"7\">\n      <div class=\"m-quality\">\n        Bluray-1080p      <\/div>\n      <a class=\"d-block position-relative stretched-link\" href=\"http:\/\/jatrapala.com\/watch\/a-bugs-life-1998-movie.html\"> <img class=\"img-fluid\" src=\"http:\/\/jatrapala.com\/uploads\/resizer.php?file=video_thumb\/1.jpg&width=208&height=288&action=resize&quality=80\" alt=\"A Bug's Life\"> <\/a> <\/div>\n    <div class=\"product-meta font-size-12\"> <span><a href=\"http:\/\/jatrapala.com\/year\/1998.html\" class=\"h-g-primary\" tabindex=\"0\">1998<\/a><\/span>\n            <span><a href=\"http:\/\/jatrapala.com\/genre\/adventure.html\" class=\"h-g-primary\" tabindex=\"0\">Adventure<\/a><\/span>\n            <span><a href=\"http:\/\/jatrapala.com\/genre\/animation.html\" class=\"h-g-primary\" tabindex=\"0\">Animation<\/a><\/span>\n            <span><a href=\"http:\/\/jatrapala.com\/genre\/comedy.htm
+
+===== 2026-12-11T03:49:25.444Z Circle Network http://circleftp.net/api/v2/movies?page=1
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>404 Not Found</title>
+</head><body>
+<h1>Not Found</h1>
+<p>The requested URL /api/v2/movies was not found on this server.</p>
+</body></html>
+
 
