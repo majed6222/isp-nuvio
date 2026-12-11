@@ -110,3 +110,5 @@ and `research/README.md` (Janala + AsiaFun findings).
   charges with Wi-Fi off and moves between networks): each network is read at most once per 48 h (~/.dhaka-net-runs,
   "epoch<TAB>network"); a new network runs right away; rerun.txt still forces a run. SITES_MIN 4, LIST_MAX 250,
   Jatrapala 6 min and, after one full pass of its lists, only the newest 5 pages per run (full pass weekly).
+- One-time full Jatrapala read: change addon/jatrapala-full.txt (auto.sh compares with ~/.dhaka-jp-full) → JP_FULL_RUN=1:
+  all list pages (4 at a time, 15 min), up to 10,000 new titles, 8 readers, 40 min. Done once on 2026-12-11.

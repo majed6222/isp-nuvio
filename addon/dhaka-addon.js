@@ -917,9 +917,11 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   const origin = new URL(first.url || srv.url).origin;
   const base = (first.url || srv.url);
   const extra = { src: srv.key, srcLabel: srv.label };
-  const maxNew = parseInt(process.env.SITE_NEW || '1500', 10);
-  const until = Date.now() + parseInt(process.env.SITE_MAX_MIN || (kind === 'oxoo' ? '6' : '5'), 10) * 60000;
-  const listUntil = kind === 'oxoo' ? Date.now() + (until - Date.now()) / 2 : until;   // oxoo: half the time for listing, half for the new titles' players
+  // one-time full read of an OXOO site (owner asked to finish Jatrapala in one run): JP_FULL_RUN=1 from auto.sh
+  const full = kind === 'oxoo' && process.env.JP_FULL_RUN === '1';
+  const maxNew = full ? 10000 : parseInt(process.env.SITE_NEW || '1500', 10);
+  const until = Date.now() + (full ? 40 : parseInt(process.env.SITE_MAX_MIN || (kind === 'oxoo' ? '6' : '5'), 10)) * 60000;
+  const listUntil = full ? Date.now() + 15 * 60000 : kind === 'oxoo' ? Date.now() + (until - Date.now()) / 2 : until;   // oxoo: half the time for listing, half for the new titles' players
   const items = new Map();      // ref -> { ref, title, year, type, cat }
   let opened = 0, reused = 0, fresh = 0;
   const idFor = (ref) => origin + '/#' + kind + '=' + encodeURIComponent(ref);
@@ -1019,8 +1021,11 @@ async function crawlSiteKind(kind, srv, add, known, first) {
       const pagesToRead = [1, 2, 3, 4, 5];
       // after one complete pass only the newest pages are read (full pass again once a week): less work for the phone
       const doneAt = (cur.done || {})[fu] || 0;
-      if (Date.now() - doneAt > 7 * 24 * 3600 * 1000) for (let p = Math.max(6, (cur[fu] || 0) + 1); p <= 3000; p++) pagesToRead.push(p);
-      for (const p of pagesToRead) {
+      if (full) for (let p = 6; p <= 3000; p++) pagesToRead.push(p);
+      else if (Date.now() - doneAt > 7 * 24 * 3600 * 1000) for (let p = Math.max(6, (cur[fu] || 0) + 1); p <= 3000; p++) pagesToRead.push(p);
+      let pi = 0;
+      await Promise.all(Array.from({ length: full ? 4 : 1 }, async () => { while (pi < pagesToRead.length) {
+        const p = pagesToRead[pi++];
         if (Date.now() >= fUntil || empty >= 2) break;
         let txt = '';
         try {
@@ -1030,13 +1035,13 @@ async function crawlSiteKind(kind, srv, add, known, first) {
         } catch (e) {}
         opened++;
         if (p === 1) apiSample(srv.label, fu + '1', txt);
-        if (!grabRaw(txt, cat, type)) empty++; else { empty = 0; last = p; }
-      }
+        if (!grabRaw(txt, cat, type)) empty++; else { empty = 0; last = Math.max(last, p); }
+      } }));
       if (empty >= 2 && pagesToRead.length > 5) { cur.done = cur.done || {}; cur.done[fu] = Date.now(); cur[fu] = 0; }
       else if (pagesToRead.length > 5) cur[fu] = last;
     }
     try { fs.writeFileSync(curFile, JSON.stringify(cur)); } catch (e) {}
-    const sections = [[origin + '/movies.html', 'Movies', 'movie'], [origin + '/tv-series.html', 'TV Series', 'series']];
+    const sections = full ? [] : [[origin + '/movies.html', 'Movies', 'movie'], [origin + '/tv-series.html', 'TV Series', 'series']];
     for (const [u, cat, type] of sections) {
       // walk the section's own page links (page numbers), however the site writes them
       const seen = new Set([u]), queue = [u];
@@ -1117,7 +1122,7 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   items.forEach((it) => { if (!reuse(it)) todo.push(it); });
   const work = todo.slice(0, maxNew);
   let i = 0;
-  await Promise.all(Array.from({ length: 6 }, async () => {
+  await Promise.all(Array.from({ length: full ? 8 : 6 }, async () => {
     while (i < work.length && Date.now() < until) {
       const it = work[i++];
       let files = [], eps = [];

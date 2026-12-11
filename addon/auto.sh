@@ -81,10 +81,14 @@ START=$(date +%s)
   cp "$HOME/repo/addon/dhaka-addon.js" "$HOME/dhaka-addon.js"
   # phone part only (reading the servers), at low priority so the phone stays usable;
   # posters and pages are made on GitHub's servers afterwards
-  cd "$HOME" && DHAKA_NET="$NET" PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo
+  # one-time full read of Jatrapala when addon/jatrapala-full.txt changes
+  JPF=$(cat "$HOME/repo/addon/jatrapala-full.txt" 2>/dev/null); JP_FULL_RUN=0
+  [ -n "$JPF" ] && [ "$JPF" != "$(cat "$HOME/.dhaka-jp-full" 2>/dev/null)" ] && JP_FULL_RUN=1
+  cd "$HOME" && JP_FULL_RUN=$JP_FULL_RUN DHAKA_NET="$NET" PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo
   RC=$?
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"
+  [ $RC -eq 0 ] && [ "$JP_FULL_RUN" = 1 ] && echo "$JPF" > "$HOME/.dhaka-jp-full"
   if [ $RC -eq 0 ]; then printf '%s\n%s\n%s\n' "$NET" "$NOW" "$CODE" > "$STATE"; { grep -vF "	$NET" "$NETRUNS" 2>/dev/null; printf '%s\t%s\n' "$NOW" "$NET"; } | tail -n 50 > "$NETRUNS.tmp"; mv "$NETRUNS.tmp" "$NETRUNS"; fi
 } 2>&1 | tee "$RUN" >> "$LOG"      # the log fills while it works
 
