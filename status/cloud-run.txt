@@ -1,21 +1,14 @@
-Titles from the phone: 102814, known from last time: 101318
-  posters: 200 / 1500
-  posters: 400 / 1500
-  posters: 600 / 1500
-  posters: 800 / 1500
-  posters: 1000 / 1500
-  posters: 1200 / 1500
-  posters: 1400 / 1500
-Looking again for posters and details of 10 titles...
+Titles from the phone: 102297, known from last time: 102814
+Looking again for posters and details of 9 titles...
 Found 4 more.
-OMDb: looked for 4 titles without a poster, found 3. (used today: 895 of 1000)
+OMDb: looked for 174 titles without a poster, found 7. OMDb said: Request limit reached! (used today: 900 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 4 (Wikidata answered 49 searches, same name found for 12; answers: {"200":60,"429":47}).
-More posters: TVmaze 2, AniList 0, Wikipedia 7 (Wikipedia same name 14; answers {"tvmaze404":1,"tvmaze200":2,"wikipedia200":102,"wikipedia429":48}).
-  Wikipedia sample: The Murderer -> Murder Mystery (film) [2019 film by Kyle Newacheck] +pic ; Memories of Murder [2003 film by Bong Joon Ho] +pic
-  Wikipedia sample: Nundongja Korean -> The Eyes (2026 film) [2026 film by Yeom Ji-ho] +pic ; Korean drama [Television programs from South Korea] +pic
-  Wikipedia sample: The Guest English Spanish -> Christopher Guest [American and British director and actor (born 1948)] +pic ; Berlin (Spanish TV series) [Spanish heist crime drama television series] +pic
+Wikidata: looked for 500 titles without a poster, found 3 (Wikidata answered 49 searches, same name found for 11; answers: {"200":60,"429":44}).
+More posters: TVmaze 2, AniList 0, Wikipedia 4 (Wikipedia same name 20; answers {"tvmaze200":2,"wikipedia429":42,"wikipedia200":83}).
+  Wikipedia sample: TSports -> Sports in Indiana [] +pic
+  Wikipedia sample: Somoy TV -> Dard (2024 film) [2024 Indo-Bangladeshi joint venture film by Anonno Mamun] +pic ; Toofan (2024 film) [2024 Bangladeshi crime thriller film by Raihan Rafi] +pic
+  Wikipedia sample: EuroSport -> Eurosport [European television sports network] +pic ; Eurosport 2 [Pan-European television sports network]
 Details to fetch: 25
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 41882 titles (1548 changed).
-Finished. 102814 titles written to docs
+Links for the Nuvio plugin: 41877 titles (233 changed).
+Finished. 102297 titles written to docs
