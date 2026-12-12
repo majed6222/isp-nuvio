@@ -2,10 +2,10 @@ Titles from the phone: 171359, known from last time: 171359
 TMDB did not answer for 10 titles: they are asked again next run.
 Looking again for posters and details of 280 titles...
 Found 0 more.
-OMDb: looked for 44 titles without a poster, found 7. (used today: 858 of 1000)
+OMDb: looked for 21 titles without a poster, found 7. (used today: 879 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 38 searches, same name found for 0; answers: {"200":38,"429":49}).
-More posters: TVmaze 3, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":3,"anilist200":205,"anilist429":51}).
+Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 60 searches, same name found for 0; answers: {"200":60,"429":50}).
+More posters: TVmaze 3, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":3,"anilist200":232,"anilist429":51}).
 Details to fetch: 25
 Catalog pages written. Now reading every title for episodes and files...
 Links for the Nuvio plugin: 47185 titles (2 changed).
