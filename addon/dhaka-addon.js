@@ -466,6 +466,9 @@ async function tmdbPoster1(e) {
       await fetchDetails(e, kind, j.id);
       return;
     }
+    // a correction exists but TMDB did not answer: never fall back to a name search (it would pick the wrong film again)
+    e.posterTried = false; NET.fail++;
+    return;
   }
   const q = searchName(e), want = normT(q), wy = parseInt(e.year, 10) || 0;
   if (!want) return;
