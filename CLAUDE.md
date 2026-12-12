@@ -115,3 +115,5 @@ and `research/README.md` (Janala + AsiaFun findings).
 - addon/fixes.json (2026-12-12): owner-found wrong matches, merged into loadFixes on phone and cloud; key = title,
   "title*", or folder / Emby item number (e.g. Ctgstream 619783 "Animales" = Animals 2026, tmdb 1236045). The cloud
   re-matches any title whose fix differs from its tid.
+- Vercel (2026-12-12, free 10 GB deployment storage full): .vercelignore uploads only api/ + vercel.json, and
+  vercel.json ignoreCommand skips a deploy unless api/, vercel.json or .vercelignore changed.

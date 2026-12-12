@@ -1,5 +1,9 @@
 {
   "rewrites": [
-    { "source": "/dm/:path*", "destination": "/api/addon?p=:path*" }
-  ]
+    {
+      "source": "/dm/:path*",
+      "destination": "/api/addon?p=:path*"
+    }
+  ],
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- api/ vercel.json .vercelignore"
 }
