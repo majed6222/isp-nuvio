@@ -1,0 +1,4 @@
+{
+  "_help": "Wrong poster/movie fixes. Key = exact title, title start with *, or the server folder / Emby item number. Value = TMDB number (kind tv for series).",
+  "619783": { "tmdb": 1236045, "kind": "movie", "_note": "Ctgstream file Animales.2026 is really Animals (2026, Ben Affleck) - owner checked 2026-12-12" }
+}

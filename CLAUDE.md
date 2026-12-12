@@ -112,3 +112,6 @@ and `research/README.md` (Janala + AsiaFun findings).
   Jatrapala 6 min and, after one full pass of its lists, only the newest 5 pages per run (full pass weekly).
 - One-time full Jatrapala read: change addon/jatrapala-full.txt (auto.sh compares with ~/.dhaka-jp-full) → JP_FULL_RUN=1:
   all list pages (4 at a time, 15 min), up to 10,000 new titles, 8 readers, 40 min. Done once on 2026-12-11.
+- addon/fixes.json (2026-12-12): owner-found wrong matches, merged into loadFixes on phone and cloud; key = title,
+  "title*", or folder / Emby item number (e.g. Ctgstream 619783 "Animales" = Animals 2026, tmdb 1236045). The cloud
+  re-matches any title whose fix differs from its tid.

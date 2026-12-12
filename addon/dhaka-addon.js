@@ -416,8 +416,18 @@ async function fetchDetails(e, kind, id) {
 }
 
 // A poster is used only when the title matches and the year fits. No poster is better than a wrong one.
+// corrections: the phone's own (fix mode) + addon/fixes.json in the repo (wrong matches found by the owner);
+// keys: exact title, "start of title*", or the server's folder / Emby item number
+let fixCache = null;
 function loadFixes() {
-  try { return JSON.parse(fs.readFileSync(path.join(path.dirname(CFG.indexFile), 'dhaka-fixes.json'), 'utf8')); } catch (err) { return {}; }
+  if (fixCache && Date.now() - fixCache.at < 60000) return fixCache.f;
+  let f = {};
+  try { f = JSON.parse(fs.readFileSync(path.join(path.dirname(CFG.indexFile), 'dhaka-fixes.json'), 'utf8')); } catch (err) {}
+  for (const p of [path.join(__dirname, 'fixes.json'), path.join('repo', 'addon', 'fixes.json')]) {
+    try { const r = JSON.parse(fs.readFileSync(p, 'utf8')); Object.keys(r).forEach((k) => { if (k[0] !== '_') f[k] = r[k]; }); break; } catch (err) {}
+  }
+  fixCache = { at: Date.now(), f };
+  return f;
 }
 function fixFor(e) {
   const f = loadFixes(), n = String(e.name || '').toLowerCase().trim();
@@ -1541,6 +1551,8 @@ function linkMirrors() {
 // posters and details for titles that have none yet, then the weekly second try
 async function postersPhase() {
     // posters, a few at a time
+  // a correction changed: match that title again
+  index.forEach((e) => { const fx = fixFor(e); if (fx && fx.tmdb && e.tid !== fx.tmdb) e.posterTried = false; });
   const todo = index.filter((e) => !e.posterTried && !e.dup);
   let i = 0;
   await Promise.all(Array.from({ length: 8 }, async () => {
