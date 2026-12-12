@@ -1517,6 +1517,15 @@ async function crawlGeneric(srv, add, known) {
 function linkMirrors() {
   const groups = new Map();
   index.forEach((e) => { delete e.dup; delete e.mirrors; delete e.hide; });
+  // corrections win over every other match (server metadata, name search): the title joins the right card
+  index.forEach((e) => {
+    const fx = fixFor(e);
+    if (!fx || !fx.tmdb || e.tid === fx.tmdb) return;
+    const right = index.find((x) => x !== e && x.tid === fx.tmdb && x.type === e.type);
+    e.tid = fx.tmdb;
+    if (right) { e.poster = right.poster; e.background = right.background; e.description = right.description; e.det = right.det; }
+    else e.posterTried = false;
+  });
   index.forEach((e) => {
     const k = e.tid ? e.type + ':' + e.tid : '';
     if (!k) return;
