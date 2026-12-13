@@ -71,8 +71,8 @@ async function research(row) {
   }
   // 1. TMDB: search in English and the region's languages, movie + tv, with and without year
   const langs = ['en-US'].concat(TMDB_LANGS[row.cat] || []);
-  for (const v of vars.slice(0, 5)) {
-    for (const lang of langs.slice(0, 3)) {
+  for (const v of vars.slice(0, 4)) {
+    for (const lang of langs.slice(0, 2)) {
       for (const kind of [want, want === 'tv' ? 'movie' : 'tv']) {
         const yr = y ? (kind === 'tv' ? '&first_air_date_year=' : '&primary_release_year=') + y : '';
         const j = await getJson(`https://api.themoviedb.org/3/search/${kind}?api_key=${TMDB}&include_adult=false&language=${lang}&query=${encodeURIComponent(v)}${yr}`);
@@ -188,14 +188,18 @@ async function research(row) {
   return out;
 }
 (async () => {
-  const todo = rows.filter((r) => !done1.has(r.row));
-  const res = [];
+  const outFile = path.join(__dirname, 'output2.json');
+  const res = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')) : [];
+  const have = new Set(res.map((r) => r.row));
+  const todo = rows.filter((r) => !done1.has(r.row) && !have.has(r.row));
+  const save = () => { const s2 = res.slice().sort((a, b) => a.row - b.row); fs.writeFileSync(outFile, JSON.stringify(s2, null, 1)); };
+  const stopAt = Date.now() + parseInt(process.env.MAX_MIN || '80', 10) * 60000;
   let i = 0;
   await Promise.all(Array.from({ length: 4 }, async () => {
-    while (i < todo.length) { const k = i++; try { res.push(await research(todo[k])); } catch (e) { res.push({ row: todo[k].row, status: 'NOT FOUND', note: 'Research error: ' + e.message }); } if (k % 40 === 0) console.log(k + ' / ' + todo.length + ', calls ' + calls); }
+    while (i < todo.length && Date.now() < stopAt) { const k = i++; try { res.push(await research(todo[k])); } catch (e) { res.push({ row: todo[k].row, status: 'NOT FOUND', note: 'Research error: ' + e.message }); } if (k % 20 === 0) { save(); console.log(k + ' / ' + todo.length + ', calls ' + calls); } }
   }));
-  res.sort((a, b) => a.row - b.row);
-  fs.writeFileSync(path.join(__dirname, 'output2.json'), JSON.stringify(res, null, 1));
+  save();
+  console.log(todo.length - i > 0 ? 'stopped for time, left: ' + (todo.length - i) : 'all done');
   const c = {}; res.forEach((r) => { c[r.status] = (c[r.status] || 0) + 1; });
   console.log('done', JSON.stringify(c), 'calls', calls);
 })();

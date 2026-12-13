@@ -460,6 +460,8 @@ async function tmdbPoster1(e) {
   if (!CFG.tmdbKey) return;
   let kind = e.type === 'series' ? 'tv' : 'movie';
   const fx = fixFor(e) || (e.tmdbHint ? { tmdb: e.tmdbHint } : null);
+  // a fix with only a poster (title not on TMDB, poster verified elsewhere: OMDb, MyAnimeList, TVmaze)
+  if (fx && fx.poster && !fx.tmdb) { e.poster = fx.poster; e.description = fx.description || ''; e.matchedBy = 'fix-poster'; return; }
   if (fx && fx.tmdb) {
     if (fx.kind) kind = fx.kind;
     const j = await getJson('https://api.themoviedb.org/3/' + kind + '/' + fx.tmdb + '?api_key=' + CFG.tmdbKey);
