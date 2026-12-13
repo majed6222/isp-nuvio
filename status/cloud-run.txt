@@ -1,12 +1,15 @@
 Titles from the phone: 171359, known from last time: 171359
 TMDB did not answer for 10 titles: they are asked again next run.
-Looking again for posters and details of 280 titles...
+Looking again for posters and details of 300 titles...
 Found 0 more.
-OMDb: looked for 10 titles without a poster, found 7. (used today: 889 of 1000)
+OMDb: looked for 450 titles without a poster, found 10. (used today: 498 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 60 searches, same name found for 0; answers: {"200":60,"429":48}).
-More posters: TVmaze 4, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":4,"anilist200":198,"anilist429":51}).
-Details to fetch: 25
+Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 60 searches, same name found for 0; answers: {"200":60,"429":50}).
+More posters: TVmaze 4, AniList 7, Wikipedia 1 (Wikipedia same name 2; answers {"tvmaze200":4,"anilist200":61,"anilist429":10,"wikipedia200":81,"wikipedia429":39}).
+  Wikipedia sample: Kola Mass -> Varsham (2004 film) [2004 Telugu film by Sobhan] +pic ; Well to Hell [Urban legend regarding borehole in Russia]
+  Wikipedia sample: Operation Mole OM Hindi Telugu Tamil -> List of Tamil films of 2026 [] ; Sai Pallavi [Indian actress (born 1992)] +pic
+  Wikipedia sample: Rush Hour Trilogy -> The Hobbit (film series) [2012–2014 trilogy by Peter Jackson] +pic ; .hack//G.U. Trilogy [2008 anime film] +pic
+Details to fetch: 18
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 47185 titles (0 changed).
+Links for the Nuvio plugin: 47179 titles (2 changed).
 Finished. 171359 titles written to docs
