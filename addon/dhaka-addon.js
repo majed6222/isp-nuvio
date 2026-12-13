@@ -524,6 +524,28 @@ async function tmdbPoster1(e) {
     await fetchDetails(e, kind, h.id);
     return;
   }
+  // names with extra words ("01 Dirty Harry Clint Eastwood", "Mission Impossible Tom Cruise Thriller Eng"):
+  // drop the leading number and tag words, then try the name's first words, longest first, same year only, exact name
+  if (wy) {
+    const clean = full.replace(/^\s*\d{1,3}[a-z]?\s+(?=\D)/i, '').replace(/\b(OVA|Eng|English|with Esub|Esub|Directors? Cut|Extended|Remastered|Uncut|Unrated|\d+(st|nd|rd|th) Ann(iversary)?|Sci Fi|Action|Thriller|Comedy|Drama|Horror|Romance|Adventure|Crime|Mystery|Fantasy|Animation|Dubbed|Dual Audio)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    const words = clean.split(' ').filter(Boolean);
+    let tries = 0;
+    for (let n = words.length; n >= 1 && tries < 5; n--) {
+      const pre = words.slice(0, n).join(' ');
+      if (normT(pre).length < 4 || queries.some((x) => normT(x) === normT(pre))) continue;
+      tries++;
+      const r = await search(pre, true);
+      if (r && [r.title, r.name, r.original_title, r.original_name].map(normT).some((t) => t === normT(pre))) { h = r; break; }
+    }
+    if (h) {
+      e.poster = 'https://image.tmdb.org/t/p/w342' + h.poster_path;
+      e.background = h.backdrop_path ? 'https://image.tmdb.org/t/p/w780' + h.backdrop_path : '';
+      e.description = h.overview || '';
+      e.tid = h.id; e.matchedBy = 'prefix';
+      await fetchDetails(e, kind, h.id);
+      return;
+    }
+  }
   // still nothing: ask Stremio's Cinemeta and IMDb's own search, then turn the IMDb id into a TMDB id
   const deep = await deepMatch(e, kind, queries, wy);
   if (deep) {
@@ -1570,6 +1592,15 @@ async function postersPhase() {
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (i < todo.length) { const e = todo[i++]; await tmdbPoster(e); e.retryAt = Date.now(); if (i % 200 === 0) { save(); console.log('  posters: ' + i + ' / ' + todo.length); } }
   }));
+  // one more try for every title still without a poster (new name cleaning, 2026-12-13)
+  const again3 = index.filter((e) => !e.poster && !e.dup && e.posterTried && !e.prefixRetry).slice(0, 3000);
+  if (again3.length) {
+    let j = 0, got = 0;
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (j < again3.length) { const e = again3[j++]; e.posterTried = false; await tmdbPoster(e); if (e.posterTried) e.prefixRetry = 1; if (e.poster) got++; }
+    }));
+    console.log('Titles without a poster tried again with cleaned names: ' + again3.length + ', poster now: ' + got + '.');
+  }
   if (NET.retryLater) console.log('TMDB did not answer for ' + NET.retryLater + ' titles: they are asked again next run.');
   // site titles that found no TMDB match on a busy run (Jatrapala, 2026-12-11): one more try
   const once = index.filter((e) => !e.tid && !e.dup && /#oxoo=/.test(e.url || '') && e.posterTried && !e.oxooRetry).slice(0, 2000);
@@ -2581,7 +2612,7 @@ async function exportSite(outDir) {
 // ---------- phone + cloud split ----------
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
-const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster', 'bigTried2', 'bigPoster', 'tvmTried', 'aniTried', 'oxooRetry'];
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster', 'bigTried2', 'bigPoster', 'tvmTried', 'aniTried', 'oxooRetry', 'prefixRetry'];
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
