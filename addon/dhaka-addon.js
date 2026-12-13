@@ -432,10 +432,15 @@ function loadFixes() {
 function fixFor(e) {
   const f = loadFixes(), n = String(e.name || '').toLowerCase().trim();
   let folder = ''; try { folder = decodeURIComponent(lastSeg(e.url)).toLowerCase().trim(); } catch (err) { folder = String(lastSeg(e.url) || '').toLowerCase(); }
+  // a fix may name the year and type it is for ("year", "type"), or be a list of such fixes for one name
+  const fits = (v) => (Array.isArray(v) ? v : [v]).find((x) => x && (!x.year || String(x.year) === String(e.year || '')) && (!x.type || x.type === e.type)) || null;
   for (const k of Object.keys(f)) {
+    if (k[0] === '_') continue;
     let kk = k.toLowerCase().trim();
-    if (kk.slice(-1) === '*') { kk = kk.slice(0, -1).trim(); if (kk && (n.indexOf(kk) === 0 || folder.indexOf(kk) === 0)) return f[k]; }
-    else if (n === kk || folder === kk) return f[k];
+    let hit = false;
+    if (kk.slice(-1) === '*') { kk = kk.slice(0, -1).trim(); hit = !!kk && (n.indexOf(kk) === 0 || folder.indexOf(kk) === 0); }
+    else hit = n === kk || folder === kk;
+    if (hit) { const v = fits(f[k]); if (v) return v; }
   }
   return null;
 }
