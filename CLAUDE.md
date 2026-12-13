@@ -117,3 +117,4 @@ and `research/README.md` (Janala + AsiaFun findings).
   re-matches any title whose fix differs from its tid.
 - Vercel (2026-12-12, free 10 GB deployment storage full): .vercelignore uploads only api/ + vercel.json, and
   vercel.json ignoreCommand skips a deploy unless api/, vercel.json or .vercelignore changed.
+- GitHub token (fine-grained "isp nuvio", used by the phone's git push) expires: owner regenerates it, then runs addon/set-token.sh (via raw URL with curl) which writes it to the remote URL or ~/.git-credentials.
