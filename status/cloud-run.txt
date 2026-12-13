@@ -1,16 +1,16 @@
 Titles from the phone: 171359, known from last time: 171359
-Titles without a poster tried again with cleaned names: 3000, poster now: 99.
-TMDB did not answer for 64 titles: they are asked again next run.
-Looking again for posters and details of 266 titles...
-Found 4 more.
-OMDb: looked for 201 titles without a poster, found 7. (used today: 506 of 1000)
+Titles without a poster tried again with cleaned names: 2306, poster now: 321.
+TMDB did not answer for 75 titles: they are asked again next run.
+Looking again for posters and details of 300 titles...
+Found 0 more.
+OMDb: looked for 197 titles without a poster, found 7. (used today: 611 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 50 searches, same name found for 1; answers: {"200":51,"429":45}).
-More posters: TVmaze 4, AniList 0, Wikipedia 3 (Wikipedia same name 8; answers {"tvmaze200":4,"wikipedia200":107,"wikipedia429":47}).
-  Wikipedia sample: Tagarupalya Kannada -> Tagaru Palya [2023 Kannada-language film] +pic ; Dhananjaya (actor) [Indian actor, lyricist, film producer (born 1985)] +pic
-  Wikipedia sample: The Road Telugu -> Custody (2023 film) [2023 Indian film by Venkat Prabhu] +pic ; List of Telugu films of 2025 []
-  Wikipedia sample: Thrissur Pooram Tamil -> Thrissur [City in Kerala, India] +pic ; Sreejith Ravi [Indian actor (born 1976)] +pic
-Details to fetch: 17
+Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 58 searches, same name found for 3; answers: {"200":60,"429":50}).
+More posters: TVmaze 1, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":1,"wikipedia429":49,"wikipedia200":100}).
+  Wikipedia sample: The Deuce S01 -> List of dramatic television series with LGBTQ characters: 2016–2019 [] ; Body swap appearances in television [Storytelling device in television]
+  Wikipedia sample: The Dinosaurs S01 -> Harry and His Bucket Full of Dinosaurs [Children's books and animated television series] +pic ; List of LoliRock episodes []
+  Wikipedia sample: The Grimm Variations Hindi Japanese -> Aladdin [Middle-Eastern folk tale] +pic ; List of ended Netflix original programming (2021–2025) []
+Details to fetch: 14
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 47201 titles (97 changed).
+Links for the Nuvio plugin: 47384 titles (422 changed).
 Finished. 171359 titles written to docs
