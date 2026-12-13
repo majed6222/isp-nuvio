@@ -1,16 +1,33 @@
-Titles from the phone: 171359, known from last time: 171359
-Titles without a poster tried again with cleaned names: 59, poster now: 1.
-TMDB did not answer for 65 titles: they are asked again next run.
+Titles from the phone: 171138, known from last time: 171359
+Titles without a poster tried again with cleaned names: 393, poster now: 43.
+TMDB did not answer for 47 titles: they are asked again next run.
+Jatrapala titles without a match tried again: 1, matched now: 0.
+  still no match: movie | 2021 | delhi 2026
+  still no match: movie | 1947 | batwara 2026
+  still no match: movie | 2008 | open
+  still no match: movie | 1998 | pokmon the first movie
+  still no match: movie | 2016 | lego dc comics super heroes justice league gotham city breakout
+  still no match: movie | 2015 | lego dc comics super heroes justice league vs bizarro league
+  still no match: movie | 2015 | bapjaner
+  still no match: movie | 2023 | buker moddhye agun
+  still no match: movie | 2024 | 362436
+  still no match: movie | 1990 | death of a doctor
+  still no match: movie | 1983 | market place
+  still no match: movie | 1931 | 23rd march shaheed
+  still no match: movie | 2001 | aoka
+  still no match: movie | 2002 | khajuraho
+  still no match: movie | 2004 | lakeer
 Looking again for posters and details of 300 titles...
 Found 0 more.
-OMDb: looked for 144 titles without a poster, found 0. OMDb said: Request limit reached! (used today: 900 of 1000)
+OMDb: looked for 0 titles without a poster, found 0. (used today: 900 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 1 (Wikidata answered 52 searches, same name found for 6; answers: {"200":58,"429":50}).
-More posters: TVmaze 1, AniList 0, Wikipedia 3 (Wikipedia same name 5; answers {"tvmaze200":1,"wikipedia429":48,"wikipedia200":93}).
-  Wikipedia sample: Bang -> Chitty Chitty Bang Bang [1968 musical fantasy film by Ken Hughes] +pic ; Claes Bang [Danish actor and musician (born 1967)] +pic
-  Wikipedia sample: Dawn -> Red Dawn [1984 action film directed by John Milius] +pic ; A Prayer Before Dawn (film) [2017 film] +pic
-  Wikipedia sample: Icche -> Icche [2011 Indian Bengali film] +pic ; Shiboprosad Mukherjee [Indian filmmaker and screenwriter (born 1974)] +pic
-Details to fetch: 14
+Wikidata: looked for 500 titles without a poster, found 3 (Wikidata answered 51 searches, same name found for 9; answers: {"200":60,"429":49}).
+More posters: TVmaze 1, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze404":6,"tvmaze200":1,"anilist200":1,"wikipedia429":50,"wikipedia200":101}).
+  Wikipedia sample: Prahaar -> Prahaar: The Untold Story of Ujjwal Nikam [2026 Indian film by Avinash Arun] +pic ; List of Hindi films of 2026 []
+  Wikipedia sample: All Creatures Big and Small -> All Creatures Great and Small (franchise) [British media franchise] ; Ooops! Noah Is Gone... [2015 Belgian film] +pic
+  Wikipedia sample: Devils Crest Hindi English Japanese -> Hindi cinema [] ; List of Amazon Prime Video original programming []
+Posters from the server folders: 1
+Details to fetch: 15
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 47394 titles (12 changed).
-Finished. 171359 titles written to docs
+Links for the Nuvio plugin: 47434 titles (975 changed).
+Finished. 171138 titles written to docs
