@@ -68,3 +68,23 @@ See `research/README.md` for what Janala and AsiaFun do (features, server types,
 ## 6. Needed from the owner when building
 - A PC is not needed: builds run on GitHub Actions (Android APK), the owner installs the APK from the Releases page.
 - One-time: allow GitHub Actions on the repo; Android TV "install unknown apps" for the file manager / browser.
+
+## 7. Added 2026-12-13 (what the owner ran into while using the system)
+Must-have, beyond sections 3 and 5:
+- Sound: volume boost to 200%, dialogue boost / night mode (loudness normalisation), 5.1 → stereo downmix by default
+  on phone and TV speakers (owner found movies too quiet; Nuvio only has downmix behind the FFmpeg decoder).
+- Network badge on every link: "works here" / "not checked on this network" / "not on this network", and never a
+  fake playable line for "no link" (owner pressed Nuvio's "ISP Server · Unknown" info line and got an error).
+- One-tap "wrong poster / wrong movie" report on the title page → becomes a fixes.json entry (Animals vs Animales).
+- Statistics screen: titles per server, per year, per country/language, without poster, last scan per network.
+- Battery-light scanning: each network at most every 48 h, a new network at once, servers we have titles from always
+  checked; scan in WorkManager with a time budget; never a charging-only rule (owner charges with Wi-Fi off).
+- DNS: resolve with the router/ISP DNS first (jatrapala.com and other BDIX names do not resolve on 8.8.8.8).
+- Site readers as plugins (Cloudstream-style repo): OXOO (Jatrapala), flixhub, cms, h5ai, Emby guest, CircleFTP API,
+  DFLIX, ICC FTP — updated without a new APK.
+- Duplicate merging by TMDB id, then by type + name + year for titles TMDB does not know.
+- Player from StreamGoat's model: libVLC + Media3/FFmpeg, ASS subtitles, Chromecast, downloads queue, continue
+  watching, sleep timer, PiP. (StreamGoat also runs Stremio addons and Cloudstream extensions: our app should too.)
+- No cloud limits in the path of watching: the app reads GitHub Pages data directly; Vercel only for optional extras
+  (its free 10 GB deployment storage filled once).
+Never: torrents/debrid of pirated content, international piracy hosts, paid (Prime) items, logins bypassed.
