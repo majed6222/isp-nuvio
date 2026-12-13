@@ -23,6 +23,7 @@ if [ -f "$HOME/.git-credentials" ] && grep -q 'github.com' "$HOME/.git-credentia
   sed -i -E "s#https://[^@]*@github.com#https://majed6222:$TOK@github.com#" "$HOME/.git-credentials"
 fi
 # test: read, then a push of GitHub's own latest commit (changes nothing, but needs write access)
-if ! git fetch -q origin main 2>/tmp/tok.err; then echo "Reading failed:"; sed 's/github_pat_[A-Za-z0-9_]*/TOKEN/g' /tmp/tok.err | tail -3; exit 1; fi
-if git push --dry-run origin FETCH_HEAD:refs/heads/main 2>/tmp/tok.err; then echo "OK: the new token works. Nothing else to do."
-else echo "Push test failed:"; sed 's/github_pat_[A-Za-z0-9_]*/TOKEN/g' /tmp/tok.err | tail -3; fi
+if ! git fetch -q origin main 2>"$HOME/.tok.err"; then echo "Reading failed:"; sed 's/github_pat_[A-Za-z0-9_]*/TOKEN/g' "$HOME/.tok.err" | tail -3; exit 1; fi
+if git push --dry-run origin FETCH_HEAD:refs/heads/main 2>"$HOME/.tok.err"; then echo "OK: the new token works. Nothing else to do."
+else echo "Push test failed:"; sed 's/github_pat_[A-Za-z0-9_]*/TOKEN/g' "$HOME/.tok.err" | tail -3; fi
+rm -f "$HOME/.tok.err"
