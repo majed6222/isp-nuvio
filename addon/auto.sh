@@ -97,8 +97,11 @@ START=$(date +%s)
   JPF=$(cat "$HOME/repo/addon/jatrapala-full.txt" 2>/dev/null); JP_FULL_RUN=0
   [ -n "$JPF" ] && [ "$JPF" != "$(cat "$HOME/.dhaka-jp-full" 2>/dev/null)" ] && JP_FULL_RUN=1
   # more room for Node: 170,000+ titles ran out of the default heap on the phone (2026-12-16)
-  echo "Node memory limit: $(NODE_OPTIONS=--max-old-space-size=3072 node -e 'console.log(Math.round(require("v8").getHeapStatistics().heap_size_limit/1048576))') MB"
-  cd "$HOME" && NODE_OPTIONS=--max-old-space-size=3072 JP_FULL_RUN=$JP_FULL_RUN DHAKA_NET="$NET" PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo
+  # Node's memory limit: 60% of the phone's RAM, between 1.5 and 3 GB (too high and Android itself may close Termux)
+  RAM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo 2>/dev/null); RAM_MB=${RAM_MB:-4000}
+  HEAP_MB=$((RAM_MB * 60 / 100)); [ $HEAP_MB -gt 3072 ] && HEAP_MB=3072; [ $HEAP_MB -lt 1536 ] && HEAP_MB=1536
+  echo "Memory: phone RAM $RAM_MB MB, Node default limit $(node -e 'console.log(Math.round(require("v8").getHeapStatistics().heap_size_limit/1048576))') MB, now $HEAP_MB MB" | tee -a "$HOME/.dhaka-mem.txt"
+  cd "$HOME" && NODE_OPTIONS=--max-old-space-size=$HEAP_MB JP_FULL_RUN=$JP_FULL_RUN DHAKA_NET="$NET" PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo
   RC=$?
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"

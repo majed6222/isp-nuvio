@@ -2626,6 +2626,12 @@ if (process.argv[2] === 'crawl') {
   const repo = path.resolve(process.argv[3] || 'repo');
   fs.mkdirSync(path.dirname(CFG.indexFile), { recursive: true });
   loadIndex();
+  // memory watch: the highest use during the run goes into the report (the phone ran out of memory on 2026-12-16)
+  const v8 = require('v8');
+  let peakMem = 0;
+  const memTimer = setInterval(() => { const u = process.memoryUsage().heapUsed; if (u > peakMem) peakMem = u; }, 2000);
+  memTimer.unref();
+  process.on('exit', () => { const lim = v8.getHeapStatistics().heap_size_limit; console.log('Memory used at most: ' + Math.round(peakMem / 1048576) + ' MB of ' + Math.round(lim / 1048576) + ' MB (' + Math.round(peakMem / lim * 100) + '%)'); });
   (async () => {
     try { await installLocalDns(); } catch (e) { console.log('Local DNS fallback skipped: ' + e.message); }
     console.log('Looking for new titles on the servers (phone part)...');
