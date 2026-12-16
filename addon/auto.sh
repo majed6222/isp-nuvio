@@ -31,7 +31,13 @@ fi
 echo $$ > "$LOCKD/pid"
 trap 'rm -rf "$LOCKD"' EXIT
 
+# network name (its ISP). ipinfo.io limits free use (429): then ask other free services, same "AS<number> Name" form
+okNet() { [ -n "$1" ] && ! echo "$1" | grep -qiE '^[{<]|rate limit|error|too many|undefined'; }
 NET=$(curl -s -m 15 https://ipinfo.io/org 2>/dev/null | tr -d '\r\n')
+okNet "$NET" || NET=$(curl -s -m 15 https://ipapi.co/org/ 2>/dev/null | tr -d '\r\n')
+okNet "$NET" || NET=$(curl -s -m 15 'http://ip-api.com/line/?fields=as' 2>/dev/null | tr -d '\r\n')
+okNet "$NET" || NET=$(curl -s -m 15 https://api.ipapi.is/ 2>/dev/null | grep -o '"asn": *[0-9]*\|"org": *"[^"]*"' | head -2 | sed -E 's/.*: *"?([^"]*)"?/\1/' | tr '\n' ' ' | sed -E 's/^([0-9]+) (.*)$/AS\1 \2/;s/ $//')
+okNet "$NET" || NET=''
 echo "network: ${NET:-none}" >> "$HOME/.dhaka-auto-check"
 # a short history of every check (time + network), newest last, 200 lines: shows gaps when Android stops the job
 echo "$(date '+%m-%d %H:%M') ${NET:-no internet}" >> "$HOME/.dhaka-auto-history"
@@ -84,7 +90,8 @@ START=$(date +%s)
   # one-time full read of Jatrapala when addon/jatrapala-full.txt changes
   JPF=$(cat "$HOME/repo/addon/jatrapala-full.txt" 2>/dev/null); JP_FULL_RUN=0
   [ -n "$JPF" ] && [ "$JPF" != "$(cat "$HOME/.dhaka-jp-full" 2>/dev/null)" ] && JP_FULL_RUN=1
-  cd "$HOME" && JP_FULL_RUN=$JP_FULL_RUN DHAKA_NET="$NET" PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo
+  # more room for Node: 170,000+ titles ran out of the default heap on the phone (2026-12-16)
+  cd "$HOME" && NODE_OPTIONS=--max-old-space-size=3072 JP_FULL_RUN=$JP_FULL_RUN DHAKA_NET="$NET" PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo
   RC=$?
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"
