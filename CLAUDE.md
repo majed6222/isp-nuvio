@@ -116,7 +116,8 @@ and `research/README.md` (Janala + AsiaFun findings).
   "title*", or folder / Emby item number (e.g. Ctgstream 619783 "Animales" = Animals 2026, tmdb 1236045). The cloud
   re-matches any title whose fix differs from its tid.
 - Vercel (2026-12-12, free 10 GB deployment storage full): .vercelignore uploads only api/ + vercel.json, and
-  vercel.json ignoreCommand skips a deploy unless api/, vercel.json or .vercelignore changed.
+  vercel.json ignoreCommand skips every deploy (Vercel's build has no .git, so git diff cannot tell) unless the
+  commit message contains "[deploy]" — PUT "[deploy]" IN THE MESSAGE OF EVERY COMMIT THAT CHANGES api/ or vercel.json.
 - GitHub token (fine-grained "isp nuvio", used by the phone's git push) expires: owner regenerates it, then runs addon/set-token.sh (via raw URL with curl) which writes it to the remote URL or ~/.git-credentials.
 - 2026-12-16: ipinfo.io answered 429 (rate limit) and the JSON error became the network name → auto.sh now checks the
   answer (okNet) and falls back to ipapi.co, ip-api.com, ipapi.is. The phone crawl ran out of Node's default heap
