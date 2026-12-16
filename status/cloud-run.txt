@@ -1,16 +1,16 @@
 Titles from the phone: 171157, known from last time: 171157
-Titles without a poster tried again with cleaned names: 34, poster now: 1.
+Titles without a poster tried again with cleaned names: 31, poster now: 1.
 TMDB did not answer for 40 titles: they are asked again next run.
-Looking again for posters and details of 230 titles...
+Looking again for posters and details of 247 titles...
 Found 0 more.
-OMDb: looked for 450 titles without a poster, found 58. (used today: 542 of 1000)
+OMDb: looked for 450 titles without a poster, found 60. (used today: 579 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 60 searches, same name found for 0; answers: {"200":60,"429":49}).
-More posters: TVmaze 1, AniList 0, Wikipedia 1 (Wikipedia same name 2; answers {"tvmaze200":1,"wikipedia429":50,"wikipedia200":100}).
-  Wikipedia sample: 1080p Spanish -> Xbox Series X and Series S [Home video game consoles] +pic ; Television in Spain [] +pic
-  Wikipedia sample: Monsters At Work S01 -> Castle (TV series) [American crime comedy-drama TV series (2009–2016)] +pic ; List of Beast Wars episodes []
-  Wikipedia sample: Monstrous S01 -> List of Beast Wars episodes [] ; Shadow and Bone (TV series) [2021 American fantasy television series] +pic
+Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 59 searches, same name found for 0; answers: {"200":59,"429":45}).
+More posters: TVmaze 1, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":1,"wikipedia200":106,"wikipedia429":48}).
+  Wikipedia sample: Soil English Flemish -> Franco-Flemish School [Style of vocal music] ; Soil [Earth, a natural material] +pic
+  Wikipedia sample: Somewhere Boy S01 -> List of Little Charmers episodes [] ; Harry and His Bucket Full of Dinosaurs [Children's books and animated television series] +pic
+  Wikipedia sample: Sonic Prime S01 -> List of Beast Wars episodes [] ; List of Murdoch Mysteries episodes []
 Details to fetch: 15
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 47447 titles (0 changed).
+Links for the Nuvio plugin: 47450 titles (9 changed).
 Finished. 171157 titles written to docs
