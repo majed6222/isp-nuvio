@@ -1,5 +1,11 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # auto.sh - runs by itself every 30 minutes (set up once with auto-setup.sh).
+# take new code BEFORE doing anything, then restart on it (bash reads a script while running it: a pull in the
+# middle used to mix old and new lines, so a fix came only one run later)
+if [ -z "$AUTO_FRESH" ]; then
+  (cd "$HOME/repo" && timeout 60 git pull -q --no-rebase --no-edit) >/dev/null 2>&1
+  AUTO_FRESH=1 exec bash "$HOME/repo/addon/auto.sh" "$@"
+fi
 # It checks which internet provider (network) the phone is on. When the network changed,
 # or 12 hours passed, it runs the full update: finds the BDIX servers that answer here,
 # reads them, and uploads the result to GitHub. Nothing to type.
@@ -91,6 +97,7 @@ START=$(date +%s)
   JPF=$(cat "$HOME/repo/addon/jatrapala-full.txt" 2>/dev/null); JP_FULL_RUN=0
   [ -n "$JPF" ] && [ "$JPF" != "$(cat "$HOME/.dhaka-jp-full" 2>/dev/null)" ] && JP_FULL_RUN=1
   # more room for Node: 170,000+ titles ran out of the default heap on the phone (2026-12-16)
+  echo "Node memory limit: $(NODE_OPTIONS=--max-old-space-size=3072 node -e 'console.log(Math.round(require("v8").getHeapStatistics().heap_size_limit/1048576))') MB"
   cd "$HOME" && NODE_OPTIONS=--max-old-space-size=3072 JP_FULL_RUN=$JP_FULL_RUN DHAKA_NET="$NET" PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo
   RC=$?
   termux-wake-unlock 2>/dev/null
