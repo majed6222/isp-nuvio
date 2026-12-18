@@ -162,3 +162,7 @@ and `research/README.md` (Janala + AsiaFun findings).
   addon/flixhub-full.txt (vs ~/.dhaka-fh-full) -> 40 min, up to 30000 titles. Set 2026-12-19.
   D-Net page https://dtv.dnet.com.bd/movie-ftp/ (17 servers, owner gave): 14 already known; added the page as portal +
   nurflix.live + ftpserverbd.com.
+- Flixhub pages (samples v4, 2026-12-19): series page has the whole episode list: blocks data-season-number="N" +
+  <a href=".../watch/episode/<slug>"> + alt="Episode K"; file = /stream/episode/<slug> (read now, no page per episode).
+  /tv-shows is rails (page=N gives the same page) so series are also found through links on series pages.
+  /search?q= is 404. Samples v5 = sitemap/robots/category pages + script api addresses, to list every series.

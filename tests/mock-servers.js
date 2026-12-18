@@ -44,7 +44,9 @@ http.createServer((req,res)=>{
  if(host.startsWith('127.0.0.3')){ // flixhub
    if(u==='/')return H('<a href="/movies">Movies</a><a href="/tv-shows">TV Series</a><a href="/watch/movie/avengers-endgame-2019"><img alt="Avengers Endgame"> 2019 FHD</a>');
    if(u==='/movies')return H(qs.get('page')==='1'?'<a href="/watch/movie/zz-unknown-2011">Zz Unknown 2011</a>':'');
-   if(u==='/tv-shows')return H(qs.get('page')==='1'?'<a href="/watch/series/show-a"><img alt="Show A"> 2020</a><a href="/watch/series/show-c">Watch Now</a>':'');
+   if(u==='/tv-shows')return H(qs.get('page')==='1'?'<a href="/watch/series/show-a"><img alt="Show A"> 2020</a><a href="/watch/series/show-c">Watch Now</a><a href="/watch/series/show-d"><img alt="Show D"></a>':'');
+   if(u==='/watch/series/show-d')return H('<video><source src="/stream/episode/pilot-9"></video><div data-season-filter="1">Season 1</div>'+[[1,1,'pilot-9'],[1,2,'allen-9'],[2,1,'manhunt-9']].map(x=>'<div class="card" data-season-number="'+x[0]+'"><a href="http://127.0.0.3:7791/watch/episode/'+x[2]+'" class="l"><img alt="Episode '+x[1]+'"></a></div>').join('')+'<a href="/watch/series/show-e"><img alt="Show E"></a>');
+   if(u==='/watch/series/show-e')return H('<div data-season-number="1"><a href="/watch/episode/e-one"><img alt="Episode 1"></a></div>');
    if(u==='/watch/series/show-c')return H('<video><source src="/stream/episode/episode-1-55"></video>');
    if(/^\/stream\/episode\/episode-(\d+)-55$/.test(u)){const n=+u.match(/episode-(\d+)/)[1];if(n>3){res.statusCode=404;return res.end('no');}res.setHeader('Content-Type','video/mp4');return res.end('VIDEO');}
    if(u==='/watch/series/show-a')return H('<a href="/stream/series/show-a/Show.A.S01E09.mkv">E9</a> <video><source src="http://127.0.0.3:7791/files/Show.A.S01E10.mkv"></video>');

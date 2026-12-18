@@ -1202,8 +1202,25 @@ async function crawlSiteKind(kind, srv, add, known, first) {
           const html0 = (r && r.txt) || '';
           const addEp = (v, season, en) => { const f = safeDecode(v.split('?')[0].split('/').pop()); const pe = parseEpisode(f, v); const e2 = en || pe.episode; if (e2 != null && !eps.some((x) => x.url === v)) eps.push({ file: f, url: v, season: season || pe.season || 1, episode: e2 }); };
           vids.forEach((v) => addEp(v));
+          // the page's episode list (seen 2026-12-19 on Prison Break): blocks with data-season-number="N", a link
+          // /watch/episode/<slug> and alt="Episode K"; the file is /stream/episode/<slug>
+          const side = [];
+          const sre = /data-season-number=["'](\d+)["'][\s\S]{0,600}?href=["']([^"']*\/watch\/episode\/([^"'?#\/]+))["'][\s\S]{0,800}?alt=["']Episode\s*0*(\d+)["']/gi;
+          let sm;
+          while ((sm = sre.exec(html0))) side.push({ file: safeDecode(sm[3]), url: origin + '/stream/episode/' + sm[3], season: Number(sm[1]), episode: Number(sm[4]) });
+          if (side.length) { const seen = new Set(); eps = side.filter((x) => { const k = x.season + ':' + x.episode; if (seen.has(k)) return false; seen.add(k); return true; }); }
+          // more titles: series / movies linked from this page that the lists did not show (the TV list is not paged)
+          pageLinks(html0, it.ref).forEach((l) => {
+            const m2 = l.href.match(/\/watch\/(movie|series)\/([^/?#]+)/i);
+            if (!m2 || items.has(l.href) || l.href.indexOf(origin) !== 0) return;
+            const t2 = (l.alt || l.text || '').trim();
+            const n2 = { ref: l.href, slug: m2[2], title: t2 && !/^(watch( now)?|play( now)?|details|more)$/i.test(t2) ? t2 : safeDecode(m2[2]).replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()), year: '', type: m2[1].toLowerCase() === 'movie' ? 'movie' : 'series', cat: '' };
+            items.set(l.href, n2);
+            if (!reuse(n2) && work.length < maxNew) work.push(n2);
+          });
           // other episodes / seasons: links on the page to episode pages (/watch/episode/.., ?episode=, ?season=)
           const epPages = new Map();
+          if (side.length) epPages.set = () => epPages;   // the list above already has every episode
           pageLinks(html0, it.ref).forEach((l) => { const h = l.href; if (h.indexOf(origin) === 0 && h !== it.ref && /\/(watch\/)?episodes?\/|[?&](episode|ep|season|s)=|\/season[-/]?\d/i.test(h)) epPages.set(h, l.text); });
           for (const [h, text] of Array.from(epPages).slice(0, 150)) {
             if (Date.now() > until) break;
@@ -1216,7 +1233,7 @@ async function crawlSiteKind(kind, srv, add, known, first) {
             pv.forEach((v) => addEp(v, sn, pv.size === 1 ? en : 0));
           }
           // numbered episode files (/stream/episode/episode-1-78): try episode-2-78, -3-78 ... while they answer
-          const one = eps.length <= 1 && eps[0] && eps[0].url.match(/^(.*\/episode-)(\d+)(-\d+)$/);
+          const one = !side.length && eps.length <= 1 && eps[0] && eps[0].url.match(/^(.*\/episode-)(\d+)(-\d+)$/);
           if (one) {
             let miss = 0;
             for (let n = Number(one[2]) + 1; n < 400 && miss < 2 && Date.now() < until; n++) {
@@ -2781,14 +2798,20 @@ if (process.argv[2] === 'crawl') {
     // samples of sites to write a reader for (owner's request): first part of each page, at most once a day
     try {
       const sf = path.join(repo, 'status', 'site-samples.txt');
-      const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000 && /^Samples v4/.test(fs.readFileSync(sf, 'utf8'));
+      const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000 && /^Samples v5/.test(fs.readFileSync(sf, 'utf8'));
       if (!fresh1) {
         // v4: Flixhub (series pages show one episode only; series list stops at 86): list, page 2, a series page,
         // its episode links, and search pages
         const pickF = (txt) => txt.split('\n').filter((l) => /watch\/|episode|season|stream\/|page=|search|<source|\.m3u8|\.mp4|\.mkv|data-|onclick|fetch\(|ajax|api\//i.test(l) && !/<link|stylesheet|<meta/i.test(l)).slice(0, 200).map((l) => l.trim().slice(0, 500)).join('\n');
         const gotF = async (u) => { try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) }); return { s: r.status, t: await r.text() }; } catch (e) { return { s: 'failed ' + e.message, t: '' }; } };
-        let outF = 'Samples v4 ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
-        const fl = ['https://flixhub.net/tv-shows', 'https://flixhub.net/tv-shows?page=2', 'https://flixhub.net/watch/series/prison-break', 'https://flixhub.net/search?q=prison', 'https://flixhub.net/search/prison', 'https://flixhub.net/?s=prison'];
+        let outF = 'Samples v5 ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
+        // v5: how to list ALL series (the TV page is rails, not paged): sitemap, robots, category / genre pages,
+        // and the script addresses the search box and "load more" use
+        const fl = ['https://flixhub.net/sitemap.xml', 'https://flixhub.net/robots.txt', 'https://flixhub.net/sitemap_index.xml', 'https://flixhub.net/tv-shows?category=all', 'https://flixhub.net/tv-shows?sort=latest&page=2', 'https://flixhub.net/browse?type=series', 'https://flixhub.net/?s=prison'];
+        try { const r = await gotF('https://flixhub.net/tv-shows'); outF += '\n===== scripts and api addresses on /tv-shows\n' + Array.from(new Set((r.t.match(/(?:src|href)=["'][^"']*(?:\.js|category|genre|page=)[^"']*["']|fetch\([^)]{0,200}\)|["'`]\/(?:api|ajax|search|load)[^"'`]{0,120}["'`]/gi) || []))).slice(0, 120).join('\n') + '\n';
+          const js = Array.from(new Set((r.t.match(/src=["']([^"']+\.js[^"']*)["']/gi) || []).map((x) => x.replace(/^src=["']|["']$/g, '')))).filter((x) => !/cdn|jquery|bootstrap|swiper|fontawesome|google/i.test(x)).slice(0, 6);
+          for (const j of js) { const u = new URL(j, 'https://flixhub.net/').href; const rj = await gotF(u); outF += '\n===== ' + u + ' -> ' + rj.s + ' (' + rj.t.length + ' chars)\n' + Array.from(new Set(rj.t.match(/fetch\([^)]{0,200}\)|["'`][^"'`]*(?:\/api\/|search|ajax|load|page=|offset)[^"'`]{0,120}["'`]/gi) || [])).slice(0, 80).join('\n') + '\n'; }
+        } catch (e) {}
         let ser = '';
         for (const u of fl) { const r = await gotF(u); outF += '\n===== ' + u + ' -> ' + r.s + ' (' + r.t.length + ' chars)\n' + pickF(r.t) + '\n'; if (!ser) ser = ((r.t.match(/href=["']([^"']*\/watch\/series\/[^"']+)["']/i) || [])[1] || ''); }
         if (ser) {

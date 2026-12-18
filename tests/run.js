@@ -28,6 +28,12 @@ setTimeout(async () => {
       const c = it.find((e) => /show-c/.test(decodeURIComponent(e.url)));
       assert.ok(c && c.name === 'Show C' && c.eps && c.eps.length === 3, JSON.stringify(it.filter((e) => /127.0.0.3/.test(e.url)).map((e) => [e.type, e.name, decodeURIComponent(e.url), e.eps])));
     });
+    check('Flixhub series: episode list with seasons read, linked series found', () => {
+      const z = require('zlib'); const it = JSON.parse(z.gunzipSync(fs.readFileSync(path.join(TMP, 'repo/data/crawl.json.gz')))).items;
+      const d = it.find((e) => /show-d/.test(decodeURIComponent(e.url))), e2 = it.find((e) => /show-e/.test(decodeURIComponent(e.url)));
+      const got = d && d.eps && d.eps.map((x) => x.season + ':' + x.episode + ':' + x.url.split('/').pop()).sort().join(',');
+      assert.ok(got === '1:1:pilot-9,1:2:allen-9,2:1:manhunt-9' && e2 && e2.eps && e2.eps.length === 1, got + ' | ' + JSON.stringify(e2 && e2.eps));
+    });
     check('bundle written', () => assert.ok(fs.existsSync(path.join(TMP, 'repo/data/crawl.json.gz'))));
     check('networks.json keeps fingerprints, not addresses', () => {
       const n = JSON.parse(fs.readFileSync(path.join(TMP, 'repo/data/networks.json'), 'utf8'))['AS64000 Test ISP'];
