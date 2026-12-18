@@ -10,8 +10,8 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   from the ISP network). `node dhaka-addon.js update repo/docs` = scan servers → crawl → TMDB match → export → git push.
   Other modes: export, posters [missing], details, omdb, probe, relabel, stats, why <name>, fix "<name>" <tmdb> [tv].
 - `addon/auto.sh` + `addon/auto-setup.sh` — Android job scheduler (termux-job-scheduler, job 6222) runs auto.sh every
-  30 min even with Termux closed: on network change (ipinfo.io/org), on new code from GitHub, or every 12 h it runs the
-  update and shows a phone notification. Log: ~/dhaka-auto.log.
+  15 min (Android may delay it) even with Termux closed. It runs the crawl on a network not seen before, on a network
+  last read 48+ h ago, or when addon/rerun.txt changes (see Battery below). Network name: ipinfo.io/org with fallbacks. Log: ~/dhaka-auto.log.
 - Sources: Dhaka Movie (server1.dhakamovie.com, Apache listing), Taltola FTP (146.196.48.10 files, listed through its
   Emby 146.196.48.9 with the public no-password user "Taltola.Net" — owner agreed; playback uses plain file links, no
   token), and auto BDIX servers from `addon/bdix-list.txt` (1,161 addresses, "url  # name").
@@ -51,7 +51,7 @@ push to GitHub yourself, and keep anything they must do to a single short step.
 
 ## Phone + cloud split (since 2026-12-05: the full update made the phone hang)
 - Phone (auto.sh): `PARALLEL=6 nice -n 19 node dhaka-addon.js crawl repo` = scan + crawl + file/episode lists
-  (≤400 per run) → `data/crawl.json.gz` (index without TMDB details, audio, bdix, fixes) → push. Phone repo is
+  (≤250 per run) → `data/crawl.json.gz` (index without TMDB details, audio, bdix, fixes) → push. Phone repo is
   sparse (no docs/) + partial clone.
 - Cloud: `.github/workflows/build.yml` on that push: `CLOUD=1 node addon/dhaka-addon.js cloud data/crawl.json.gz docs`
   = posters, details (TMDB fields cached in actions/cache `cloud-cache/`), linkMirrors, export → commit docs.
@@ -59,7 +59,7 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   Log: status/cloud-run.txt. `update` (all on the phone) still works by hand.
 - Phone load kept low: light scan on a network seen before (DHAKA_NET → ~/dhaka-net-<md5>.json: only addresses
   that answered there + 1/6 of the rest in turn; full scan every 7 days or FULL_SCAN=1); same-network rerun every
-  24 h; code pushes do not start a run unless addon/rerun.txt changes. Series without TMDB poster use a picture from
+  48 h (was 24 h); code pushes do not start a run unless addon/rerun.txt changes. Series without TMDB poster use a picture from
   their own server folder (folderPoster).
 
 - Since 2026-12-08 (addon 3.9.0): the Vercel addon answers stream requests for dm.* AND tt* ids itself (resource
@@ -67,7 +67,7 @@ push to GitHub yourself, and keep anything they must do to a single short step.
   card's stream page) and keeps only hosts that answered on the VIEWER's network: viewer IP → ipinfo ASN → entry in
   data/networks.json (written by the phone's crawl: DHAKA_NET → hosts that answered there, saved as sha256[0:16]
   fingerprints with "hashed":true). Nothing answering → other links marked ⚠. Unknown network → all links, each
-  marked "not checked here". Responses are no-store. ADDON_STREAMS=plain = old behaviour. The plugin (1.5.x) still works but is optional.
+  marked "not checked here". Responses are no-store. ADDON_STREAMS=plain = old behaviour. The plugin (now 1.6.2) adds live BDIX search and device-side checks.
 
 - Safety (2026-12-09): `node tests/run.js` = fake-server tests (crawl → cloud → pages, networks.json fingerprints,
   come2speed block, addon network filter, plugin); the workflow runs them first and checks the new pages (valid JSON,
@@ -122,3 +122,7 @@ and `research/README.md` (Janala + AsiaFun findings).
 - 2026-12-16: ipinfo.io answered 429 (rate limit) and the JSON error became the network name → auto.sh now checks the
   answer (okNet) and falls back to ipapi.co, ip-api.com, ipapi.is. The phone crawl ran out of Node's default heap
   (171k titles) → NODE_OPTIONS=--max-old-space-size=3072 in auto.sh.
+- 2026-12-18 review (another AI): discovered addresses from pages now skip 192.168/127/169.254/0.x, bare local names
+  and DENY_HOSTS (no home devices); Wikipedia log lines are candidates only (acceptance = same page title + film/series).
+  Open points: Emby links carry the public guest user's api_key (needed because Nuvio plays the URL directly; the cloud
+  cannot make a token); OMDb key still in addon/omdb-key.txt (free key; move to the OMDB_KEY secret when the owner sets it).
