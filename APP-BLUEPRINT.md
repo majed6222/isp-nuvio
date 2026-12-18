@@ -88,3 +88,15 @@ Must-have, beyond sections 3 and 5:
 - No cloud limits in the path of watching: the app reads GitHub Pages data directly; Vercel only for optional extras
   (its free 10 GB deployment storage filled once).
 Never: torrents/debrid of pirated content, international piracy hosts, paid (Prime) items, logins bypassed.
+
+## 8. Ideas from other BDIX projects (2026-12-18, ideas only, no code copied)
+- dhakaflix-pc (MIT, Windows): Continue Watching + resume from own watch history, watchlist/favourites, one search box
+  with year/rating/genre/quality/audio filters, rails built only from titles that exist (Hidden Gems, Critically
+  Acclaimed, Quick Watch, Binge-Worthy), "More Info" panel with backdrop + muted trailer, updates from GitHub Releases.
+- BDIX-Media-Streaming-App (GPL, Android TV): Compose for TV + Media3/ExoPlayer, full D-pad focus, live search that
+  fills the grid while it crawls. (Its JagoBD live TV uses tokenized web streams: not for us.)
+- DhakaFlix-Stremio-Addon (JahidHasanCO): index stored as a GitHub Release file (repo history does not grow), stream
+  labels with quality + size + audio + section, files < 15 MB skipped as samples, weekly-show folders ("(2024) RAW")
+  turned into one series per show.
+- DhakaFlix-Searcher: make a VLC playlist (M3U) of a whole season / search result.
+- Nucleus hub: one page listing our addon + plugin with one-tap install and a short guide.
