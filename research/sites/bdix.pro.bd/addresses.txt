@@ -1,0 +1,13 @@
+NEW  http://.
+NEW  http://check.bdix.pro.bd
+NEW  https://schema.org
+NEW  https://facebook.com/OSPrantoTech
+NEW  https://fonts.googleapis.com
+NEW  https://fonts.gstatic.com
+NEW  https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap
+NEW  https://ui-avatars.com/api/?name=OS&background=10b981&color=fff
+NEW  https://fb.com/messages/t/OSPrantoTech
+NEW  https://t.me/OSPrantoTech_bot
+NEW  https://t.me/OSPrantoTech
+NEW  http://www.w3.org/2000/svg
+NEW  http://127.0.0.1
