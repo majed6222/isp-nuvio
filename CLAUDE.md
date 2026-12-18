@@ -136,3 +136,6 @@ and `research/README.md` (Janala + AsiaFun findings).
 - Clips (2026-12-18, plugin 1.6.3): "sample/trailer/teaser" files and files under 15 MB (3 MB for an episode) are
   dropped from a title's links when a real file is left — engine streams(), Vercel dedupeStreams(list, type), plugin
   dropClips(). HLS links (Jatrapala .m3u8) say "Stream" where the quality is unknown.
+- Rows (2026-12-18, addon 3.10.0): Dhaka Quick Watch (films 60-100 min, 6.5+, newest first), Dhaka Hidden Gems (films
+  7.0-8.3, not TMDB-trending, 3+ years old) and Dhaka Binge-worthy (series 7.8+, finished first); gems/binge order
+  changes once a day (seeded by the day).

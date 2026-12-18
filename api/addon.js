@@ -147,6 +147,20 @@ async function smart(kind, type, extra) {
     return { metas: list.slice(skip, skip + PAGE).map((e) => { const m = toMeta(e); m.genres = [e.coll].concat(m.genres); return m; }) };
   } else if (kind === 'complete') {
     list = items.filter((e) => e.complete === 1).sort((a, b) => b.rating - a.rating || (b.year || '0').localeCompare(a.year || '0'));
+  } else if (kind === 'quick') {   // Quick Watch: films of 60-100 minutes, rated 6.5+, newest first
+    list = items.filter((e) => e.poster && e.runtime >= 60 && e.runtime <= 100 && e.rating >= 6.5)
+      .sort((a, b) => (b.year || '0').localeCompare(a.year || '0') || b.rating - a.rating);
+  } else if (kind === 'gems' || kind === 'binge') {
+    // Hidden Gems: films rated 7.0-8.3 (the famous 8.4+ are in Top Rated), not trending, 3+ years old.
+    // Binge-worthy: series rated 7.8+ (finished ones first). Both change order once a day.
+    const hot = new Set(kind === 'gems' ? await trending(type) : []);
+    const now = new Date().getFullYear();
+    list = kind === 'gems'
+      ? items.filter((e) => e.poster && e.rating >= 7 && e.rating < 8.4 && !hot.has(e.tid) && parseInt(e.year, 10) && parseInt(e.year, 10) <= now - 3)
+      : items.filter((e) => e.poster && e.rating >= 7.8);
+    const day = Math.floor(Date.now() / 86400000);
+    const mix = (e) => { let h = day; for (const ch of String(e.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+    list.sort((a, b) => (kind === 'binge' ? (b.complete === 1) - (a.complete === 1) : 0) || mix(a) - mix(b));
   } else {   // all
     list = items.slice().sort((a, b) => (b.year || '0').localeCompare(a.year || '0') || a.name.localeCompare(b.name));
   }
@@ -236,6 +250,9 @@ async function manifest() {
     .concat(mk('pick', 'Dhaka Random Picks', []))
     .concat([{ type: 'movie', id: 'dm-coll-movie', name: 'Dhaka Franchises', extra: colls.length ? [{ name: 'genre', options: colls, isRequired: false }, skip] : [skip] }])
     .concat([{ type: 'series', id: 'dm-complete-series', name: 'Dhaka Complete Series', extra: [skip] }])
+    .concat([{ type: 'movie', id: 'dm-quick-movie', name: 'Dhaka Quick Watch', extra: gen }])
+    .concat([{ type: 'movie', id: 'dm-gems-movie', name: 'Dhaka Hidden Gems', extra: gen }])
+    .concat([{ type: 'series', id: 'dm-binge-series', name: 'Dhaka Binge-worthy', extra: gen }])
     .concat(old.filter((c) => !isNew(c)))
     .concat(mk('all', 'Dhaka All', gen))
     .concat([
@@ -250,7 +267,7 @@ async function manifest() {
   }
   // links for Dhaka Movie cards (dm.) and for IMDb titles (tt, Nuvio's own pages): addon links sit above plugins
   m.resources = ['catalog', 'meta', { name: 'stream', types: ['movie', 'series'], idPrefixes: ['dm.', 'tt'] }, 'subtitles'];
-  m.version = '3.9.0';
+  m.version = '3.10.0';
   m.description = 'Every movie and series on your ISP and BDIX servers, with search, trending, top rated and genres.';
   return m;
 }
@@ -394,8 +411,8 @@ module.exports = async (req, res) => {
     if (seg[0] === 'catalog') {
       const extra = parseExtra(seg.slice(3).join('/'));
       if (/^dm-search-/.test(seg[2] || '')) return send(200, await search(seg[1], extra.search || ''), 60);
-      const m = /^dm-(top|trend|pick|all|coll|complete)-(movie|series)$/.exec(seg[2] || '');
-      if (m) return send(200, await smart(m[1], seg[1], extra), m[1] === 'pick' ? 0 : 600);
+      const m = /^dm-(top|trend|pick|all|coll|complete|quick|gems|binge)-(movie|series)$/.exec(seg[2] || '');
+      if (m) return send(200, await smart(m[1], seg[1], extra), m[1] === 'pick' ? 0 : (m[1] === 'gems' || m[1] === 'binge') ? 3600 : 600);
     }
     // copies of the plugin's link files, for networks where github.io (or TMDB) does not open on the device
     if (seg[0] === 'servers') { const r = await fetch(PAGES + '/servers.json'); return r.ok ? send(200, await r.text(), 600) : send(404, { error: 'not found' }); }
