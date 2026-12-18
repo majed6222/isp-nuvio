@@ -125,11 +125,11 @@ and `research/README.md` (Janala + AsiaFun findings).
 - 2026-12-18 review (another AI): discovered addresses from pages now skip 192.168/127/169.254/0.x, bare local names
   and DENY_HOSTS (no home devices); Wikipedia log lines are candidates only (acceptance = same page title + film/series).
   Open points: Emby links carry the public guest user's api_key (needed because Nuvio plays the URL directly; the cloud
-  cannot make a token); OMDb key still in addon/omdb-key.txt (free key; move to the OMDB_KEY secret when the owner sets it).
+  cannot make a token); OMDb key now only in the OMDB_KEY secret.
 - Short history (2026-12-18): repo was 1.2 GB (every cloud build adds docs/ to history). .github/workflows/short-history.yml
   (Mondays 03:41 Dhaka, same concurrency group as build) replaces main with ONE commit of today's tree ([skip ci],
   force-with-lease), only when status/last-run.txt has "Phone script: history-safe" (auto.sh adds it; dispatch force=1
   overrides). Phone recovers by itself: auto.sh top + report push and the crawl's push fetch, see no merge-base, reset
   --hard to GitHub and re-add their own files. A Claude session clone must do the same (git fetch; git reset --hard
-  origin/main) after a squash. Reports now include the Memory lines. OMDb: when the owner adds secret OMDB_KEY,
-  delete addon/omdb-key.txt (the next squash removes it from history too).
+  origin/main) after a squash. Reports now include the Memory lines. OMDb: owner added secret OMDB_KEY (2026-12-18);
+  addon/omdb-key.txt deleted (the next squash removes it from history). cloud-run.txt says 'OMDb key: from the GitHub secret.'

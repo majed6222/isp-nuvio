@@ -2838,6 +2838,7 @@ if (process.argv[2] === 'crawl') {
     await postersPhase();
     // OMDb (free key: GitHub secret OMDB_KEY or addon/omdb-key.txt): titles TMDB could not find, up to 700 a run
     const okey = process.env.OMDB_KEY || (() => { try { return fs.readFileSync(path.join(__dirname, 'omdb-key.txt'), 'utf8').trim(); } catch (e) { return ''; } })();
+    console.log(process.env.OMDB_KEY ? 'OMDb key: from the GitHub secret.' : okey ? 'OMDb key: from addon/omdb-key.txt.' : 'OMDb key: none (add the OMDB_KEY secret).');
     if (okey) {
       const month = 30 * 24 * 3600 * 1000;
       const dayFile = path.join(path.dirname(CFG.indexFile), 'omdb-day.json'), today = new Date().toISOString().slice(0, 10);
