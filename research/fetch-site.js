@@ -1,6 +1,7 @@
 // node research/fetch-site.js <url> : page + same-site scripts/json (2 levels) -> research/sites/<host>/
 const fs = require('fs'), path = require('path');
-const start = new URL(process.argv[2]);
+const starts = process.argv.slice(2).join(' ').split(/\s+/).filter(Boolean);
+const start = new URL(starts[0]);
 const out = path.join(__dirname, 'sites', start.hostname); fs.mkdirSync(out, { recursive: true });
 const UA = { 'user-agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36' };
 const seen = new Set(), texts = [];
@@ -19,7 +20,7 @@ async function get(u, depth) {
     if (/\.(png|jpe?g|svg|ico|css|woff2?|webp|gif)$/i.test(a.pathname)) continue; await get(a.href, depth + 1); }
 }
 (async () => {
-  await get(start.href, 0);
+  for (const u of starts) await get(new URL(u, start).href, 0);
   const all = texts.join('\n');
   const urls = [...new Set((all.match(/https?:\/\/[^\s"'<>`\\),\]]+/g) || []))];
   const ips = [...new Set((all.match(/\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:\/[^\s"'<>`\\),\]]*)?/g) || []))];
