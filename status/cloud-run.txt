@@ -1,16 +1,16 @@
 Titles from the phone: 171292, known from last time: 171292
 Titles without a poster tried again with cleaned names: 26, poster now: 1.
-TMDB did not answer for 35 titles: they are asked again next run.
+TMDB did not answer for 34 titles: they are asked again next run.
 Looking again for posters and details of 300 titles...
 Found 0 more.
-OMDb: looked for 72 titles without a poster, found 13. (used today: 76 of 1000)
+OMDb: looked for 7 titles without a poster, found 6. (used today: 83 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 4 (Wikidata answered 41 searches, same name found for 22; answers: {"200":61,"429":47}).
-More posters: TVmaze 1, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":1,"wikipedia200":100,"wikipedia429":50}).
-  Wikipedia sample: Japani Doll -> Rajdeep Gupta [Indian actor] +pic ; List of tourist attractions in Kolkata [Sites in Kolkata frequently visited by tourists] +pic
-  Wikipedia sample: Feluda Sheyal Debota Rahasya -> Feluda (series) [Film list of the fictional character Feluda] ; Feluda [Bengali fictional detective by Satyajit Ray] +pic
-  Wikipedia sample: No Couple Entry -> Queen of Hearts (2019 film) [2019 film] +pic ; Kampon (film) [2023 Filipino film] +pic
+Wikidata: looked for 500 titles without a poster, found 2 (Wikidata answered 49 searches, same name found for 12; answers: {"200":60,"429":47}).
+More posters: TVmaze 1, AniList 0, Wikipedia 8 (Wikipedia same name 17; answers {"tvmaze200":1,"wikipedia200":101,"wikipedia429":49}).
+  Wikipedia sample: 17 two sister 720 -> John Travolta [American actor (born 1954)] +pic ; The Avengers (2012 film) [Marvel Studios film] +pic
+  Wikipedia sample: 26 dalia converted 720 -> Samaritans [Ethnoreligious group native to the Levant] +pic ; Ukraine [Country in Eastern Europe] +pic
+  Wikipedia sample: muslim girl converted 720 -> Apostasy in Islam by country [Statistics of people leaving Islam by country] +pic ; Pakistan [Country in South Asia] +pic
 Details to fetch: 15
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 47468 titles (9 changed).
+Links for the Nuvio plugin: 47468 titles (2 changed).
 Finished. 171292 titles written to docs
