@@ -151,3 +151,6 @@ and `research/README.md` (Janala + AsiaFun findings).
   page 2, a series page + "around the episodes" part, search pages: read it to finish the reader (paging, seasons,
   search for the plugin). Mock 127.0.0.3 now in tests/bdix-list.txt (test "Flixhub series").
   Eclipse plugin (codefloe.com/eclipsia, AGPL) = mostly foreign piracy providers: not used.
+- Remembered folders (2026-12-19): crawlGeneric reused any folder known as a title without opening it, so section
+  folders kept by an old rule stayed stuck (ftp.ctgfun.com/English/ = one "series" matched to The English 2022; its
+  films never read). Now a known folder whose name matches CONTAINER_NAME is opened again.

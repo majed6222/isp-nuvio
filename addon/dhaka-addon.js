@@ -1563,7 +1563,9 @@ async function crawlGeneric(srv, add, known) {
       for (const d of dirs) {
         if (JUNK_DIR.test(d.name)) continue;
         const k = known && known[enc(d.url)];
-        if (k && !k.isFile && srcOf(k) === srv.key) { add(k.type, d.url, k.cat, false, k.files && k.files.map((f) => ({ name: f.file, url: f.url, size: f.size })), extra); continue; }
+        // a folder remembered as a title is not opened again, unless its name is a section ("English", "Hindi",
+        // "2024", "Movies"): an old rule once kept ftp.ctgfun.com/English/ as ONE series and its films were never read
+        if (k && !k.isFile && srcOf(k) === srv.key && !CONTAINER_NAME.test(safeDecode(d.name).trim())) { add(k.type, d.url, k.cat, false, k.files && k.files.map((f) => ({ name: f.file, url: f.url, size: f.size })), extra); continue; }
         queue.push({ url: d.url, depth: job.depth + 1, name: d.name, words: job.words + ' ' + d.name, parent: { url: job.url, words: job.words } });
       }
     }
