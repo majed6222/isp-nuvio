@@ -2784,6 +2784,22 @@ if (process.argv[2] === 'crawl') {
         const via = t >= 2 ? '-c http.curloptResolve=github.com:443:' + alt[(t - 2) % alt.length] + ' ' : '';
         run('git ' + via + 'pull -q --no-rebase --no-edit');
         ok = run('git ' + via + 'push -q');
+        // GitHub's history was made short (weekly, old pages removed): the pull cannot join the two histories.
+        // Start again from GitHub's copy and put this run's files on top.
+        if (!ok && run('git ' + via + 'fetch -q origin main')) {
+          let joined = true; try { execSync('git merge-base HEAD FETCH_HEAD', { cwd: repo, stdio: 'ignore' }); } catch (e) { joined = false; }
+          if (!joined) {
+            const mine = ['data/crawl.json.gz', 'data/networks.json', 'status/site-samples.txt'], keepB = {};
+            mine.forEach((f) => { try { keepB[f] = fs.readFileSync(path.join(repo, f)); } catch (e) {} });
+            console.log('GitHub history was made short: starting again from GitHub and adding this run.');
+            if (run('git reset -q --hard FETCH_HEAD')) {
+              Object.keys(keepB).forEach((f) => { fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }); fs.writeFileSync(path.join(repo, f), keepB[f]); });
+              run('git add ' + Object.keys(keepB).join(' '));
+              run('git commit -q -m "phone crawl"');
+              ok = run('git ' + via + 'push -q');
+            }
+          }
+        }
       }
       console.log(ok ? 'Uploaded. GitHub now makes the posters and pages (about 10-30 minutes).' : 'Upload failed. It tries again in 15 minutes.');
       process.exit(ok ? 0 : 3);

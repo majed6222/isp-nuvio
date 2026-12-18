@@ -1,13 +1,17 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# auto.sh - runs by itself every 30 minutes (set up once with auto-setup.sh).
+# auto.sh - runs by itself every 15 minutes (set up once with auto-setup.sh).
 # take new code BEFORE doing anything, then restart on it (bash reads a script while running it: a pull in the
 # middle used to mix old and new lines, so a fix came only one run later)
+# GitHub's history is made short once a week (old pages removed, .github/workflows/short-history.yml): then a
+# pull cannot join the two histories, so the phone starts again from GitHub's copy (nothing of its own is lost:
+# every run's files were already uploaded)
 if [ -z "$AUTO_FRESH" ]; then
-  (cd "$HOME/repo" && timeout 60 git pull -q --no-rebase --no-edit) >/dev/null 2>&1
+  (cd "$HOME/repo" && { timeout 60 git pull -q --no-rebase --no-edit || { timeout 120 git fetch -q origin main \
+    && ! git merge-base HEAD FETCH_HEAD >/dev/null 2>&1 && git reset -q --hard FETCH_HEAD; }; }) >/dev/null 2>&1
   AUTO_FRESH=1 exec bash "$HOME/repo/addon/auto.sh" "$@"
 fi
 # It checks which internet provider (network) the phone is on. When the network changed,
-# or 12 hours passed, it runs the full update: finds the BDIX servers that answer here,
+# or 48 hours passed on this network, it runs the full update: finds the BDIX servers that answer here,
 # reads them, and uploads the result to GitHub. Nothing to type.
 
 LOG="$HOME/dhaka-auto.log"
@@ -129,11 +133,19 @@ fi
 mkdir -p "$HOME/repo/status"
 {
   echo "Run: $(date '+%Y-%m-%d %H:%M')   Network: $ISP   Took: $(( ($(date +%s) - START) / 60 )) minutes (started $(date -d @$START '+%H:%M' 2>/dev/null))"
-  grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|File lists read|Packed|Uploaded|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
+  grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|Memory|File lists read|Packed|Uploaded|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
 } | sed -E 's/(api_key|token|Token)=[^ &"]+/\1=HIDDEN/g' > "$HOME/repo/status/last-run.txt"
 cp "$HOME/repo/status/last-run.txt" "$HOME/repo/status/run-$(date '+%a').txt"
 [ -f "$HOME/dhaka-api-samples.txt" ] && tail -n 300 "$HOME/dhaka-api-samples.txt" > "$HOME/repo/status/api-samples.txt"
-(cd "$HOME/repo" && git add status && git commit -q -m "auto run report"; gitx pull -q --no-rebase --no-edit && gitx push -q) >/dev/null 2>&1
+echo "Phone script: history-safe" >> "$HOME/repo/status/last-run.txt"
+(cd "$HOME/repo" && git add status && git commit -q -m "auto run report"
+ if ! { gitx pull -q --no-rebase --no-edit && gitx push -q; }; then
+   # GitHub's history was made short meanwhile: start again from it and put this report on top
+   if gitx fetch -q origin main && ! git merge-base HEAD FETCH_HEAD >/dev/null 2>&1; then
+     rm -rf "$HOME/.dhaka-status-keep"; cp -r status "$HOME/.dhaka-status-keep" && git reset -q --hard FETCH_HEAD \
+       && cp -r "$HOME/.dhaka-status-keep/." status/ && git add status && git commit -q -m "auto run report" && gitx push -q
+   fi
+ fi) >/dev/null 2>&1
 
 # keep the log small
 tail -n 3000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
