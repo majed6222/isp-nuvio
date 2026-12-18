@@ -1224,7 +1224,6 @@ https://sites.google.com/view/amberitservers  # Amber IT servers portal (bdix.pr
 https://dtv.dnet.com.bd/movie-ftp/  # D-Net server page (owner gave)
 https://nurflix.live/  # Nurflix (D-Net page)
 https://ftpserverbd.com/  # FTP Server BD directory (D-Net page)
-https://movieboxhd.net/  # MovieBox HD (owner gave)
 https://dl.ctgfun.com/  # CTG Fun DL (owner gave)
 https://data.ctgfun.com/  # CTG Fun Data (owner gave)
 https://media.ctgfun.com/  # CTG Fun Media (owner gave)
