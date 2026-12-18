@@ -154,3 +154,5 @@ and `research/README.md` (Janala + AsiaFun findings).
 - Remembered folders (2026-12-19): crawlGeneric reused any folder known as a title without opening it, so section
   folders kept by an old rule stayed stuck (ftp.ctgfun.com/English/ = one "series" matched to The English 2022; its
   films never read). Now a known folder whose name matches CONTAINER_NAME is opened again.
+- addon/site-extra.txt (2026-12-19): Flixhub addresses the owner sends (watch/stream, movie/series) are always added
+  to the Flixhub list and read (Prison Break, Avengers Doomsday). Add new ones there when the owner sends links.

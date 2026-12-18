@@ -1001,6 +1001,16 @@ async function crawlSiteKind(kind, srv, add, known, first) {
       return n;
     };
     grab(first.txt, '');
+    // titles the owner sent (addon/site-extra.txt: one Flixhub /watch/... address per line) are always read
+    try {
+      fs.readFileSync(path.join(process.argv[3] || 'repo', 'addon', 'site-extra.txt'), 'utf8').split('\n').forEach((line) => {
+        const m = line.trim().match(/^https?:\/\/[^/]*flixhub[^/]*\/(?:watch|stream)\/(movie|series|tv)\/([^/?#\s]+)/i);
+        if (!m) return;
+        const ref = origin + '/watch/' + m[1].toLowerCase() + '/' + m[2];
+        if (items.has(ref)) return;
+        items.set(ref, { ref, slug: m[2], title: safeDecode(m[2]).replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()), year: '', type: m[1].toLowerCase() === 'movie' ? 'movie' : 'series', cat: '' });
+      });
+    } catch (e) {}
     for (const [u, cat] of sections) {
       for (let p = 1; p <= 500 && Date.now() < until; p++) {
         const r = await peekUrl(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'page=' + p, 10000);
