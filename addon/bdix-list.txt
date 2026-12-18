@@ -1221,3 +1221,6 @@ http://172.21.22.3/  # public BDIX lists 2026-12-18
 http://naltaplex.com/  # Naltaplex (public BDIX lists)
 https://istiak-tushar42.github.io/FIS-Network/  # FIS Network portal (bdix.pro.bd list)
 https://sites.google.com/view/amberitservers  # Amber IT servers portal (bdix.pro.bd list)
+https://dtv.dnet.com.bd/movie-ftp/  # D-Net server page (owner gave)
+https://nurflix.live/  # Nurflix (D-Net page)
+https://ftpserverbd.com/  # FTP Server BD directory (D-Net page)

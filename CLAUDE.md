@@ -156,3 +156,9 @@ and `research/README.md` (Janala + AsiaFun findings).
   films never read). Now a known folder whose name matches CONTAINER_NAME is opened again.
 - addon/site-extra.txt (2026-12-19): Flixhub addresses the owner sends (watch/stream, movie/series) are always added
   to the Flixhub list and read (Prison Break, Avengers Doomsday). Add new ones there when the owner sends links.
+- Flixhub everything (2026-12-19, owner asked): Flixhub is a FIRST_SITE (read every run from https://flixhub.net/, key
+  keyOf('https://flixhub.net/') = its existing titles' key; the www copy is dropped and its key counted as read, so its
+  duplicate titles end after 3 runs). 10 min per run; TV series listed before movies. One-time full read: change
+  addon/flixhub-full.txt (vs ~/.dhaka-fh-full) -> 40 min, up to 30000 titles. Set 2026-12-19.
+  D-Net page https://dtv.dnet.com.bd/movie-ftp/ (17 servers, owner gave): 14 already known; added the page as portal +
+  nurflix.live + ftpserverbd.com.

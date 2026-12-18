@@ -965,13 +965,15 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   const extra = { src: srv.key, srcLabel: srv.label };
   // one-time full read of an OXOO site (owner asked to finish Jatrapala in one run): JP_FULL_RUN=1 from auto.sh
   // the engine checks the flag itself: addon/jatrapala-full.txt (in the repo) differs from ~/.dhaka-jp-full
-  const jpFlag = (() => { try { return fs.readFileSync(path.join(process.argv[3] || 'repo', 'addon', 'jatrapala-full.txt'), 'utf8').trim(); } catch (e) { return ''; } })();
-  const jpMark = path.join(os.homedir(), '.dhaka-jp-full');
+  // Flixhub the same way (owner: "add everything on Flixhub"): addon/flixhub-full.txt differs from ~/.dhaka-fh-full
+  const fh = kind === 'flixhub';
+  const jpFlag = (() => { try { return fs.readFileSync(path.join(process.argv[3] || 'repo', 'addon', fh ? 'flixhub-full.txt' : 'jatrapala-full.txt'), 'utf8').trim(); } catch (e) { return ''; } })();
+  const jpMark = path.join(os.homedir(), fh ? '.dhaka-fh-full' : '.dhaka-jp-full');
   const jpDone = (() => { try { return fs.readFileSync(jpMark, 'utf8').trim(); } catch (e) { return ''; } })();
-  const full = kind === 'oxoo' && (process.env.JP_FULL_RUN === '1' || (!!jpFlag && jpFlag !== jpDone));
+  const full = (kind === 'oxoo' && process.env.JP_FULL_RUN === '1') || ((kind === 'oxoo' || fh) && !!jpFlag && jpFlag !== jpDone);
   if (full) console.log('  ' + srv.label + ': full read this run (all pages, all titles)');
   const maxNew = full ? 30000 : parseInt(process.env.SITE_NEW || '1500', 10);
-  const until = Date.now() + (full ? 40 : parseInt(process.env.SITE_MAX_MIN || (kind === 'oxoo' ? '6' : '5'), 10)) * 60000;
+  const until = Date.now() + (full ? 40 : parseInt(process.env.SITE_MAX_MIN || (kind === 'oxoo' ? '6' : fh ? '10' : '5'), 10)) * 60000;
   const listUntil = full ? Date.now() + 15 * 60000 : kind === 'oxoo' ? Date.now() + (until - Date.now()) / 2 : until;   // oxoo: half the time for listing, half for the new titles' players
   const items = new Map();      // ref -> { ref, title, year, type, cat }
   let opened = 0, reused = 0, fresh = 0;
@@ -984,7 +986,8 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   const reuse = (it) => { const k = keep(it.ref); if (!k) return false; putTitle(it, k.files, k.eps); reused++; return true; };
   // ---- 1. list the titles
   if (kind === 'flixhub') {
-    const sections = new Map([[origin + '/movies', 'Movies'], [origin + '/tv-shows', 'TV Series']]);
+    // TV series first: listing used to run out of time on the movie pages and the series list stopped at 86
+    const sections = new Map([[origin + '/tv-shows', 'TV Series'], [origin + '/movies', 'Movies']]);
     pageLinks(first.txt, base).forEach((l) => { if (/\/(movies|tv-shows|kidztime)(\?category=[^#]*)?$/i.test(l.href) && l.text.length < 40) sections.set(l.href, l.text); });
     const grab = (html, cat) => {
       let n = 0;
@@ -1734,14 +1737,19 @@ async function buildIndex(incremental, skipPosters) {
       let turn = 0; try { turn = parseInt(fs.readFileSync(turnFile, 'utf8'), 10) || 0; } catch (e) {}
       let ordered = sites.length ? sites.slice(turn % sites.length).concat(sites.slice(0, turn % sites.length)) : [];
       // the owner's favourite sites are read every run, before the others take turns
-      const FIRST_SITES = /jatrapala\.com/i;
+      const FIRST_SITES = /jatrapala\.com|flixhub\.net/i;
       ordered = ordered.filter((x) => FIRST_SITES.test(x.url)).concat(ordered.filter((x) => !FIRST_SITES.test(x.url)));
       // read even when the scan missed it this time (it was unreachable before the local DNS fix)
-      (process.env.FIRST_SITE_URLS || 'http://jatrapala.com/').split(',').map((x) => x.trim()).filter(Boolean).forEach((u) => {
+      (process.env.FIRST_SITE_URLS || 'http://jatrapala.com/,https://flixhub.net/').split(',').map((x) => x.trim()).filter(Boolean).forEach((u) => {
         let o; try { o = new URL(u).origin; } catch (e) { return; }
         // always from the front page (the scan may have found an inner page, e.g. /live-tv/ptv.html)
-        ordered = ordered.filter((x) => { try { return new URL(x.url).host !== new URL(o).host; } catch (e) { return true; } });
-        ordered.unshift({ kind: 'site', url: o + '/', key: keyOf(o), label: hostLabel(o + '/') });
+        const bare = (h) => h.replace(/^www\./, '');   // www.flixhub.net is the same site: read once
+        // the www copy's titles end like any missing title (3 runs) once the main copy was read
+        const same = [keyOf('https://www.' + bare(new URL(o).host) + '/'), keyOf('http://www.' + bare(new URL(o).host) + '/')];
+        ordered = ordered.filter((x) => { try { const d = bare(new URL(x.url).host) === bare(new URL(o).host); if (d && new URL(x.url).host !== new URL(o).host) same.push(x.key); return !d; } catch (e) { return true; } });
+        // Flixhub keeps the key its titles already have (https://flixhub.net/), Jatrapala keeps its own
+        const key = /flixhub/i.test(o) ? keyOf(o + '/') : keyOf(o);
+        ordered.unshift({ kind: 'site', url: o + '/', key, label: hostLabel(o + '/'), aliases: same });
       });
       // live TV pages are not movie sites (live TV is in the owner's own app)
       ordered = ordered.filter((x) => x.kind !== 'site' || !/\/live-?tv\//i.test(x.url));
@@ -1759,7 +1767,7 @@ async function buildIndex(incremental, skipPosters) {
           const ok = srv.kind === 'emby' ? await crawlEmbyGeneric(srv, add)
             : srv.kind === 'site' ? await crawlWebsite(srv, add, rememberRoot, incremental ? byId : null)
             : await crawlGeneric(srv, add, incremental ? byId : null);
-          if (ok) done.add(srv.key);
+          if (ok) { done.add(srv.key); (srv.aliases || []).forEach((k) => done.add(k)); }
         } catch (err) { console.log(srv.label + ': ' + (err.message || err)); }
       }
     }
