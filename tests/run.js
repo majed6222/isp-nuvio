@@ -23,6 +23,11 @@ setTimeout(async () => {
     const titles = +((phone.stdout.match(/Titles in list: (\d+)/) || [])[1] || 0);
     check('phone crawl finds the test titles (>= 10)', () => assert.ok(titles >= 10, 'found ' + titles));
     check('OXOO site (jatrapala type): free titles read, paid one skipped', () => assert.ok(/: 5 titles on the site, 4 new read/.test(phone.stdout), (phone.stdout.match(/.*(127\.0\.0\.7|oxoo).*/gi) || []).join(' | ')));
+    check('Flixhub series: numbered episodes found, button text not used as name', () => {
+      const z = require('zlib'); const it = JSON.parse(z.gunzipSync(fs.readFileSync(path.join(TMP, 'repo/data/crawl.json.gz')))).items;
+      const c = it.find((e) => /show-c/.test(decodeURIComponent(e.url)));
+      assert.ok(c && c.name === 'Show C' && c.eps && c.eps.length === 3, JSON.stringify(it.filter((e) => /127.0.0.3/.test(e.url)).map((e) => [e.type, e.name, decodeURIComponent(e.url), e.eps])));
+    });
     check('bundle written', () => assert.ok(fs.existsSync(path.join(TMP, 'repo/data/crawl.json.gz'))));
     check('networks.json keeps fingerprints, not addresses', () => {
       const n = JSON.parse(fs.readFileSync(path.join(TMP, 'repo/data/networks.json'), 'utf8'))['AS64000 Test ISP'];

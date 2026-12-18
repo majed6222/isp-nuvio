@@ -144,3 +144,10 @@ and `research/README.md` (Janala + AsiaFun findings).
   3+ files with an episode mark and the same show name in one folder (season folders like S01 / "Episode-1-to-45" count
   as the show folder) become ONE series entry (url = show folder, eps listed, year only from "(2015)" in the folder);
   the single files are dropped. Real data: 14 series from 311 files (Sumit Sambhal Lega 108 eps, Reply 1988, ...).
+- Flixhub series (2026-12-19): all 86 Flixhub series had ONE episode (series page shows one /stream/episode/episode-1-<id>)
+  and the series list stopped at 86; Prison Break missing (owner sees it in another plugin). Now: series with <=1 episode
+  are re-opened; episode/season links on the page are followed; numbered files episode-N-<id> are tried upward (HEAD,
+  stop after 2 misses); "Watch Now" button text -> name from the slug. status/site-samples.txt v4 = Flixhub list,
+  page 2, a series page + "around the episodes" part, search pages: read it to finish the reader (paging, seasons,
+  search for the plugin). Mock 127.0.0.3 now in tests/bdix-list.txt (test "Flixhub series").
+  Eclipse plugin (codefloe.com/eclipsia, AGPL) = mostly foreign piracy providers: not used.

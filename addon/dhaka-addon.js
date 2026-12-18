@@ -976,7 +976,7 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   const items = new Map();      // ref -> { ref, title, year, type, cat }
   let opened = 0, reused = 0, fresh = 0;
   const idFor = (ref) => origin + '/#' + kind + '=' + encodeURIComponent(ref);
-  const keep = (ref) => { const k = known && known[enc(idFor(ref))]; return k && srcOf(k) === srv.key && ((k.files && k.files.length) || (k.eps && k.eps.length)) ? k : null; };
+  const keep = (ref) => { const k = known && known[enc(idFor(ref))]; return k && srcOf(k) === srv.key && ((k.files && k.files.length) || (k.eps && (k.eps.length > 1 || kind !== 'flixhub'))) ? k : null; };
   const putTitle = (it, files, eps) => {
     const name = cleanName(tidyName(it.title)) || it.title;
     add(it.type, idFor(it.ref), catFor(it.type, (it.cat || '') + ' ' + it.title), false, null, () => Object.assign({}, extra, { name, year: it.year || yearOf(it.title), files: files || undefined, eps: eps || undefined }));
@@ -991,7 +991,9 @@ async function crawlSiteKind(kind, srv, add, known, first) {
       pageLinks(html, base).forEach((l) => {
         const m = l.href.match(/\/watch\/(movie|series|tv)\/([^/?#]+)/i);
         if (!m || items.has(l.href)) return;
-        const title = (l.alt || l.text.replace(/\b(FHD|HD|4K|CAM)\b/g, '')).trim();
+        let title = (l.alt || l.text.replace(/\b(FHD|HD|4K|CAM)\b/g, '')).trim();
+        // a button text ("Watch Now", "Play") is not the name: use the address ("/watch/movie/the-raid-2011")
+        if (!title || /^(watch( now)?|play( now)?|download|details|view|more|stream)$/i.test(title)) title = safeDecode(m[2]).replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
         if (!title) return;
         items.set(l.href, { ref: l.href, slug: m[2], title, year: (l.text.match(/\b(19|20)\d{2}\b/) || [])[0] || '', type: m[1].toLowerCase() === 'movie' ? 'movie' : 'series', cat });
         n++;
@@ -1184,7 +1186,35 @@ async function crawlSiteKind(kind, srv, add, known, first) {
           const r = await peekUrl(it.ref, 10000); opened++;
           const vids = new Set(videosIn((r && r.txt) || '', it.ref));
           (((r && r.txt) || '').match(/["'](\/stream\/[^"']+)["']/g) || []).forEach((s) => vids.add(new URL(s.slice(1, -1), it.ref).href));
-          vids.forEach((v) => { const pe = parseEpisode(safeDecode(v.split('/').pop()), v); if (pe.episode != null) eps.push({ file: safeDecode(v.split('?')[0].split('/').pop()), url: v, season: pe.season || 1, episode: pe.episode }); });
+          const html0 = (r && r.txt) || '';
+          const addEp = (v, season, en) => { const f = safeDecode(v.split('?')[0].split('/').pop()); const pe = parseEpisode(f, v); const e2 = en || pe.episode; if (e2 != null && !eps.some((x) => x.url === v)) eps.push({ file: f, url: v, season: season || pe.season || 1, episode: e2 }); };
+          vids.forEach((v) => addEp(v));
+          // other episodes / seasons: links on the page to episode pages (/watch/episode/.., ?episode=, ?season=)
+          const epPages = new Map();
+          pageLinks(html0, it.ref).forEach((l) => { const h = l.href; if (h.indexOf(origin) === 0 && h !== it.ref && /\/(watch\/)?episodes?\/|[?&](episode|ep|season|s)=|\/season[-/]?\d/i.test(h)) epPages.set(h, l.text); });
+          for (const [h, text] of Array.from(epPages).slice(0, 150)) {
+            if (Date.now() > until) break;
+            const pr = await peekUrl(h, 10000); opened++;
+            const t = (pr && pr.txt) || '';
+            const q = new URL(h).searchParams;
+            const sn = Number(q.get('season') || q.get('s') || (String(text + ' ' + h).match(/season[ _-]*0*(\d+)/i) || [])[1]) || 0;
+            const en = Number(q.get('episode') || q.get('ep') || (String(text).match(/(?:E|Ep|Episode)\s*-?\s*0*(\d+)/i) || [])[1]) || 0;
+            const pv = new Set(videosIn(t, h)); (t.match(/["'](\/stream\/[^"']+)["']/g) || []).forEach((x) => pv.add(new URL(x.slice(1, -1), h).href));
+            pv.forEach((v) => addEp(v, sn, pv.size === 1 ? en : 0));
+          }
+          // numbered episode files (/stream/episode/episode-1-78): try episode-2-78, -3-78 ... while they answer
+          const one = eps.length <= 1 && eps[0] && eps[0].url.match(/^(.*\/episode-)(\d+)(-\d+)$/);
+          if (one) {
+            let miss = 0;
+            for (let n = Number(one[2]) + 1; n < 400 && miss < 2 && Date.now() < until; n++) {
+              const u = one[1] + n + one[3];
+              let ok = false;
+              try { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000); const hr = await fetch(u, { method: 'HEAD', redirect: 'follow', signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0' } }); clearTimeout(tm);
+                ok = (hr.status === 200 || hr.status === 206) && !/text\/html/i.test(hr.headers.get('content-type') || ''); } catch (e) {}
+              opened++;
+              if (ok) { miss = 0; eps.push({ file: 'episode-' + n + one[3], url: u, season: eps[0].season || 1, episode: n }); } else miss++;
+            }
+          }
         } else if (kind === 'oxoo') {
           const r = await peekUrl(it.ref, 10000); opened++;
           const html = (r && r.txt) || '';
@@ -2731,8 +2761,29 @@ if (process.argv[2] === 'crawl') {
     // samples of sites to write a reader for (owner's request): first part of each page, at most once a day
     try {
       const sf = path.join(repo, 'status', 'site-samples.txt');
-      const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000 && /^Samples v3/.test(fs.readFileSync(sf, 'utf8'));
+      const fresh1 = fs.existsSync(sf) && Date.now() - fs.statSync(sf).mtimeMs < 20 * 3600 * 1000 && /^Samples v4/.test(fs.readFileSync(sf, 'utf8'));
       if (!fresh1) {
+        // v4: Flixhub (series pages show one episode only; series list stops at 86): list, page 2, a series page,
+        // its episode links, and search pages
+        const pickF = (txt) => txt.split('\n').filter((l) => /watch\/|episode|season|stream\/|page=|search|<source|\.m3u8|\.mp4|\.mkv|data-|onclick|fetch\(|ajax|api\//i.test(l) && !/<link|stylesheet|<meta/i.test(l)).slice(0, 200).map((l) => l.trim().slice(0, 500)).join('\n');
+        const gotF = async (u) => { try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) }); return { s: r.status, t: await r.text() }; } catch (e) { return { s: 'failed ' + e.message, t: '' }; } };
+        let outF = 'Samples v4 ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
+        const fl = ['https://flixhub.net/tv-shows', 'https://flixhub.net/tv-shows?page=2', 'https://flixhub.net/watch/series/prison-break', 'https://flixhub.net/search?q=prison', 'https://flixhub.net/search/prison', 'https://flixhub.net/?s=prison'];
+        let ser = '';
+        for (const u of fl) { const r = await gotF(u); outF += '\n===== ' + u + ' -> ' + r.s + ' (' + r.t.length + ' chars)\n' + pickF(r.t) + '\n'; if (!ser) ser = ((r.t.match(/href=["']([^"']*\/watch\/series\/[^"']+)["']/i) || [])[1] || ''); }
+        if (ser) {
+          const su = new URL(ser.replace(/&amp;/g, '&'), 'https://flixhub.net/').href; const r = await gotF(su);
+          outF += '\n===== ' + su + ' -> ' + r.s + ' (' + r.t.length + ' chars)\n' + pickF(r.t) + '\n';
+          const body = r.t.replace(/<script[\s\S]*?<\/script>/gi, (x) => /episode|season|stream/i.test(x) ? x : '').replace(/<(svg|style|head)[\s\S]*?<\/\1>/gi, '');
+          const at = body.search(/episode|season/i); if (at >= 0) outF += '\n----- around the episodes\n' + body.slice(Math.max(0, at - 1500), at + 5000).replace(/\s+/g, ' ') + '\n';
+          const ep = (r.t.match(/href=["']([^"']*(?:episode|season)[^"']*)["']/i) || [])[1];
+          if (ep) { const u2 = new URL(ep.replace(/&amp;/g, '&'), su).href; const r2 = await gotF(u2); outF += '\n===== ' + u2 + ' -> ' + r2.s + '\n' + pickF(r2.t) + '\n'; }
+        }
+        fs.mkdirSync(path.dirname(sf), { recursive: true });
+        fs.writeFileSync(sf, outF);
+        console.log('Site samples saved (status/site-samples.txt).');
+      }
+      if (false) {
         // v2: the parts that matter (item links, page numbers, player, episodes, paid marks) of list and watch pages
         const pick = (txt) => txt.split('\n').filter((l) => /watch\/|page|<source|\.m3u8|\.mp4|\.mkv|file\s*[:=]|sources|episode|season|prime|premium|subscri|player|<video|iframe|data-/i.test(l) && !/<link|stylesheet|<meta/i.test(l))
           .slice(0, 160).map((l) => l.trim().slice(0, 400)).join('\n');
