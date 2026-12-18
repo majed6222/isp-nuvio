@@ -2235,7 +2235,7 @@ function audioInfo(file, e, known) {
 }
 function labelStream(file, sizeText, e, url, src) {
   const i = fileInfo(file), a = audioInfo(file, e, url ? audioFor(url) : null);
-  const top = [i.res, sizeText].filter(Boolean).join(' \u00b7 ');
+  const top = [i.res || (/\.m3u8(\?|$)/i.test(url || file) ? 'Stream' : ''), sizeText].filter(Boolean).join(' \u00b7 ');
   const au = a.audio.length ? a.audio.join(' + ') + (a.dub ? ' (dub)' : '') + (a.named ? ' (per name)' : '') : 'Original audio';
   const note = [a.origin && a.audio.length && a.audio.indexOf(a.origin) < 0 ? 'Original: ' + a.origin : '', i.src, i.codec, i.hdr].filter(Boolean).join(' \u00b7 ');
   const om = (e && e.det && e.det.omdb) || {};
@@ -2259,7 +2259,12 @@ async function streams(type, rawId) {
     } else l = await movieFiles(one);
       l.forEach((x) => { x.src = srcOf(one); if (one.srcLabel) SRC_NAMES[x.src] = one.srcLabel; list2.push(x); });
   }
-  const rows = list2.map((x) => ({ x, i: fileInfo(x.file), size: sizeOf.get(x.url) || x.size || 0 }));
+  let rows = list2.map((x) => ({ x, i: fileInfo(x.file), size: sizeOf.get(x.url) || x.size || 0 }));
+  // short clips are not the film: "sample" / "trailer" / "teaser" files, and files under 15 MB (3 MB for an episode)
+  const nameW = ' ' + String(e.name || '').toLowerCase() + ' ';
+  const clip = (r) => { const w = (safeDecode(r.x.file).toLowerCase().match(/(?:^|[^a-z])(sample|trailer|teaser)(?=[^a-z]|$)/) || [])[1];
+    return (w && nameW.indexOf(w) < 0) || (r.size > 0 && r.size < (type === 'series' ? 3 : 15) * 1048576); };
+  const full = rows.filter((r) => !clip(r)); if (full.length) rows = full;
   // Dhaka Movie first, then the other servers; best quality first inside each
   const rk = (x) => (x.src === 'dm' ? 0 : x.src === 'fs10' ? 1 : 2);
   rows.sort((a, b) => rk(a.x) - rk(b.x) || b.i.rank - a.i.rank || b.size - a.size);

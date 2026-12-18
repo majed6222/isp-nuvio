@@ -133,3 +133,6 @@ and `research/README.md` (Janala + AsiaFun findings).
   --hard to GitHub and re-add their own files. A Claude session clone must do the same (git fetch; git reset --hard
   origin/main) after a squash. Reports now include the Memory lines. OMDb: owner added secret OMDB_KEY (2026-12-18);
   addon/omdb-key.txt deleted (the next squash removes it from history). cloud-run.txt says 'OMDb key: from the GitHub secret.'
+- Clips (2026-12-18, plugin 1.6.3): "sample/trailer/teaser" files and files under 15 MB (3 MB for an episode) are
+  dropped from a title's links when a real file is left — engine streams(), Vercel dedupeStreams(list, type), plugin
+  dropClips(). HLS links (Jatrapala .m3u8) say "Stream" where the quality is unknown.

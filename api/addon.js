@@ -329,7 +329,18 @@ async function allLinks(type, id) {
 
 // the same file on both servers (or twice on one) is shown once: same quality, size and audio = same link.
 // The list is already ordered Dhaka Movie first, so its link is the one kept.
-function dedupeStreams(list) {
+// short clips are not the film: "sample" / "trailer" / "teaser" files, or under 15 MB (3 MB for an episode);
+// dropped only when a real file is left
+function isClip(st, type) {
+  const f = String(st.title || '').split('\n')[0].toLowerCase();
+  if (/(?:^|[^a-z])(sample|trailer|teaser)(?:[^a-z]|$)/.test(f)) return true;
+  const m = String(st.name || '').match(/(\d+(?:\.\d+)?)\s*(MB|GB)\b/i);
+  const mb = m ? parseFloat(m[1]) * (m[2].toUpperCase() === 'GB' ? 1024 : 1) : 0;
+  return mb > 0 && mb < (type === 'series' ? 3 : 15);
+}
+function dedupeStreams(list, type) {
+  const full = list.filter((st) => !isClip(st, type));
+  if (full.length) list = full;
   const seen = new Set();
   return list.filter((st) => {
     const lines = String(st.name || '').split('\n').map((x) => x.trim());
@@ -440,7 +451,7 @@ module.exports = async (req, res) => {
       if (!net && list.length) list = list.map((x) => Object.assign({}, x, {
         title: (x.title ? x.title + '\n' : '') + 'Your network has not been scanned yet: this server is not checked here.'
       }));
-      list = dedupeStreams(list);
+      list = dedupeStreams(list, seg[1]);
       return send(200, { streams: list }, 0);   // depends on the viewer's network: never shared
     }
     if (seg[0] === 'stream' && process.env.ADDON_STREAMS === 'plugin') {
@@ -474,7 +485,7 @@ module.exports = async (req, res) => {
           const j = JSON.parse(body);
           // old pages call server1.dhakamovie.com "ISP Server": name the server, so it is clear which one does not open
           (j.streams || []).forEach((s) => { if (/^ISP Server\b/.test(s.name || '') && /dhakamovie\.com/i.test(s.url || '')) s.name = s.name.replace(/^ISP Server/, 'Dhaka Movie'); });
-          j.streams = dedupeStreams(j.streams || []); body = JSON.stringify(j);
+          j.streams = dedupeStreams(j.streams || [], seg[1]); body = JSON.stringify(j);
         } catch (e) {}
       }
       if (RPDB_KEY || (seg[0] === 'meta' && seg[1] === 'series')) {

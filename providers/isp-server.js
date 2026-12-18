@@ -414,6 +414,17 @@ function loadLinks(tid, mediaType, rawId) {
     });
   });
 }
+// short clips are not the film: "sample" / "trailer" / "teaser" files, or under 15 MB (3 MB for an episode)
+function dropClips(list, tv) {
+  var full = list.filter(function (st) {
+    var f = String(st.title || '').split('\n')[0].toLowerCase();
+    if (/(?:^|[^a-z])(sample|trailer|teaser)(?:[^a-z]|$)/.test(f)) return false;
+    var m = String(st.name || '').match(/(\d+(?:\.\d+)?)\s*(MB|GB)\b/i);
+    var mb = m ? parseFloat(m[1]) * (m[2].toUpperCase() === 'GB' ? 1024 : 1) : 0;
+    return !(mb > 0 && mb < (tv ? 3 : 15));
+  });
+  return full.length ? full : list;
+}
 function fromLinks(list) {
   var firstUrl = {};
   list.forEach(function (st) { var o = originOf(st.url); if (o && !firstUrl[o]) firstUrl[o] = st.url; });
@@ -468,7 +479,7 @@ function loadServers() {
   }).then(function (j) { return (j && j.emby) || []; });
 }
 function embyCall(srv, path, token, body) {
-  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.6.2"' + (token ? ', Token="' + token + '"' : '');
+  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.6.3"' + (token ? ', Token="' + token + '"' : '');
   var p = fetch(srv.base + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth, 'Authorization': auth }, body: body ? JSON.stringify(body) : undefined })
     .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   return withTimeout(p, 5000, null);
@@ -671,7 +682,7 @@ function dmStreams(dmId, mediaType, season, episode) {
   return getJsonT(url, 10000).then(function (j) {
     if (!j) return CONFIG.explain ? explainLine('Could not reach the Dhaka Movie addon on this network.') : [];
     if (j.notFound) return [];
-    var list = mediaType === 'tv' ? ((j.episodes || {})[season + ':' + episode] || []) : (j.streams || []);
+    var list = dropClips(mediaType === 'tv' ? ((j.episodes || {})[season + ':' + episode] || []) : (j.streams || []), mediaType === 'tv');
     if (!list.length) return [];
     var nServers = {};
     list.forEach(function (st) { nServers[originOf(st.url)] = 1; });
@@ -691,7 +702,7 @@ function getStreams(tmdbId, mediaType, season, episode) {
       var list = null;
       if (j && mediaType === 'tv') list = (j.episodes || {})[season + ':' + episode] || null;
       else if (j) list = j.streams || null;
-      list = list || [];
+      list = dropClips(list || [], mediaType === 'tv');
       var have = {};
       list.forEach(function (st) { have[embyKey(st.url)] = 1; });
       live.forEach(function (st) { if (!have[embyKey(st.url)]) { have[embyKey(st.url)] = 1; list.push(st); } });
