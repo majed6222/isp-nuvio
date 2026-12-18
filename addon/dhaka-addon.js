@@ -809,6 +809,10 @@ async function scanBdix() {
           let v; try { v = new URL(m[1]); } catch (e) { continue; }
           const txt = (v.host + ' ' + v.pathname + ' ' + m[2]).toLowerCase();
           if (NOT_SERVER.test(txt)) continue;
+          // addresses found on pages are never home or local devices: no 192.168.x, 127.x, 169.254.x, 0.x, and no
+          // bare local names (BDIX servers use public names, 10.x or 172.16-31.x, which stay allowed)
+          if (/^(192\.168\.|127\.|169\.254\.|0\.)/.test(v.hostname) || (!/\./.test(v.hostname) && v.hostname !== 'localhost') || v.hostname === 'localhost') continue;
+          if (DENY_HOSTS.some((d) => v.hostname === d || v.hostname.endsWith('.' + d))) continue;
           if (!/ftp|server|movie|media|flix|cdn|file|fs\d|emby|jelly|stream|plex|\bhd\b|main|new|tv|series|anime|data|\d+\.\d+\.\d+\.\d+/.test(txt)) continue;
           const nu = v.origin + (v.pathname.length > 1 ? v.pathname : '/');
           const k2 = nu.replace(/\/$/, '').toLowerCase();
@@ -3012,7 +3016,7 @@ if (process.argv[2] === 'crawl') {
       }
       index.forEach((e) => { if (!e.poster && e.bigPoster) e.poster = e.bigPoster; });
       console.log('More posters: TVmaze ' + tvm + ', AniList ' + ani + ', Wikipedia ' + wik + ' (Wikipedia same name ' + wikName + '; answers ' + JSON.stringify(bcodes) + ').');
-      wikSample.forEach((x) => console.log('  Wikipedia sample: ' + x));
+      wikSample.forEach((x) => console.log('  Wikipedia search sample (candidates only; kept only when the page title is the same name and the page is a film/series): ' + x));
     }
     // KMDb (Korean Film Archive, key: secret KMDB_KEY or addon/kmdb-key.txt): Korean titles still without a poster
     const kkey = process.env.KMDB_KEY || (() => { try { return fs.readFileSync(path.join(__dirname, 'kmdb-key.txt'), 'utf8').trim(); } catch (e) { return ''; } })();
