@@ -1,0 +1,37 @@
+# Reads a public web page from GitHub's computer (this session cannot open some sites) and saves the page, its scripts
+# and every server address found in them to research/sites/<host>/ for checking. Read-only: nothing is posted.
+name: Fetch a public site's lists
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Page address'
+        default: 'https://bdix.pro.bd/'
+permissions:
+  contents: write
+concurrency:
+  group: build-pages
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            research
+            addon/bdix-list.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch
+        env:
+          URL: ${{ inputs.url }}
+        run: node research/fetch-site.js "$URL"
+      - name: Save
+        run: |
+          git config user.name "dhaka-cloud"; git config user.email "actions@users.noreply.github.com"
+          git add research/sites
+          git commit -q -m "Site lists fetched: ${{ inputs.url }} [skip ci]" || exit 0
+          for t in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep 10; done; exit 1
