@@ -1,14 +1,15 @@
-Run: 2026-12-18 11:33   Network: Antaranga Dot Com Ltd   Took: 37 minutes (started 10:56)
+Run: 2026-12-19 01:30   Network: Antaranga Dot Com Ltd   Took: 51 minutes (started 00:38)
+Memory: phone RAM 5394 MB, Node default limit 1120 MB, now 3072 MB
 Taltola FTP movies: 18379 titles
 Reading Taltola FTP series folders...
 Found 300 more server addresses through links on server pages.
-Answering here: 7696 of 8878. Open folder listings with videos: 10 (ftp.ctgfun.com, movie.ctgfun.com, amaderftp.net/other, amaderftp.net/hindi, amaderftp.net/bangla, amaderftp.net/english, 103.161.151.126/movies, 103.161.151.126/tvseries, 103.96.104.6/data_content, sunplex.net/requests/feed)
-Emby / Jellyfin servers with a public user: 1 (Ctgstream)
-Movie websites to read: 43 (One Net Communications Limited (Showtime), Cloudone Internet, Radisson Technologies (Flixhub), Khulna Plex, tv.linktech.net.bd, broadbandathome.com, abistation.net, fmftp.net, cineplexbd.net, crazynetbd.com/ftp, 103.225.94.27/mediaserver, fastplex.net ...)
+Answering here: 7939 of 8951. Open folder listings with videos: 10 (ftp.ctgfun.com, movie.ctgfun.com, amaderftp.net/other, amaderftp.net/hindi, amaderftp.net/bangla, amaderftp.net/english, 103.161.151.126/movies, 103.161.151.126/tvseries, 103.96.104.6/data_content, sunplex.net/requests/feed)
+Emby / Jellyfin servers with a public user: 2 (Ctgstream, Ctgstream)
+Movie websites to read: 44 (One Net Communications Limited (Showtime), CTG Fun, Cloudone Internet, Radisson Technologies (Flixhub), Halum, Khulna Plex, tv.linktech.net.bd, broadbandathome.com, Mixon Online, abistation.net, fmftp.net, cineplexbd.net ...)
 Reading CTG Fun FTP ...
-CTG Fun FTP: 151 titles
+CTG Fun FTP: 144 titles
 Reading CTG Fun Movies ...
-CTG Fun Movies: 2313 titles
+CTG Fun Movies: 2308 titles
 Reading amaderftp.net/other ...
 amaderftp.net/other: 2 titles
 Reading amaderftp.net/hindi ...
@@ -22,32 +23,25 @@ Reading 103.161.151.126/movies ...
 Reading 103.161.151.126/tvseries ...
 103.161.151.126/tvseries: 0 titles
 Reading 103.96.104.6/data_content ...
-103.96.104.6/data_content: 401 titles
+103.96.104.6/data_content: 393 titles
 Reading Ctgstream (Emby / Jellyfin) ...
-Ctgstream: 19146 titles
+Ctgstream: 19148 titles
+Reading Ctgstream (Emby / Jellyfin) ...
+Ctgstream: 19148 titles
 Reading website jatrapala.com ...
-  jatrapala.com: 103 titles in its sitemap
-  jatrapala.com (oxoo): 452 titles listed
-jatrapala.com: 452 titles on the site, 0 new read, 448 from last time (19 pages)
-Reading website gnetworkbd.com/movie ...
-  gnetworkbd.com/movie (softin): 0 titles listed
-gnetworkbd.com/movie: 0 titles on the site, 0 new read, 0 from last time (0 pages)
-Reading website palashbari-plex.pages.dev ...
-palashbari-plex.pages.dev: 3 pages, 1 video links, 1 titles
-Reading website mojaloss.stream/4k ...
-  mojaloss.stream/4k: 100 pages, 0 video links
-mojaloss.stream/4k: 103 pages, 0 video links, 0 titles
-Reading website moviebox.ph ...
-moviebox.ph: 1 pages, 0 video links, 0 titles
-Reading website infolink.com.bd/ftp ...
-  infolink.com.bd/ftp: 100 pages, 2 video links
-  infolink.com.bd/ftp: 200 pages, 2 video links
-  infolink.com.bd/ftp: 300 pages, 2 video links
-  infolink.com.bd/ftp: 400 pages, 2 video links
-  infolink.com.bd/ftp: 500 pages, 2 video links
-infolink.com.bd/ftp: 569 pages, 2 video links, 1 titles (stopped: time limit)
-Titles in list: 171840. New since last time: 551
+  jatrapala.com: 102 titles in its sitemap
+  jatrapala.com (oxoo): 4166 titles listed
+jatrapala.com: 4166 titles on the site, 194 new read, 2590 from last time, 76 left for next time (4269 pages)
+Reading website ftp.rainbownetworkbd.com ...
+Reading website tv.asthatec.net ...
+tv.asthatec.net: 33 pages, 93 video links, 93 titles
+Reading website flixhub.net ...
+  flixhub.net (flixhub): 2269 titles listed
+flixhub.net: 2269 titles on the site, 48 new read, 2131 from last time (485 pages)
+Titles in list: 172590. New since last time: 774
 File lists read for 250 titles.
-Packed 171840 titles (27 MB). Uploading...
+Packed 172590 titles (27 MB). Uploading...
 Uploaded. GitHub now makes the posters and pages (about 10-30 minutes).
-===== finished (code 0) 11:33
+Memory used at most: 1101 MB of 3168 MB (35%)
+===== finished (code 0) 01:30
+Phone script: history-safe
