@@ -139,3 +139,8 @@ and `research/README.md` (Janala + AsiaFun findings).
 - Rows (2026-12-18, addon 3.10.0): Dhaka Quick Watch (films 60-100 min, 6.5+, newest first), Dhaka Hidden Gems (films
   7.0-8.3, not TMDB-trending, 3+ years old) and Dhaka Binge-worthy (series 7.8+, finished first); gems/binge order
   changes once a day (seeded by the day).
+- Episode files (2026-12-18): servers that list a show's episodes one by one (CTG Fun "Hi.Bye.Mama.E01.mkv", 103.96.104.6
+  "Show_episode10_x.ts") made one hidden "movie" per file. Cloud now runs foldEpisodeFiles() on the phone's items:
+  3+ files with an episode mark and the same show name in one folder (season folders like S01 / "Episode-1-to-45" count
+  as the show folder) become ONE series entry (url = show folder, eps listed, year only from "(2015)" in the folder);
+  the single files are dropped. Real data: 14 series from 311 files (Sumit Sambhal Lega 108 eps, Reply 1988, ...).

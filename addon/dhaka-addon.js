@@ -2474,6 +2474,52 @@ async function writeLive(outDir, w) {
 }
 
 // in the cloud a title can be written only when the phone sent its files (movies) or its episode list (series)
+// Episode files that a server lists one by one as "movies" ("Hi.Bye.Mama.E01.mkv", "Show_episode10_x.ts") become
+// ONE series card with all its episodes (like weekly-show folders). Needs 3+ episodes of the same show name in the
+// same folder (a season folder like "S01" or "Episode-1-to-45" counts as its show folder). The single files are
+// dropped from the list. A folder that already is a card is left alone.
+const EP_MARK = /(?:^|[^a-z0-9])(?:s(\d{1,2})[ ._-]*e(\d{1,3})|e(\d{2,3})|ep\.?[ ._-]*(\d{1,3})|episode[ ._-]*(\d{1,3}))(?![0-9])/i;
+const SEASONISH = /^(?:season|s)[ ._-]*\d+\b|\bS\d{1,2}\b|^episodes?[ ._-]*\d+[ ._-]*to[ ._-]*\d+|^\d+[ ._-]*to[ ._-]*\d+$/i;
+function foldEpisodeFiles(items) {
+  const have = new Set(items.map((e) => String(e.url).replace(/\/?$/, '/')));
+  const groups = new Map();
+  items.forEach((e, i) => {
+    if (e.type !== 'movie' || !e.isFile) return;
+    const u = String(e.url).split('?')[0], file = lastSeg(u);
+    const m = file.match(EP_MARK);
+    if (!m) return;
+    const show = cleanName(file.slice(0, m.index).replace(/[ ._-]+$/, ''));
+    if (show.length < 2) return;
+    let dir = u.replace(/[^/]*$/, '');
+    if (SEASONISH.test(lastSeg(dir))) dir = dir.replace(/[^/]*\/$/, '');
+    const k = dir + '|' + show.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, ' ').trim();
+    if (!groups.has(k)) groups.set(k, { dir, show, list: [] });
+    groups.get(k).list.push(i);
+  });
+  const drop = new Set(), add = [];
+  const perDir = {};
+  groups.forEach((g) => { if (g.list.length >= 3) perDir[g.dir] = (perDir[g.dir] || 0) + 1; });
+  groups.forEach((g) => {
+    if (g.list.length < 3) return;
+    const url = perDir[g.dir] > 1 ? g.dir + '#' + encodeURIComponent(g.show) : g.dir;
+    if (have.has(url.replace(/\/?$/, '/'))) return;
+    const first = items[g.list[0]];
+    const ym = safeDecode(lastSeg(g.dir)).match(/\(\s*((?:19|20)\d\d)/);
+    const eps = g.list.map((i) => {
+      const e = items[i], f = lastSeg(e.url), pe = parseEpisode(f, e.url);
+      const sz = (e.files && e.files[0] && e.files[0].size) || e.size;
+      return { file: f, url: e.url, season: pe.season, episode: pe.episode, size: sz || undefined };
+    }).sort((a, b) => a.season - b.season || (a.episode || 0) - (b.episode || 0));
+    const seen = new Set();
+    const uniq = eps.filter((x) => { const k = x.season + ':' + x.episode; if (x.episode === null || !seen.has(k)) { seen.add(k); return true; } return false; });
+    g.list.forEach((i) => drop.add(i));
+    add.push({ type: 'series', url, cat: first.cat, name: g.show, year: ym ? ym[1] : '', isFile: false,
+      added: Math.min.apply(null, g.list.map((i) => items[i].added || 0)), src: first.src, srcLabel: first.srcLabel, eps: uniq, listedAt: Date.now() });
+  });
+  if (add.length) console.log('Episode files shown as one series card: ' + add.length + ' series from ' + drop.size + ' files.');
+  return items.filter((e, i) => !drop.has(i)).concat(add);
+}
+
 function listedAll(e) {
   const ok = (x) => x && (x.type === 'movie' ? (x.isFile || (x.files && x.files.length)) : Array.isArray(x.eps));
   return ok(e) && (e.mirrors || []).every((m) => ok(byId[m]));
@@ -2823,7 +2869,7 @@ if (process.argv[2] === 'crawl') {
   fs.writeFileSync(path.join(dir, 'dhaka-bdix.json'), JSON.stringify(pack.bdix || {}));
   fs.writeFileSync(path.join(dir, 'dhaka-fixes.json'), JSON.stringify(pack.fixes || {}));
   audioMap = pack.audio || {};
-  index = (pack.items || []).filter((e) => !deniedHost(e.url)); byId = {};
+  index = foldEpisodeFiles((pack.items || []).filter((e) => !deniedHost(e.url))); byId = {};
   index.forEach((e) => {
     e.id = enc(e.url);
     const o = old[e.id];
