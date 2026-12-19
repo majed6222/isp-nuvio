@@ -1,21 +1,30 @@
-Run: 2026-12-19 09:18   Network: Antaranga Dot Com Ltd   Took: 25 minutes (started 08:53)
+Run: 2026-12-19 10:29   Network: First n Fast IT Ltd   Took: 40 minutes (started 09:48)
 Memory: phone RAM 5394 MB, Node default limit 1120 MB, now 3072 MB
+Dhaka Movie: not reachable on this network. Its titles from last time are kept.
 Taltola FTP movies: 18379 titles
 Reading Taltola FTP series folders...
 Found 300 more server addresses through links on server pages.
-Answering here: 1758 of 2667. Open folder listings with videos: 7 (candybd.net, abnctg.net, ftp.ctgfun.com, movie.ctgfun.com, amaderftp.net/hindi, amaderftp.net/bangla, 103.96.104.6/data_content)
+Answering here: 7275 of 8370. Open folder listings with videos: 10 (ftp.ctgfun.com, movie.ctgfun.com, amaderftp.net/other, amaderftp.net/hindi, amaderftp.net/bangla, amaderftp.net/english, 103.161.151.126/movies, 103.161.151.126/tvseries, 103.96.104.6/data_content, sunplex.net/requests/feed)
 Emby / Jellyfin servers with a public user: 3 (Ctgstream, Ctgstream, ctgscreen)
-Movie websites to read: 34 (CTG Movies, Radisson Technologies (Flixhub), Khulna Plex, SunPlex, tv.linktech.net.bd, broadbandathome.com, Dit Net, Salam Online, Fastcyber Network, Moja Loss, Novus Network, Yellow Net ...)
+Movie websites to read: 51 (One Net Communications Limited (Showtime), Cloudone Internet, Radisson Technologies (Flixhub), Khulna Plex, tv.linktech.net.bd, broadbandathome.com, Doly It Corner, anosbd.com/ftp, Yesnet Communication, abistation.net, ctgmovies.com, mobile.ctgmovies.com ...)
 Reading CTG Fun FTP ...
-CTG Fun FTP: 835 titles
+CTG Fun FTP: 143 titles
 Reading CTG Fun Movies ...
-CTG Fun Movies: 2686 titles
+CTG Fun Movies: 2370 titles
+Reading amaderftp.net/other ...
+amaderftp.net/other: 2 titles
 Reading amaderftp.net/hindi ...
 amaderftp.net/hindi: 2 titles
 Reading amaderftp.net/bangla ...
 amaderftp.net/bangla: 0 titles
+Reading amaderftp.net/english ...
+amaderftp.net/english: 1 titles
+Reading 103.161.151.126/movies ...
+103.161.151.126/movies: 134 titles
+Reading 103.161.151.126/tvseries ...
+103.161.151.126/tvseries: 1 titles
 Reading 103.96.104.6/data_content ...
-103.96.104.6/data_content: 407 titles
+103.96.104.6/data_content: 401 titles
 Reading Ctgstream (Emby / Jellyfin) ...
 Ctgstream: 19148 titles
 Reading Ctgstream (Emby / Jellyfin) ...
@@ -23,40 +32,18 @@ Ctgstream: 19148 titles
 Reading ctgscreen (Emby / Jellyfin) ...
 ctgscreen: 2508 titles
 Reading website flixhub.net ...
-  flixhub.net (flixhub): 2182 titles listed
-flixhub.net: 2202 titles on the site, 162 new read, 2040 from last time (215 pages)
-Reading website jatrapala.com ...
-  jatrapala.com: 102 titles in its sitemap
-  jatrapala.com (oxoo): 2184 titles listed
-jatrapala.com: 2184 titles on the site, 0 new read, 2180 from last time (77 pages)
-Reading website 103.161.151.126 ...
-  103.161.151.126: 100 pages, 140 video links
-  103.161.151.126: 200 pages, 176 video links
-  103.161.151.126: 300 pages, 344 video links
-  103.161.151.126: 400 pages, 450 video links
-  103.161.151.126: 500 pages, 472 video links
-  103.161.151.126: 600 pages, 1121 video links
-103.161.151.126: 600 pages, 1125 video links, 335 titles (stopped: page limit)
-Reading website themoviebox.org ...
-themoviebox.org: 1 pages, 0 video links, 0 titles
-Reading website gnetworkbd.com/movie ...
-  gnetworkbd.com/movie (softin): 0 titles listed
-gnetworkbd.com/movie: 0 titles on the site, 0 new read, 0 from last time (0 pages)
-Reading website palashbari-plex.pages.dev ...
-palashbari-plex.pages.dev: 3 pages, 1 video links, 1 titles
-Reading website infolink.com.bd/ftp ...
-  infolink.com.bd/ftp: 100 pages, 2 video links
-  infolink.com.bd/ftp: 200 pages, 2 video links
-  infolink.com.bd/ftp: 300 pages, 2 video links
-  infolink.com.bd/ftp: 400 pages, 2 video links
-  infolink.com.bd/ftp: 500 pages, 2 video links
-infolink.com.bd/ftp: 549 pages, 2 video links, 1 titles (stopped: time limit)
-Reading website greenbytes.net.bd/shows/syndicate-tv-mini-series ...
-  greenbytes.net.bd/shows/syndicate-tv-mini-series: 100 pages, 0 video links
-greenbytes.net.bd/shows/syndicate-tv-mini-series: 120 pages, 0 video links, 0 titles (stopped: no videos on the first 120 pages)
-Titles in list: 175752. New since last time: 3712
+  flixhub.net (flixhub): 2189 titles listed
+flixhub.net: 2198 titles on the site, 12 new read, 2186 from last time (107 pages)
+Reading website microlinkbd.net/media-ftp ...
+  microlinkbd.net/media-ftp: 100 pages, 0 video links
+microlinkbd.net/media-ftp: 120 pages, 0 video links, 0 titles (stopped: no videos on the first 120 pages)
+Reading website One Net Communications Limited (Showtime) ...
+  One Net Communications Limited (Showtime): 100 pages, 1150 video links
+One Net Communications Limited (Showtime): 195 pages, 10599 video links, 10360 titles (stopped: time limit)
+Problem while reading: fetch failed
+Titles in list: 185585. New since last time: 10370
 File lists read for 250 titles.
-Packed 175752 titles (29 MB). Uploading...
+Packed 185585 titles (29 MB). Uploading...
 Uploaded. GitHub now makes the posters and pages (about 10-30 minutes).
-Memory used at most: 903 MB of 3168 MB (28%)
-===== finished (code 0) 09:18
+Memory used at most: 924 MB of 3168 MB (29%)
+===== finished (code 0) 10:28
