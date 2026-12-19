@@ -1,49 +1,18 @@
 Episode files shown as one series card: 14 series from 311 files.
-Titles from the phone: 185288, known from last time: 175455
-  posters: 200 / 6282
-  posters: 400 / 6282
-  posters: 600 / 6282
-  posters: 800 / 6282
-  posters: 1000 / 6282
-  posters: 1200 / 6282
-  posters: 1400 / 6282
-  posters: 1600 / 6282
-  posters: 1800 / 6282
-  posters: 2000 / 6282
-  posters: 2200 / 6282
-  posters: 2400 / 6282
-  posters: 2600 / 6282
-  posters: 2800 / 6282
-  posters: 3000 / 6282
-  posters: 3200 / 6282
-  posters: 3400 / 6282
-  posters: 3600 / 6282
-  posters: 3800 / 6282
-  posters: 4000 / 6282
-  posters: 4200 / 6282
-  posters: 4400 / 6282
-  posters: 4600 / 6282
-  posters: 4800 / 6282
-  posters: 5000 / 6282
-  posters: 5200 / 6282
-  posters: 5400 / 6282
-  posters: 5600 / 6282
-  posters: 5800 / 6282
-  posters: 6000 / 6282
-  posters: 6200 / 6282
-Titles without a poster tried again with cleaned names: 445, poster now: 1.
+Titles from the phone: 183105, known from last time: 185288
+Titles without a poster tried again with cleaned names: 30, poster now: 1.
 TMDB did not answer for 50 titles: they are asked again next run.
 Looking again for posters and details of 300 titles...
 Found 0 more.
 OMDb key: from the GitHub secret.
-OMDb: looked for 384 titles without a poster, found 67. (used today: 738 of 1000)
+OMDb: looked for 49 titles without a poster, found 12. (used today: 808 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 60 searches, same name found for 1; answers: {"200":61,"429":47}).
-More posters: TVmaze 1, AniList 2, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":2,"tvmaze404":4,"anilist200":44,"anilist429":9,"wikipedia200":83,"wikipedia429":40}).
-  Wikipedia search sample (candidates only; kept only when the page title is the same name and the page is a film/series): The Legend Of Aang The Last Airbender -> Avatar Aang: The Last Airbender [2026 film by Lauren Montgomery] +pic ; Avatar: The Last Airbender (2024 TV series) [American fantasy television series]
-  Wikipedia search sample (candidates only; kept only when the page title is the same name and the page is a film/series): Behind the scenes from 3 Popular Episodes -> Leave the World Behind (film) [2023 film by Sam Esmail] +pic ; Behind the Laughter [22nd episode of the 11th season of The Simpsons]
-  Wikipedia search sample (candidates only; kept only when the page title is the same name and the page is a film/series): 21 Judgment, Part 1 -> Judgment at Nuremberg [1961 film by Stanley Kramer] +pic ; Terminator 2: Judgment Day [1991 film by James Cameron] +pic
+Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 61 searches, same name found for 0; answers: {"200":61,"429":46}).
+More posters: TVmaze 1, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":1,"wikipedia200":103,"wikipedia429":48}).
+  Wikipedia search sample (candidates only; kept only when the page title is the same name and the page is a film/series):  -> Film [Visual art consisting of moving images] +pic ; List of highest-grossing films [] +pic
+  Wikipedia search sample (candidates only; kept only when the page title is the same name and the page is a film/series):  -> Film [Visual art consisting of moving images] +pic ; List of highest-grossing films [] +pic
+  Wikipedia search sample (candidates only; kept only when the page title is the same name and the page is a film/series):  -> Film [Visual art consisting of moving images] +pic ; List of highest-grossing films [] +pic
 Details to fetch: 15
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 50908 titles (9700 changed).
-Finished. 185288 titles written to docs
+Links for the Nuvio plugin: 51334 titles (1463 changed).
+Finished. 183105 titles written to docs
