@@ -137,6 +137,13 @@ mkdir -p "$HOME/repo/status"
 } | sed -E 's/(api_key|token|Token)=[^ &"]+/\1=HIDDEN/g' > "$HOME/repo/status/last-run.txt"
 cp "$HOME/repo/status/last-run.txt" "$HOME/repo/status/run-$(date '+%a').txt"
 [ -f "$HOME/dhaka-api-samples.txt" ] && tail -n 300 "$HOME/dhaka-api-samples.txt" > "$HOME/repo/status/api-samples.txt"
+# phone storage: every upload keeps the old 27 MB data file in the phone's git folder. Once a week the old copies
+# are thrown away (they are on GitHub anyway), and the report says how much the phone uses.
+GCMARK="$HOME/.dhaka-gc"
+if [ ! -f "$GCMARK" ] || [ -n "$(find "$GCMARK" -mtime +6 2>/dev/null)" ]; then
+  (cd "$HOME/repo" && git reflog expire --expire=now --all && nice -n 19 git gc -q --prune=now) >/dev/null 2>&1 && touch "$GCMARK"
+fi
+echo "Phone storage: repo $(du -sh "$HOME/repo" 2>/dev/null | cut -f1), its git folder $(du -sh "$HOME/repo/.git" 2>/dev/null | cut -f1), all files $(du -sh "$HOME" 2>/dev/null | cut -f1), free $(df -h "$HOME" 2>/dev/null | awk 'NR==2{print $4}')" >> "$HOME/repo/status/last-run.txt"
 echo "Phone script: history-safe" >> "$HOME/repo/status/last-run.txt"
 (cd "$HOME/repo" && git add status && git commit -q -m "auto run report"
  if ! { gitx pull -q --no-rebase --no-edit && gitx push -q; }; then

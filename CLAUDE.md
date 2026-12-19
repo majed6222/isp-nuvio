@@ -166,3 +166,6 @@ and `research/README.md` (Janala + AsiaFun findings).
   <a href=".../watch/episode/<slug>"> + alt="Episode K"; file = /stream/episode/<slug> (read now, no page per episode).
   /tv-shows is rails (page=N gives the same page) so series are also found through links on series pages.
   /search?q= is 404. Samples v5 = sitemap/robots/category pages + script api addresses, to list every series.
+- Phone storage (2026-12-19): auto.sh once a week runs git reflog expire + gc --prune=now in ~/repo (old crawl.json.gz
+  copies), and the report has a "Phone storage:" line (repo, .git, home, free). Owner asked about Telegram as storage:
+  not used (not a file store for this; nothing large is kept on the phone except git history).
