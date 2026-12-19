@@ -1,4 +1,8 @@
 # Sites the owner sent that read badly (2026-12-19): the phone saves their pages to status/site-samples2.txt
 https://fmftp.net/
+https://fmftp.net/data/
+https://fmftp.net/data/disk-1/
 http://103.225.94.27/mediaserver/
+http://103.225.94.27/mediaserver/index.php/video/MYerY0wdOB/
 http://cineplexbd.net/index.php
+http://cineplexbd.net/watch.php?id=36361&h=
