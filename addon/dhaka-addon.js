@@ -2762,15 +2762,22 @@ if (process.argv[2] === 'crawl') {
     if (state.error) console.log('Problem while reading: ' + state.error);
     console.log('Titles in list: ' + index.length + '. New since last time: ' + (state.newCount || 0));
     // file / episode lists the cloud cannot read itself: new titles first, then old ones a few at a time
-    const week = 7 * 24 * 3600 * 1000, max = parseInt(process.env.LIST_MAX || '250', 10);
+    // one-time big catch-up (addon/lists-full.txt differs from ~/.dhaka-lists-full): up to 4000 lists, 20 minutes
+    const lfFlag = (() => { try { return fs.readFileSync(path.join(repo, 'addon', 'lists-full.txt'), 'utf8').trim(); } catch (e) { return ''; } })();
+    const lfMark = path.join(os.homedir(), '.dhaka-lists-full');
+    const lfFull = !!lfFlag && lfFlag !== (() => { try { return fs.readFileSync(lfMark, 'utf8').trim(); } catch (e) { return ''; } })();
+    const week = 7 * 24 * 3600 * 1000, max = lfFull ? 4000 : parseInt(process.env.LIST_MAX || '250', 10);
+    const listUntil = Date.now() + (lfFull ? 20 : 15) * 60000;
     const folder = (e) => String(e.url).indexOf('/#') < 0 && !/\/Items\/[^/]+$/.test(e.url);   // a folder on a file server
     const needs = index.filter((e) => !e.dup && folder(e) && (e.type === 'series'
         ? (!Array.isArray(e.eps) || Date.now() - (e.listedAt || 0) > week)
         : (!e.isFile && !e.subsAt)))
-      .sort((a, b) => (before.has(a.id) ? 1 : 0) - (before.has(b.id) ? 1 : 0)).slice(0, max);
+      // series never listed first (a card with no episodes is useless), then new titles, then the rest
+      .sort((a, b) => ((a.type === 'series' && !Array.isArray(a.eps)) ? 0 : 1) - ((b.type === 'series' && !Array.isArray(b.eps)) ? 0 : 1)
+        || (before.has(a.id) ? 1 : 0) - (before.has(b.id) ? 1 : 0)).slice(0, max);
     let i = 0;
-    await Promise.all(Array.from({ length: 4 }, async () => {
-      while (i < needs.length) {
+    await Promise.all(Array.from({ length: lfFull ? 6 : 4 }, async () => {
+      while (i < needs.length && Date.now() < listUntil) {
         const e = needs[i++];
         try {
           if (!e.poster && !e.folderPoster) {
@@ -2793,7 +2800,8 @@ if (process.argv[2] === 'crawl') {
         } catch (err) {}
       }
     }));
-    console.log('File lists read for ' + needs.length + ' titles.');
+    console.log('File lists read for ' + Math.min(i, needs.length) + ' titles' + (lfFull ? ' (one-time catch-up)' : '') + '.');
+    if (lfFull && i >= needs.length) { try { fs.writeFileSync(lfMark, lfFlag); } catch (e) {} }
     save();
     // samples of sites to write a reader for (owner's request): first part of each page, at most once a day
     try {

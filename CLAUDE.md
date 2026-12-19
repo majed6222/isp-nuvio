@@ -169,3 +169,7 @@ and `research/README.md` (Janala + AsiaFun findings).
 - Phone storage (2026-12-19): auto.sh once a week runs git reflog expire + gc --prune=now in ~/repo (old crawl.json.gz
   copies), and the report has a "Phone storage:" line (repo, .git, home, free). Owner asked about Telegram as storage:
   not used (not a file store for this; nothing large is kept on the phone except git history).
+- Episode lists (2026-12-19): movie.ctgfun.com had 2,109 series folders with only 8 episode lists read (LIST_MAX 250 shared
+  with movie subtitle checks). Now series never listed go first, the list phase stops at 15 min, and a one-time catch-up
+  (addon/lists-full.txt vs ~/.dhaka-lists-full) reads up to 4000 lists in 20 min with 6 readers. Set 2026-12-19.
+  dl/data/media.ctgfun.com: no titles yet (not answering or no listing).
