@@ -173,3 +173,6 @@ and `research/README.md` (Janala + AsiaFun findings).
   with movie subtitle checks). Now series never listed go first, the list phase stops at 15 min, and a one-time catch-up
   (addon/lists-full.txt vs ~/.dhaka-lists-full) reads up to 4000 lists in 20 min with 6 readers. Set 2026-12-19.
   dl/data/media.ctgfun.com: no titles yet (not answering or no listing).
+- addon/sample-sites.txt (2026-12-19): sites the owner sends that read badly; when the file changes the phone saves each
+  page + 4 inner pages (slimmed) to status/site-samples2.txt. First: fmftp.net (1 page, 0 videos), 103.225.94.27/mediaserver
+  (230 pages, 3 videos), cineplexbd.net (cms detected, 0 titles). Write their readers from those samples.

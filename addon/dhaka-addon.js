@@ -2803,6 +2803,31 @@ if (process.argv[2] === 'crawl') {
     console.log('File lists read for ' + Math.min(i, needs.length) + ' titles' + (lfFull ? ' (one-time catch-up)' : '') + '.');
     if (lfFull && i >= needs.length) { try { fs.writeFileSync(lfMark, lfFlag); } catch (e) {} }
     save();
+    // owner-sent sites that read badly: addon/sample-sites.txt (one address per line) -> status/site-samples2.txt,
+    // once per change of the file: each page + up to 4 inner pages that look like a title / player / list
+    try {
+      const lst = fs.readFileSync(path.join(repo, 'addon', 'sample-sites.txt'), 'utf8');
+      const mark = path.join(os.homedir(), '.dhaka-samples2'), sig = require('crypto').createHash('md5').update(lst).digest('hex');
+      let had = ''; try { had = fs.readFileSync(mark, 'utf8').trim(); } catch (e) {}
+      if (had !== sig) {
+        const get2 = async (u) => { try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile' }, redirect: 'follow', signal: AbortSignal.timeout(15000) }); return { s: r.status + ' ' + (r.headers.get('content-type') || '') + ' -> ' + r.url, t: await r.text() }; } catch (e) { return { s: 'failed ' + e.message, t: '' }; } };
+        const slim = (t) => t.replace(/<(style|svg)[\s\S]*?<\/\1>/gi, '').replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, (x, b) => /fetch|ajax|api|\.php|\.json|m3u8|mp4|mkv|video|source|player/i.test(b) ? '<script>' + b.slice(0, 3000) + '</script>' : '').replace(/\s+/g, ' ');
+        let out = 'Samples2 ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
+        for (const line of lst.split('\n')) {
+          const u = line.replace(/#.*/, '').trim(); if (!/^https?:\/\//.test(u)) continue;
+          const r = await get2(u); const t = slim(r.t);
+          out += '\n===== ' + u + ' -> ' + r.s + ' (' + r.t.length + ' chars)\n' + t.slice(0, 6000) + '\n';
+          const inner = Array.from(new Set((r.t.match(/href=["']([^"'#]+)["']/gi) || []).map((x) => x.replace(/^href=["']|["']$/g, '').replace(/&amp;/g, '&'))))
+            .filter((h) => /view|watch|movie|play|details|stream|video|category|genre|page|list|\.php\?/i.test(h) && !/\.(css|js|png|jpe?g|ico|svg)(\?|$)/i.test(h)).slice(0, 4);
+          for (const h of inner) { let a; try { a = new URL(h, r.s.split(' -> ').pop() || u).href; } catch (e) { continue; }
+            const r2 = await get2(a); out += '\n----- ' + a + ' -> ' + r2.s + ' (' + r2.t.length + ' chars)\n' + slim(r2.t).slice(0, 4000) + '\n'; }
+        }
+        fs.mkdirSync(path.join(repo, 'status'), { recursive: true });
+        fs.writeFileSync(path.join(repo, 'status', 'site-samples2.txt'), out);
+        fs.writeFileSync(mark, sig);
+        console.log('Samples of owner-sent sites saved (status/site-samples2.txt).');
+      }
+    } catch (e) {}
     // samples of sites to write a reader for (owner's request): first part of each page, at most once a day
     try {
       const sf = path.join(repo, 'status', 'site-samples.txt');
@@ -2918,7 +2943,8 @@ if (process.argv[2] === 'crawl') {
     console.log('Packed ' + items.length + ' titles (' + Math.round(fs.statSync(path.join(repo, 'data', 'crawl.json.gz')).size / 1048576) + ' MB). Uploading...');
     if (process.argv[4] !== 'nopush') {
       const run = (c) => { try { execSync(c, { cwd: repo, stdio: 'inherit' }); return true; } catch (err) { return false; } };
-      run('git add data/crawl.json.gz data/networks.json status/site-samples.txt');
+      ['status/site-samples.txt', 'status/site-samples2.txt'].forEach((f) => { try { if (!fs.existsSync(path.join(repo, f))) { fs.mkdirSync(path.join(repo, 'status'), { recursive: true }); fs.writeFileSync(path.join(repo, f), ''); } } catch (e) {} });
+      run('git add data/crawl.json.gz data/networks.json status/site-samples.txt status/site-samples2.txt');
       run('git commit -q -m "phone crawl"');
       // right after a network change the internet (DNS) can take a minute to work: try a few times
       // some networks cannot look up the name github.com (DNS): then GitHub's address is asked over HTTPS
@@ -2942,7 +2968,7 @@ if (process.argv[2] === 'crawl') {
         if (!ok && run('git ' + via + 'fetch -q origin main')) {
           let joined = true; try { execSync('git merge-base HEAD FETCH_HEAD', { cwd: repo, stdio: 'ignore' }); } catch (e) { joined = false; }
           if (!joined) {
-            const mine = ['data/crawl.json.gz', 'data/networks.json', 'status/site-samples.txt'], keepB = {};
+            const mine = ['data/crawl.json.gz', 'data/networks.json', 'status/site-samples.txt', 'status/site-samples2.txt'], keepB = {};
             mine.forEach((f) => { try { keepB[f] = fs.readFileSync(path.join(repo, f)); } catch (e) {} });
             console.log('GitHub history was made short: starting again from GitHub and adding this run.');
             if (run('git reset -q --hard FETCH_HEAD')) {
