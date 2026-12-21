@@ -1,3 +1,6 @@
-# v10 (2026-12-21): CTG Hall (owner: plays on Chittagong Telecom) -> status/site-samples2.txt (one-minute job)
+# v10 (2026-12-21): servers the owner sees playing on Chittagong Telecom -> status/site-samples2.txt (one-minute job)
 http://www.ctghall.com/
 http://ctghall.com/
+http://172.16.50.4/
+https://fs.plus.net.bd/
+https://ctghut.com/

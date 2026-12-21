@@ -1239,3 +1239,5 @@ https://rioctg.blogspot.com/  # Rio CTG entertainment page portal (owner's BDIX 
 https://mtnbdlink.blogspot.com/  # MTN.BD.COM link page portal (owner's BDIX tester)
 http://www.boibd.net/  # Boibd online ISP page (owner's BDIX tester)
 http://10.10.100.2/  # Ekushe Net (owner's BDIX tester)
+https://fs.plus.net.bd/  # Plus Net file server (owner gave 2026-12-21)
+https://ctghut.com/  # CTG Hut (owner gave 2026-12-21)
