@@ -214,3 +214,7 @@ and `research/README.md` (Janala + AsiaFun findings).
   /api/tv-shows/<id> (shape not seen yet; reader walks the JSON for objects with a video url + season/episode fields or
   SxxEyy in the file name). ≤300 shows opened per run; shows already known with episodes kept. Sample v8 = /api/tv-shows/9422.
   The update check in auto.sh now uses gitx (DNS fallback); if the id cannot be read it pulls anyway.
+- 2026-12-21: /api/tv-shows/<id> has NO episodes (show details only). The reader now tries several episode addresses
+  on the first show (/api/tv-shows/{id}/episodes, /seasons, /api/episodes?tv_show_id=…) and keeps the one that works;
+  samples v9 check them too. cineplexbd.net is now a FIRST_SITE (was not reached on First n Fast). auto.sh writes why
+  a check did not run to ~/.dhaka-last-check.

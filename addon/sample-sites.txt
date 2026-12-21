@@ -1,2 +1,6 @@
-# Sites the owner sent (v8, 2026-12-21): one-minute job -> status/site-samples2.txt
-https://fmftp.net/api/tv-shows/9422
+# v9 (2026-12-21): fmftp episode list guesses -> status/site-samples2.txt (one-minute job)
+https://fmftp.net/api/tv-shows/9422/episodes
+https://fmftp.net/api/tv-shows/9422/seasons
+https://fmftp.net/api/episodes?tv_show_id=9422
+https://fmftp.net/api/seasons?tv_show_id=9422
+https://fmftp.net/watch?type=TV_SHOW&id=9422

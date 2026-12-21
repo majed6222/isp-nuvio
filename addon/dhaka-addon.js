@@ -1437,7 +1437,7 @@ async function crawlFmApi(srv, add, origin, known) {
   if (s0 && Array.isArray(s0.data)) {
     const shows = []; let sp = 1, sj = s0; const spages = Math.ceil((s0.total || 1) / (s0.data.length || 1));
     for (;;) { (sj.data || []).forEach((x) => { if (x && x.id && x.title && x.status !== 'HIDDEN') shows.push(x); }); if (++sp > spages || Date.now() > until) break; sj = await getS(sp); if (!sj || !Array.isArray(sj.data) || !sj.data.length) break; }
-    let opened = 0, sn = 0;
+    let opened = 0, sn = 0, epUrl = null;
     const epsOf = (j) => {
       const out = [], seen = new Set();
       const walk = (o, season) => {
@@ -1462,10 +1462,18 @@ async function crawlFmApi(srv, add, origin, known) {
       const id = origin + '/#fmtv=' + sh.id;
       const k = known && known[enc(id)];
       if (k && k.eps && k.eps.length && srcOf(k) === srv.key) { add('series', id, k.cat, false, null, () => k); sn++; continue; }
-      if (opened >= 300 || Date.now() > until) continue;
-      const r = await peekUrl(origin + '/api/tv-shows/' + sh.id, 15000); opened++;
-      let j = null; try { j = r && r.status === 200 ? JSON.parse(r.txt) : null; } catch (e) {}
-      const eps = j ? epsOf(j) : [];
+      if (opened >= 300 || Date.now() > until || epUrl === false) continue;
+      // the episode list's address is found on the first show (the show's own answer has no episodes: 2026-12-21)
+      const tries = epUrl ? [epUrl] : ['/api/tv-shows/{id}/episodes', '/api/tv-shows/{id}/seasons', '/api/episodes?tv_show_id={id}',
+        '/api/episodes?tvShowId={id}', '/api/episodes?show_id={id}', '/api/seasons?tv_show_id={id}', '/api/tv-shows/{id}?include=episodes', '/api/tv-shows/{id}'];
+      let eps = [];
+      for (const t of tries) {
+        const r = await peekUrl(origin + t.replace('{id}', sh.id), 15000); opened++;
+        let j = null; try { j = r && r.status === 200 ? JSON.parse(r.txt) : null; } catch (e) {}
+        eps = j ? epsOf(j) : [];
+        if (eps.length) { if (!epUrl) { epUrl = t; console.log('  ' + srv.label + ': episodes found at ' + t); } break; }
+      }
+      if (!epUrl) { epUrl = false; console.log('  ' + srv.label + ': no episode list found for its series (tried ' + tries.length + ' addresses)'); }
       if (!eps.length) continue;
       const lib = (sh.Library && sh.Library.name) || '';
       add('series', id, catFor('series', lib + ' ' + (sh.url || '')), false, null,
@@ -1874,10 +1882,10 @@ async function buildIndex(incremental, skipPosters) {
       let turn = 0; try { turn = parseInt(fs.readFileSync(turnFile, 'utf8'), 10) || 0; } catch (e) {}
       let ordered = sites.length ? sites.slice(turn % sites.length).concat(sites.slice(0, turn % sites.length)) : [];
       // the owner's favourite sites are read every run, before the others take turns
-      const FIRST_SITES = /jatrapala\.com|flixhub\.net|fmftp\.net|127\.0\.0\.8/i;
+      const FIRST_SITES = /jatrapala\.com|flixhub\.net|fmftp\.net|cineplexbd\.net|127\.0\.0\.8/i;
       ordered = ordered.filter((x) => FIRST_SITES.test(x.url)).concat(ordered.filter((x) => !FIRST_SITES.test(x.url)));
       // read even when the scan missed it this time (it was unreachable before the local DNS fix)
-      (process.env.FIRST_SITE_URLS || 'http://jatrapala.com/,https://flixhub.net/,https://fmftp.net/').split(',').map((x) => x.trim()).filter(Boolean).forEach((u) => {
+      (process.env.FIRST_SITE_URLS || 'http://jatrapala.com/,https://flixhub.net/,https://fmftp.net/,http://cineplexbd.net/').split(',').map((x) => x.trim()).filter(Boolean).forEach((u) => {
         let o; try { o = new URL(u).origin; } catch (e) { return; }
         // always from the front page (the scan may have found an inner page, e.g. /live-tv/ptv.html)
         const bare = (h) => h.replace(/^www\./, '');   // www.flixhub.net is the same site: read once
