@@ -1,5 +1,21 @@
-Samples2 2026-12-21T07:58:42.046Z on AS64037 First n Fast IT Ltd
+Samples2 2026-12-21T13:50:49.596Z on AS58912 Chittagong Telecom Services Ltd
 
-===== https://fmftp.net/api/tv-shows/9422 -> 200 application/json; charset=utf-8 -> https://fmftp.net/api/tv-shows/9422 (1151 chars)
-{"id":9422,"tmdb_id":"204266","library":9,"folderID":38,"path":"/var/www/html/data/disk-1/tvseries/English/TRIGUN STAMPEDE","title":"TRIGUN STAMPEDE","original_title":"TRIGUN STAMPEDE","year":2023,"release_date":"2026-03-28","languages":null,"adult":false,"logo_path":"/7qD1qKIzPQc5e5rRiIwXevbiXnK.png","poster_path":"/4rMkVmkk6AzrcbBX9JSwqyG7pbK.jpg","backdrop_path":"/6dErjmx17e8kZn5zHAqLrbcTesV.jpg","trailer":"Ma62gzFZv1A, WOX-ylEhOYE, lcFWdVqh3Xs, CjtssO7s6Oc, AzZYXqUdp5o","genre":"Animation, Action & Adventure, Sci-Fi & Fantasy","casts":"松岡禎丞, あんどうさくら, 細谷佳正, 綾森千夏, 佐藤流司","online_rating":7.4,"user_rating":0,"user_rating_count":0,"views":null,"downloads":0,"overview":"Vash the Stampede's a joyful gunslinging pacifist, so why does he have a $$6 million bounty on his head?\n\nThat's what's puzzling rookie reporter Meryl Stryfe and her jaded veteran partner when looking into the vigilante only to find someone who hates blood.","status":"VISIBLE","createdAt":"2026-12-19T09:24:50.000Z","updatedAt":"2026-12-19T09:24:50.000Z","Library":{"id":9,"name":"English tv series","type":"TV_SHOW"},"url":"/data/disk-1/tvseries/English/TRIGUN STAMPEDE"}
+===== https://fmftp.net/api/tv-shows/9422/episodes -> failed fetch failed (0 chars)
+
+
+
+===== https://fmftp.net/api/tv-shows/9422/seasons -> failed fetch failed (0 chars)
+
+
+
+===== https://fmftp.net/api/episodes?tv_show_id=9422 -> failed fetch failed (0 chars)
+
+
+
+===== https://fmftp.net/api/seasons?tv_show_id=9422 -> failed fetch failed (0 chars)
+
+
+
+===== https://fmftp.net/watch?type=TV_SHOW&id=9422 -> failed fetch failed (0 chars)
+
 
