@@ -59,7 +59,7 @@ echo "network: ${NET:-none}" >> "$HOME/.dhaka-auto-check"
 # a short history of every check (time + network), newest last, 200 lines: shows gaps when Android stops the job
 echo "$(date '+%m-%d %H:%M') ${NET:-no internet}" >> "$HOME/.dhaka-auto-history"
 tail -n 200 "$HOME/.dhaka-auto-history" > "$HOME/.dhaka-auto-history.tmp" 2>/dev/null && mv "$HOME/.dhaka-auto-history.tmp" "$HOME/.dhaka-auto-history"
-[ -z "$NET" ] && { echo "No internet right now; will try again later."; exit 0; }
+[ -z "$NET" ] && { echo "No internet right now; will try again later."; echo "$(date '+%m-%d %H:%M') no internet" > "$HOME/.dhaka-last-check"; exit 0; }
 # the phone no longer keeps the 100,000+ page files: only the code folders are checked out (one time)
 if [ ! -f "$HOME/.dhaka-light-repo" ]; then
   (cd "$HOME/repo" && git config remote.origin.promisor true && git config remote.origin.partialclonefilter blob:none \
@@ -71,7 +71,7 @@ if [ ! -f "$HOME/.dhaka-auto-30min" ]; then
 fi
 # mobile data (Grameenphone, Robi/Airtel, Banglalink, Teletalk): BDIX servers do not open there and it costs data
 if echo "$NET" | grep -qiE "grameenphone|robi|axiata|airtel|banglalink|teletalk|orascom"; then
-  echo "On mobile data ($NET): no update. It runs again on Wi-Fi."; exit 0
+  echo "On mobile data ($NET): no update. It runs again on Wi-Fi."; echo "$(date '+%m-%d %H:%M') mobile data ($NET)" > "$HOME/.dhaka-last-check"; exit 0
 fi
 LAST_NET=$(sed -n 1p "$STATE" 2>/dev/null)
 LAST_RUN=$(sed -n 2p "$STATE" 2>/dev/null)
@@ -102,7 +102,7 @@ if [ "$CODE" = "$LAST_CODE" ] && [ -n "$NET_LAST" ] && [ $((NOW - NET_LAST)) -lt
     (cd "$HOME" && DHAKA_NET="$NET" nice -n 19 timeout 300 node dhaka-addon.js samples repo) >> "$LOG" 2>&1
     (cd "$HOME/repo" && git add status/site-samples2.txt && git commit -q -m "site samples" && gitx pull -q --no-rebase --no-edit && gitx push -q) >/dev/null 2>&1
   fi
-  echo "Nothing to do: this network was read less than 48 hours ago, same code."; exit 0
+  echo "Nothing to do: this network was read less than 48 hours ago, same code."; echo "$(date '+%m-%d %H:%M') nothing to do ($NET read <48 h ago)" > "$HOME/.dhaka-last-check"; exit 0
 fi
 
 # owner 2026-12-19: "the phone is very slow". Do not start while the phone is busy (load above 70% of its cores):
