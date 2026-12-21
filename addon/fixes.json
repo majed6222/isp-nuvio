@@ -1,0 +1,1184 @@
+{
+ "_help": "Wrong poster/movie fixes. Key = exact title, title start with *, or the server folder / Emby item number. Value = TMDB number (kind tv for series).",
+ "619783": {
+  "tmdb": 1236045,
+  "kind": "movie",
+  "_note": "Ctgstream file Animales.2026 is really Animals (2026, Ben Affleck) - owner checked 2026-12-12"
+ },
+ "Fervour": {
+  "tmdb": 31524,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1999",
+  "_note": "poster research 2026-12-13: Sarfarosh (1999)"
+ },
+ "The Heart Refuses To Listen": {
+  "tmdb": 137439,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1991",
+  "_note": "poster research 2026-12-13: Dil Hai Ke Manta Nahin (1991)"
+ },
+ "03 Halloween III Season of the Witch": {
+  "tmdb": 10676,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1982",
+  "_note": "poster research 2026-12-13: Halloween III: Season of the Witch (1982)"
+ },
+ "03 The Lion King 3": {
+  "tmdb": 11430,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2004",
+  "_note": "poster research 2026-12-13: The Lion King 1½ (2004)"
+ },
+ "05 Halloween 5 The Revenge of M M": {
+  "tmdb": 11361,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1989",
+  "_note": "poster research 2026-12-13: Halloween 5: The Revenge of Michael Myers (1989)"
+ },
+ "3 10 to yumaDVD": {
+  "tmdb": 5176,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2007",
+  "_note": "poster research 2026-12-13: 3:10 to Yuma (2007)"
+ },
+ "A Song For The Living": {
+  "tmdb": 419727,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2018",
+  "_note": "poster research 2026-12-13: Dead Love (2018)"
+ },
+ "A Young Fathers Nightmare": {
+  "tmdb": 1550330,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2025",
+  "_note": "poster research 2026-12-13: Girlfriend Missing (2025)"
+ },
+ "Aeon Flux": {
+  "tmdb": 8202,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2005",
+  "_note": "poster research 2026-12-13: Æon Flux (2005)"
+ },
+ "Cannibal Holocaust II (Natura contro)": {
+  "tmdb": 90164,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1988",
+  "_note": "poster research 2026-12-13: The Green Inferno (1988)"
+ },
+ "Christine": {
+  "tmdb": 92257,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1937",
+  "_note": "poster research 2026-12-13: Life Dances On (1937)"
+ },
+ "Die Hard 4": {
+  "tmdb": 1571,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2007",
+  "_note": "poster research 2026-12-13: Live Free or Die Hard (2007)"
+ },
+ "Elke": {
+  "tmdb": 59306,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1995",
+  "_note": "poster research 2026-12-13: Friend of the Family (1995)"
+ },
+ "Kill Zone Ai Confini Della Giustizia": {
+  "tmdb": 331576,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2015",
+  "_note": "poster research 2026-12-13: SPL 2: A Time for Consequences (2015)"
+ },
+ "Killing Season": {
+  "tmdb": 77663,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2013",
+  "_note": "poster research 2026-12-13: Killing Season (2013)"
+ },
+ "Moth": {
+  "tmdb": 854247,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2021",
+  "_note": "poster research 2026-12-13: Moth (2021)"
+ },
+ "Nerdy Prudes Must Die": {
+  "tmdb": 1839594,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2023",
+  "_note": "poster research 2026-12-13: Nerdy Prudes Must Die (2023)"
+ },
+ "Nine and a Half Weeks": {
+  "tmdb": 10068,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1986",
+  "_note": "poster research 2026-12-13: Nine 1/2 Weeks (1986)"
+ },
+ "Pearblossom": {
+  "tmdb": 25543,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2009",
+  "_note": "poster research 2026-12-13: Life Blood (2009)"
+ },
+ "Peter Pan II Return To Neverland": {
+  "tmdb": 16690,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2002",
+  "_note": "poster research 2026-12-13: Return to Never Land (2002)"
+ },
+ "Rogue Agent": {
+  "tmdb": 386465,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2015",
+  "_note": "poster research 2026-12-13: Newcomer (2015)"
+ },
+ "Roomies": {
+  "tmdb": 23594,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2004",
+  "_note": "poster research 2026-12-13: Wild Roomies (2004)"
+ },
+ "SAW VII The FInal Chapter": {
+  "tmdb": 41439,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2010",
+  "_note": "poster research 2026-12-13: Saw 3D (2010)"
+ },
+ "Shattered": {
+  "tmdb": 13250,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2007",
+  "_note": "poster research 2026-12-13: Butterfly on a Wheel (2007)"
+ },
+ "Sons Of Vengeance": {
+  "tmdb": 140529,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1964",
+  "_note": "poster research 2026-12-13: The Pitiless Three (1964)"
+ },
+ "Swat": {
+  "tmdb": 9257,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2003",
+  "_note": "poster research 2026-12-13: S.W.A.T. (2003)"
+ },
+ "The Nesting": {
+  "tmdb": 338520,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2015",
+  "_note": "poster research 2026-12-13: Apparition (2015)"
+ },
+ "The Truth Of Our Marriage": {
+  "tmdb": 63224,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1952",
+  "_note": "poster research 2026-12-13: The Truth About Bebe Donge (1952)"
+ },
+ "xXx 2 The Next Level": {
+  "tmdb": 11679,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2005",
+  "_note": "poster research 2026-12-13: xXx: State of the Union (2005)"
+ },
+ "Anusandhan": {
+  "tmdb": 271816,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1981",
+  "_note": "poster research 2026-12-13: Barsaat Ki Ek Raat (1981)"
+ },
+ "Sahaj Paather Gappo": {
+  "tmdb": 423447,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2016",
+  "_note": "poster research 2026-12-13: Colours of Innocence (2016)"
+ },
+ "10 Commandments Of Lee": {
+  "tmdb": 106781,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1978",
+  "_note": "poster research 2026-12-13: Shaolin Master and the Kid (1978)"
+ },
+ "2 Birds": {
+  "tmdb": 79266,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2008",
+  "_note": "poster research 2026-12-13: Two Birds (2008)"
+ },
+ "678": {
+  "tmdb": 85441,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2010",
+  "_note": "poster research 2026-12-13: Cairo 6,7,8 (2010)"
+ },
+ "A Fond": {
+  "tmdb": 382598,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2016",
+  "_note": "poster research 2026-12-13: Full Speed (2016)"
+ },
+ "Bad Ninjas Wear Gold": {
+  "tmdb": 167704,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1977",
+  "_note": "poster research 2026-12-13: The Golden Mask (1977)"
+ },
+ "Beoning": {
+  "tmdb": 491584,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2018",
+  "_note": "poster research 2026-12-13: Burning (2018)"
+ },
+ "Blind Witness": {
+  "tmdb": 619173,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2019",
+  "_note": "poster research 2026-12-13: The Witness (2019)"
+ },
+ "Boonie Bears 5": {
+  "tmdb": 529426,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2018",
+  "_note": "poster research 2026-12-13: Boonie Bears: The Big Shrink (2018)"
+ },
+ "Chinese Ghost Story Human Love": {
+  "tmdb": 699136,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2020",
+  "_note": "poster research 2026-12-13: The Enchanting Phantom (2020)"
+ },
+ "Da Lunhui": {
+  "tmdb": 137410,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1983",
+  "_note": "poster research 2026-12-13: The Wheel of Life (1983)"
+ },
+ "Dag": {
+  "tmdb": 246871,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: The Mountain (2012)"
+ },
+ "Di Renjie Zhi Youming Dao": {
+  "tmdb": 552475,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2018",
+  "_note": "poster research 2026-12-13: Detective Dee and the Road to Hell (2018)"
+ },
+ "Do Sing Dai Hang San Goh Chuen Kei": {
+  "tmdb": 118385,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1992",
+  "_note": "poster research 2026-12-13: Casino Tycoon (1992)"
+ },
+ "Du Long Tan": {
+  "tmdb": 75699,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1969",
+  "_note": "poster research 2026-12-13: Dragon Swamp (1969)"
+ },
+ "El Crimen Perfecto": {
+  "tmdb": 9534,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2004",
+  "_note": "poster research 2026-12-13: The Ferpect Crime (2004)"
+ },
+ "Eskiya": {
+  "tmdb": 26900,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1996",
+  "_note": "poster research 2026-12-13: The Bandit (1996)"
+ },
+ "Fan Ji": {
+  "tmdb": 797271,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2021",
+  "_note": "poster research 2026-12-13: Counterattack (2021)"
+ },
+ "Feng Lei Mo Jing": {
+  "tmdb": 156232,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1972",
+  "_note": "poster research 2026-12-13: The Devil's Mirror (1972)"
+ },
+ "Fetih 1453 islamic (": {
+  "tmdb": 89584,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: Conquest 1453 (2012)"
+ },
+ "Gozaresh (The Report)": {
+  "tmdb": 149507,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1977",
+  "_note": "poster research 2026-12-13: The Report (1977)"
+ },
+ "Gui Xin Niang": {
+  "tmdb": 187380,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1972",
+  "_note": "poster research 2026-12-13: The Bride from Hell (1972)"
+ },
+ "Gurotesuku": {
+  "tmdb": 27297,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2009",
+  "_note": "poster research 2026-12-13: Grotesque (2009)"
+ },
+ "Hai Shang Hua": {
+  "tmdb": 45935,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1998",
+  "_note": "poster research 2026-12-13: Flowers of Shanghai (1998)"
+ },
+ "Hep Yek Dugun": {
+  "tmdb": 1107593,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2023",
+  "_note": "poster research 2026-12-13: Hep Yek: Düğün (2023)"
+ },
+ "Hou Lai De Wo Men": {
+  "tmdb": 508747,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2018",
+  "_note": "poster research 2026-12-13: Us and Them (2018)"
+ },
+ "Huang Jiang Nu Xia": {
+  "tmdb": 107899,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1970",
+  "_note": "poster research 2026-12-13: Lady of Steel (1970)"
+ },
+ "Ji Hun": {
+  "tmdb": 773569,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2021",
+  "_note": "poster research 2026-12-13: The Soul (2021)"
+ },
+ "Ji Wu Cang Jiao": {
+  "tmdb": 402063,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1988",
+  "_note": "poster research 2026-12-13: Guests in the House (1988)"
+ },
+ "Jin Yu Liang Yuan Hong Lou Meng": {
+  "tmdb": 66016,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1977",
+  "_note": "poster research 2026-12-13: The Dream of the Red Chamber (1977)"
+ },
+ "Jing Wu Men Xu Ji": {
+  "tmdb": 68742,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1977",
+  "_note": "poster research 2026-12-13: Fist of Fury 2 (1977)"
+ },
+ "Ju on Za fainaru": {
+  "tmdb": 347946,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2015",
+  "_note": "poster research 2026-12-13: Ju-on: The Final Curse (2015)"
+ },
+ "Lian Cheng Jue": {
+  "tmdb": 164433,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1980",
+  "_note": "poster research 2026-12-13: A Deadly Secret (1980)"
+ },
+ "Made In China": {
+  "tmdb": 40257,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1981",
+  "_note": "poster research 2026-12-13: In the Claws of the CIA (1981)"
+ },
+ "Mai Shen Qi": {
+  "tmdb": 198549,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1978",
+  "_note": "poster research 2026-12-13: The Contract (1978)"
+ },
+ "Mao Shan Jiang Shi Quan": {
+  "tmdb": 161017,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1979",
+  "_note": "poster research 2026-12-13: The Shadow Boxing (1979)"
+ },
+ "Mu Zhong Wu Ren": {
+  "tmdb": 983311,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2022",
+  "_note": "poster research 2026-12-13: Eye for an Eye (2022)"
+ },
+ "Muhr u Musallat 2 Yasak Dugun": {
+  "tmdb": 1152599,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2023",
+  "_note": "poster research 2026-12-13: Sealed Invasion 2: Forbidden Wedding (2023)"
+ },
+ "My P S Partner": {
+  "tmdb": 171587,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: Whatcha Wearin'? (2012)"
+ },
+ "My Palpitating Life": {
+  "tmdb": 282058,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2014",
+  "_note": "poster research 2026-12-13: My Brilliant Life (2014)"
+ },
+ "Ostrov": {
+  "tmdb": 22358,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2006",
+  "_note": "poster research 2026-12-13: The Island (2006)"
+ },
+ "Our Season": {
+  "tmdb": 661681,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2023",
+  "_note": "poster research 2026-12-13: Our Season (2023)"
+ },
+ "Ozgur Dunya": {
+  "tmdb": 591495,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2019",
+  "_note": "poster research 2026-12-13: Özgür Dünya (2019)"
+ },
+ "Qi Yue Yu An Sheng": {
+  "tmdb": 417419,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2016",
+  "_note": "poster research 2026-12-13: SoulMate (2016)"
+ },
+ "Ruyanda Gorursun": {
+  "tmdb": 1073125,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2023",
+  "_note": "poster research 2026-12-13: In Your Dreams (2023)"
+ },
+ "Ruzgargulu": {
+  "tmdb": 1225702,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2022",
+  "_note": "poster research 2026-12-13: Rüzgargülü (2022)"
+ },
+ "Saeng il": {
+  "tmdb": 574297,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2019",
+  "_note": "poster research 2026-12-13: Birthday (2019)"
+ },
+ "San Ba Xin Niang Zhuang Zi Xu": {
+  "tmdb": 597447,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1967",
+  "_note": "poster research 2026-12-13: Foolish Bride, Naive Bridegroom (1967)"
+ },
+ "Shao Lin Xiao Zi": {
+  "tmdb": 193683,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1975",
+  "_note": "poster research 2026-12-13: The Shaolin Kids (1975)"
+ },
+ "Silver Medallist": {
+  "tmdb": 33106,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2009",
+  "_note": "poster research 2026-12-13: Crazy Racer (2009)"
+ },
+ "Storozhova Zastava": {
+  "tmdb": 434245,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2017",
+  "_note": "poster research 2026-12-13: The Stronghold (2017)"
+ },
+ "Tai Ji 1 Cong Ling Kai Shi": {
+  "tmdb": 121823,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: Tai Chi Zero (2012)"
+ },
+ "Tanki": {
+  "tmdb": 506750,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2018",
+  "_note": "poster research 2026-12-13: Tanks for Stalin (2018)"
+ },
+ "The Cow And I": {
+  "tmdb": 874355,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2022",
+  "_note": "poster research 2026-12-13: Gone in the Night (2022)"
+ },
+ "The Man with Thousand Faces": {
+  "tmdb": 361777,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2016",
+  "_note": "poster research 2026-12-13: Smoke & Mirrors (2016)"
+ },
+ "Tong Tian Xiao Zi Gong Qiang Ke": {
+  "tmdb": 67003,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1980",
+  "_note": "poster research 2026-12-13: The Kid with a Tattoo (1980)"
+ },
+ "Toukokuun Pilvet": {
+  "tmdb": 52072,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1999",
+  "_note": "poster research 2026-12-13: Clouds of May (1999)"
+ },
+ "Train To Busan 2": {
+  "tmdb": 581392,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2020",
+  "_note": "poster research 2026-12-13: Peninsula (2020)"
+ },
+ "Ucitelka": {
+  "tmdb": 406000,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2016",
+  "_note": "poster research 2026-12-13: The Teacher (2016)"
+ },
+ "Uclu Puruz": {
+  "tmdb": 1109317,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2023",
+  "_note": "poster research 2026-12-13: Üçlü Pürüz (2023)"
+ },
+ "Watashitachi ha Otona": {
+  "tmdb": 991486,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2021",
+  "_note": "poster research 2026-12-13: Grown Ups (2021)"
+ },
+ "Wet Season": {
+  "tmdb": 584242,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2019",
+  "_note": "poster research 2026-12-13: Wet Season (2019)"
+ },
+ "Wo Zai Zhe Li Deng Ni": {
+  "tmdb": 1214266,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2024",
+  "_note": "poster research 2026-12-13: A Balloon's Landing (2024)"
+ },
+ "Wong Gam Dai To Yuk": {
+  "tmdb": 1008640,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2022",
+  "_note": "poster research 2026-12-13: Golden Escape (2022)"
+ },
+ "Woochi": {
+  "tmdb": 40171,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2009",
+  "_note": "poster research 2026-12-13: Woochi: The Demon Slayer (2009)"
+ },
+ "Wu Yi Bian Fu": {
+  "tmdb": 73748,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1980",
+  "_note": "poster research 2026-12-13: Bat Without Wings (1980)"
+ },
+ "Xi You Zhi Shuang Sheng Zhanshen": {
+  "tmdb": 843118,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2021",
+  "_note": "poster research 2026-12-13: Journey to the West: A Duel of the Faith (2021)"
+ },
+ "Xia Ban Chang": {
+  "tmdb": 626660,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2019",
+  "_note": "poster research 2026-12-13: We Are Champions (2019)"
+ },
+ "Xiao Lan": {
+  "tmdb": 975575,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2022",
+  "_note": "poster research 2026-12-13: Little Blue (2022)"
+ },
+ "Xue Shui Xiao Rong De Ji Jie": {
+  "tmdb": 1255586,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2024",
+  "_note": "poster research 2026-12-13: After the Snowmelt (2024)"
+ },
+ "Yi Dai Jian Wang": {
+  "tmdb": 369216,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1968",
+  "_note": "poster research 2026-12-13: The Swordsman of All Swordsmen (1968)"
+ },
+ "Yuzlesme": {
+  "tmdb": 1103369,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2023",
+  "_note": "poster research 2026-12-13: Confrontation (2023)"
+ },
+ "Zhui Hun Biao": {
+  "tmdb": 67337,
+  "kind": "movie",
+  "type": "movie",
+  "year": "1968",
+  "_note": "poster research 2026-12-13: Killer Darts (1968)"
+ },
+ "Am Ah Doosri Maa": {
+  "tmdb": 1395534,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2025",
+  "_note": "poster research 2026-12-13: Am Ah (2025)"
+ },
+ "Daring Baaz Khiladi": {
+  "tmdb": 224061,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2013",
+  "_note": "poster research 2026-12-13: Atharintiki Daaredi (2013)"
+ },
+ "Ek Aur Jaanbaaz Khiladi": {
+  "tmdb": 24383,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2009",
+  "_note": "poster research 2026-12-13: Villu (2009)"
+ },
+ "Ek Jwalamukhi": {
+  "tmdb": 117058,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2007",
+  "_note": "poster research 2026-12-13: Desamuduru (2007)"
+ },
+ "Ek Tha Soldier": {
+  "tmdb": 63372,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2011",
+  "_note": "poster research 2026-12-13: Shakti (2011)"
+ },
+ "Encounter Shankar": {
+  "tmdb": 294413,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2014",
+  "_note": "poster research 2026-12-13: Aagadu (2014)"
+ },
+ "Hitech Khiladi": {
+  "tmdb": 22052,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2008",
+  "_note": "poster research 2026-12-13: Chintakayala Ravi (2008)"
+ },
+ "Jaanbaaz Khiladi": {
+  "tmdb": 199800,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2010",
+  "_note": "poster research 2026-12-13: Komaram Puli (2010)"
+ },
+ "Jani Dushman": {
+  "tmdb": 204275,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2013",
+  "_note": "poster research 2026-12-13: Balupu (2013)"
+ },
+ "Jeene Nahi Doonga": {
+  "tmdb": 152875,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: Daruvu (2012)"
+ },
+ "Khatarnak Khiladi Mirchi": {
+  "tmdb": 176590,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2013",
+  "_note": "poster research 2026-12-13: Mirchi (2013)"
+ },
+ "Lok Parlok aka Yamadonga": {
+  "tmdb": 77043,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2007",
+  "_note": "poster research 2026-12-13: Yamadonga (2007)"
+ },
+ "Lucky The Racer": {
+  "tmdb": 262227,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2014",
+  "_note": "poster research 2026-12-13: Race Gurram (2014)"
+ },
+ "Mahaveer No 1": {
+  "tmdb": 200013,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2013",
+  "_note": "poster research 2026-12-13: Ongole Githa (2013)"
+ },
+ "Main Hoon Khatarnak": {
+  "tmdb": 348807,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2006",
+  "_note": "poster research 2026-12-13: Khatarnak (2006)"
+ },
+ "Main Insaaf Karoonga": {
+  "tmdb": 104069,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: Nippu (2012)"
+ },
+ "Mar Mitenge": {
+  "tmdb": 80281,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2011",
+  "_note": "poster research 2026-12-13: Oosaravelli (2011)"
+ },
+ "Mera Kanoon aka Naaga": {
+  "tmdb": 342800,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2003",
+  "_note": "poster research 2026-12-13: Naaga (2003)"
+ },
+ "Mera Samrajya (Devaraya)": {
+  "tmdb": 158435,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: Devaraya (2012)"
+ },
+ "Meri Jung One Man Army (Mass)": {
+  "tmdb": 81088,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2004",
+  "_note": "poster research 2026-12-13: Mass (2004)"
+ },
+ "Meri Taqat Mera Faisla": {
+  "tmdb": 69509,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2011",
+  "_note": "poster research 2026-12-13: Venghai (2011)"
+ },
+ "Nafrat Ki Jung": {
+  "tmdb": 66491,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2010",
+  "_note": "poster research 2026-12-13: Rama Rama Krishna Krishna (2010)"
+ },
+ "No 1 Judwa (": {
+  "tmdb": 139662,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: Maattrraan (2012)"
+ },
+ "Player Ek Khiladi": {
+  "tmdb": 188540,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2013",
+  "_note": "poster research 2026-12-13: Arrambam (2013)"
+ },
+ "Policewala Gunda": {
+  "tmdb": 111836,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: Gabbar Singh (2012)"
+ },
+ "Pratighat A Revenge": {
+  "tmdb": 40909,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2006",
+  "_note": "poster research 2026-12-13: Vikramarkudu (2006)"
+ },
+ "Sher Dil": {
+  "tmdb": 23788,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2009",
+  "_note": "poster research 2026-12-13: Anjaneyulu (2009)"
+ },
+ "Surya bhai MBBS": {
+  "tmdb": 264069,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2000",
+  "_note": "poster research 2026-12-13: Uyirile Kalanthathu (2000)"
+ },
+ "The Big Lion Gajakesari": {
+  "tmdb": 306383,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2014",
+  "_note": "poster research 2026-12-13: Gajakessari (2014)"
+ },
+ "The Real Leader Brahma": {
+  "tmdb": 335729,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2014",
+  "_note": "poster research 2026-12-13: Brahma (2014)"
+ },
+ "The Real Tiger": {
+  "tmdb": 80276,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2011",
+  "_note": "poster research 2026-12-13: Dookudu (2011)"
+ },
+ "The Return of Lion": {
+  "tmdb": 155719,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: Srimannarayana (2012)"
+ },
+ "The Return of Rebel": {
+  "tmdb": 135870,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: Rebel (2012)"
+ },
+ "Thuppaki": {
+  "tmdb": 143010,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2012",
+  "_note": "poster research 2026-12-13: Thuppakki (2012)"
+ },
+ "Yamraj Ek Faulad": {
+  "tmdb": 80805,
+  "kind": "movie",
+  "type": "movie",
+  "year": "2003",
+  "_note": "poster research 2026-12-13: Simhadri (2003)"
+ },
+ "Anamika": {
+  "tmdb": 194763,
+  "kind": "tv",
+  "type": "series",
+  "year": "2022",
+  "_note": "poster research 2026-12-13: Anamika (2022)"
+ },
+ "Dark": {
+  "tmdb": 70523,
+  "kind": "tv",
+  "type": "series",
+  "year": "2017",
+  "_note": "poster research 2026-12-13: Dark (2017)"
+ },
+ "Hard Evidence: OJ Is Innocent": {
+  "tmdb": 69688,
+  "kind": "tv",
+  "type": "series",
+  "year": "2017",
+  "_note": "poster research 2026-12-13: Is O.J. Innocent? The Missing Evidence (2017)"
+ },
+ "Paranormal Order": {
+  "tmdb": 340628,
+  "kind": "tv",
+  "type": "series",
+  "year": "2020",
+  "_note": "poster research 2026-12-13: Paranormal Order (2020)"
+ },
+ "Skeleton Crew": {
+  "tmdb": 225011,
+  "kind": "tv",
+  "type": "series",
+  "year": "2015",
+  "_note": "poster research 2026-12-13: Skeleton Crew (2015)"
+ },
+ "Special Ops Lioness": {
+  "tmdb": 113962,
+  "kind": "tv",
+  "type": "series",
+  "year": "2023",
+  "_note": "poster research 2026-12-13: Lioness (2023)"
+ },
+ "The Returned US": {
+  "tmdb": 62142,
+  "kind": "tv",
+  "type": "series",
+  "year": "2015",
+  "_note": "poster research 2026-12-13: The Returned (2015)"
+ },
+ "The Season": {
+  "tmdb": 321623,
+  "kind": "tv",
+  "type": "series",
+  "year": "2026",
+  "_note": "poster research 2026-12-13: The Season (2026)"
+ },
+ "Dhindora": {
+  "tmdb": 275204,
+  "kind": "tv",
+  "type": "series",
+  "year": "2021",
+  "_note": "poster research 2026-12-13: Dhindora (2021)"
+ },
+ "Lawless Attorney": {
+  "tmdb": 78796,
+  "kind": "tv",
+  "type": "series",
+  "year": "2018",
+  "_note": "poster research 2026-12-13: Lawless Lawyer (2018)"
+ },
+ "The Sand Flower": {
+  "tmdb": 224900,
+  "kind": "tv",
+  "type": "series",
+  "year": "2023",
+  "_note": "poster research 2026-12-13: Like Flowers in Sand (2023)"
+ },
+ "Yun Se Guo Nong": {
+  "tmdb": 102953,
+  "kind": "tv",
+  "type": "series",
+  "year": "2020",
+  "_note": "poster research 2026-12-13: Intense Love (2020)"
+ },
+ "Ek Din Achanak": {
+  "type": "movie",
+  "year": "2011",
+  "_note": "poster research 2 (2026-12-13): Ek Din... Achanak (2011), TMDB+OMDb+Cinemeta+IMDb",
+  "tmdb": 545754,
+  "kind": "movie"
+ },
+ "Gupt": {
+  "type": "movie",
+  "year": "1997",
+  "_note": "poster research 2 (2026-12-13): Gupt: The Hidden Truth (1997), TMDB+OMDb+Cinemeta+IMDb+Wikidata",
+  "tmdb": 21906,
+  "kind": "movie"
+ },
+ "Khamoshi": {
+  "type": "movie",
+  "year": "1996",
+  "_note": "poster research 2 (2026-12-13): Khamoshi: The Musical (1996), TMDB+OMDb+Cinemeta+IMDb+Wikidata+Wikipedia",
+  "tmdb": 97449,
+  "kind": "movie"
+ },
+ "Waiting": {
+  "type": "movie",
+  "year": "2015",
+  "_note": "poster research 2 (2026-12-13): Waiting (2015), OMDb+Cinemeta+TMDB",
+  "tmdb": 372689,
+  "kind": "movie"
+ },
+ "04 Halloween 4 The Return of M M": {
+  "type": "movie",
+  "year": "1988",
+  "_note": "poster research 2 (2026-12-13): Halloween 4: The Return of Michael Myers (1988), TMDB+IMDb+Cinemeta+Wikipedia",
+  "tmdb": 11357,
+  "kind": "movie"
+ },
+ "Hurricane Season": {
+  "type": "movie",
+  "year": "2009",
+  "_note": "poster research 2 (2026-12-13): Hurricane Season (2009), OMDb+Cinemeta+IMDb+Wikipedia",
+  "tmdb": 32007,
+  "kind": "movie"
+ },
+ "Seizure": {
+  "type": "movie",
+  "year": "2016",
+  "_note": "poster research 2 (2026-12-13): Seizure (2016), OMDb+Cinemeta+IMDb+TMDB",
+  "tmdb": 455188,
+  "kind": "movie"
+ },
+ "Young Frankenstein: It's Alive! Creating a Monster Classic": {
+  "type": "movie",
+  "year": "2008",
+  "_note": "poster research 2 (2026-12-13): Young Frankenstein: It's Alive! Creating a Monster Classic (2008), TMDB+IMDb",
+  "tmdb": 1704867,
+  "kind": "movie"
+ },
+ "Urojahaj AKA The Flight": {
+  "type": "movie",
+  "year": "2020",
+  "_note": "poster research 2 (2026-12-13): The Flight (2020), Cinemeta+IMDb+TMDB",
+  "tmdb": 559688,
+  "kind": "movie"
+ },
+ "Hai kak Chhit ho": {
+  "type": "movie",
+  "year": "2008",
+  "_note": "poster research 2 (2026-12-13): Cape No. 7 (2008), TMDB+Cinemeta+IMDb+Wikipedia",
+  "tmdb": 19939,
+  "kind": "movie"
+ },
+ "Karimi Gordunuz Mu": {
+  "type": "movie",
+  "year": "2018",
+  "_note": "poster research 2 (2026-12-13): Did You See My Wife? (2018), TMDB+Cinemeta+IMDb",
+  "tmdb": 1138196,
+  "kind": "movie"
+ },
+ "mortal kombat rebirth": {
+  "type": "movie",
+  "year": "2010",
+  "_note": "poster research 2 (2026-12-13): Mortal Kombat: Rebirth (2010), IMDb+TMDB",
+  "tmdb": 1799484,
+  "kind": "movie"
+ },
+ "son of blackbeard": {
+  "type": "movie",
+  "year": "2019",
+  "_note": "poster research 2 (2026-12-13): Son of Blackbeard (2019), TMDB+IMDb",
+  "tmdb": 747733,
+  "kind": "movie"
+ },
+ "sorcerer heavenly master dark hades": {
+  "type": "movie",
+  "year": "2025",
+  "_note": "poster research 2 (2026-12-13): Sorcerer Heavenly Master · Dark Hades (2025), TMDB+Cinemeta+IMDb",
+  "tmdb": 1673401,
+  "kind": "movie"
+ },
+ "Tebessum": {
+  "type": "movie",
+  "year": "2022",
+  "_note": "poster research 2 (2026-12-13): Smile (2022), Cinemeta+IMDb+TMDB",
+  "tmdb": 1038522,
+  "kind": "movie"
+ },
+ "Mawali Rajkumar aka Samba": {
+  "type": "movie",
+  "year": "2004",
+  "_note": "poster research 2 (2026-12-13): Samba (2004), TMDB+Cinemeta+Wikipedia",
+  "tmdb": 80391,
+  "kind": "movie"
+ },
+ "The Real Don Returns aka RajadhiRaja": {
+  "type": "movie",
+  "year": "2014",
+  "_note": "poster research 2 (2026-12-13): King of Kings (2014), TMDB+Cinemeta+IMDb+Wikidata+Wikipedia",
+  "tmdb": 278403,
+  "kind": "movie"
+ },
+ "Second Chance TV Series": {
+  "type": "series",
+  "year": "2016",
+  "_note": "poster research 2 (2026-12-13): Second Chance (2016), TMDB+Cinemeta+IMDb+Wikipedia",
+  "tmdb": 64434,
+  "kind": "tv"
+ }
+}

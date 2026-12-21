@@ -1,0 +1,4166 @@
+[
+ {
+  "row": 2,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: 熊出没·狂野大陆 2021; 熊出没 2012; Boonie Bears 2011",
+  "sources": []
+ },
+ {
+  "row": 3,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 4,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 5,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 6,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 7,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 8,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 9,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 10,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 11,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 12,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Year 2015 instead of 2014; found in Cinemeta + IMDb.",
+  "sources": [
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt6543086",
+  "poster": "https://images.metahub.space/poster/small/tt6543086/img",
+  "title": "Mighty Raju",
+  "year": 2015,
+  "imdbUrl": "https://www.imdb.com/title/tt6543086/",
+  "posterOk": false
+ },
+ {
+  "row": 13,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Other type (series); found in TMDB + IMDb.",
+  "sources": [
+   "TMDB",
+   "IMDb"
+  ],
+  "kind": "tv",
+  "tmdb": 207567,
+  "imdb": "tt21970564",
+  "poster": "https://image.tmdb.org/t/p/w500/aGH8biv7gRGeLyxg5Sn4WPcskxV.jpg",
+  "title": "Pokémon: The Arceus Chronicles",
+  "year": 2022,
+  "original": "ポケットモンスター 神とよばれし アルセウス",
+  "countries": "Japan, JP",
+  "homepage": "https://www.amazon.co.jp/dp/B09Q8FYXRB",
+  "tmdbUrl": "https://www.themoviedb.org/tv/207567",
+  "imdbUrl": "https://www.imdb.com/title/tt21970564/",
+  "posterOk": true
+ },
+ {
+  "row": 14,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 15,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 16,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 17,
+  "status": "PARTIALLY VERIFIED",
+  "note": "No year in the file; found in OMDb + Cinemeta + IMDb.",
+  "sources": [
+   "OMDb",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt13282004",
+  "poster": "https://m.media-amazon.com/images/M/MV5BYjllYzc3ZjYtYTNkZC00ZWU4LWJhMTktZGZkMmFiZDEwOGI2XkEyXkFqcGc@._V1_QL75_UY562_CR307,0,380,562_.jpg",
+  "title": "141",
+  "year": 2015,
+  "imdbUrl": "https://www.imdb.com/title/tt13282004/",
+  "posterOk": true
+ },
+ {
+  "row": 18,
+  "status": "PARTIALLY VERIFIED",
+  "note": "No year in the file; found in OMDb.",
+  "sources": [
+   "OMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt9804718",
+  "poster": "https://m.media-amazon.com/images/M/MV5BNjZkMDZhM2EtOGY5ZS00N2ZiLTlhNzEtZjM3Mjg2NzIzMjExXkEyXkFqcGc@._V1_SX300.jpg",
+  "title": "158",
+  "year": 2019,
+  "imdbUrl": "https://www.imdb.com/title/tt9804718/",
+  "posterOk": true
+ },
+ {
+  "row": 19,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 20,
+  "status": "PARTIALLY VERIFIED",
+  "note": "No year in the file; found in OMDb + IMDb.",
+  "sources": [
+   "OMDb",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt16570790",
+  "poster": "https://m.media-amazon.com/images/M/MV5BMTNmYzdkOGEtZmZmMy00ODIwLWJkMmQtMDA4YWUzODk3NThiXkEyXkFqcGc@._V1_SX300.jpg",
+  "title": "170",
+  "year": 2022,
+  "imdbUrl": "https://www.imdb.com/title/tt16570790/",
+  "posterOk": true
+ },
+ {
+  "row": 21,
+  "status": "PARTIALLY VERIFIED",
+  "note": "No year in the file; found in TMDB.",
+  "sources": [
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 209749,
+  "imdb": "tt0482879",
+  "poster": "https://image.tmdb.org/t/p/w500/guUZZjGZdexbxhyTQ3qqIpz3h54.jpg",
+  "title": "66",
+  "year": 1966,
+  "original": "66",
+  "countries": "United States, US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/209749",
+  "imdbUrl": "https://www.imdb.com/title/tt0482879/",
+  "posterOk": true
+ },
+ {
+  "row": 22,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 23,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 24,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 25,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 26,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 27,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Bard of Blood 2019; Bard of Blood 2019",
+  "sources": []
+ },
+ {
+  "row": 28,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 29,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 30,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 31,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 32,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 33,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 34,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 35,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 36,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: धारावी बैंक 2022; Dharavi Bank 2022",
+  "sources": []
+ },
+ {
+  "row": 37,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 38,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + OMDb + Cinemeta + IMDb.",
+  "sources": [
+   "TMDB",
+   "OMDb",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 545754,
+  "imdb": "tt1907660",
+  "poster": "https://images.metahub.space/poster/small/tt1907660/img",
+  "title": "Ek Din... Achanak",
+  "year": 2011,
+  "original": "Ek Din... Achanak",
+  "countries": "US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/545754",
+  "imdbUrl": "https://www.imdb.com/title/tt1907660/",
+  "posterOk": true
+ },
+ {
+  "row": 39,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 40,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 41,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 42,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 43,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 45,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 46,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 47,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: गंदी बात 2018; Gandii Baat 2018",
+  "sources": []
+ },
+ {
+  "row": 48,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 49,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 50,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 51,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + OMDb + Cinemeta + IMDb + Wikidata.",
+  "sources": [
+   "TMDB",
+   "OMDb",
+   "Cinemeta",
+   "IMDb",
+   "Wikidata"
+  ],
+  "kind": "movie",
+  "tmdb": 21906,
+  "imdb": "tt0119239",
+  "poster": "https://image.tmdb.org/t/p/w500/tMEDfqBRQTbRHMcnH7pMkQaSbPI.jpg",
+  "title": "Gupt: The Hidden Truth",
+  "year": 1997,
+  "original": "Gupt: The Hidden Truth",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/21906",
+  "imdbUrl": "https://www.imdb.com/title/tt0119239/",
+  "posterOk": true
+ },
+ {
+  "row": 52,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 53,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 54,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 55,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 56,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by OMDb + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "OMDb",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt3813084",
+  "poster": "https://images.metahub.space/poster/small/tt3813084/img",
+  "title": "Jalta Badan",
+  "year": 2001,
+  "imdbUrl": "https://www.imdb.com/title/tt3813084/",
+  "posterOk": false
+ },
+ {
+  "row": 57,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 58,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 59,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 60,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + OMDb + Cinemeta + IMDb + Wikidata + Wikipedia.",
+  "sources": [
+   "TMDB",
+   "OMDb",
+   "Cinemeta",
+   "IMDb",
+   "Wikidata",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": 97449,
+  "imdb": "tt0116763",
+  "poster": "https://image.tmdb.org/t/p/w500/lhOkmrXgbk3U8vZkd5bkynmvdyT.jpg",
+  "title": "Khamoshi: The Musical",
+  "year": 1996,
+  "original": "Khamoshi: The Musical",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/97449",
+  "imdbUrl": "https://www.imdb.com/title/tt0116763/",
+  "posterOk": true
+ },
+ {
+  "row": 61,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 62,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type, but found in one source only (OMDb).",
+  "sources": [
+   "OMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt24082668",
+  "poster": "https://m.media-amazon.com/images/M/MV5BNDc2MTMxZjItODczMi00YTdkLTg0ZDktNWUwMDRlNDQzMTdiXkEyXkFqcGdeQXVyMTU2MzI4MDQ0._V1_SX300.jpg",
+  "title": "Love In",
+  "year": 2023,
+  "imdbUrl": "https://www.imdb.com/title/tt24082668/",
+  "posterOk": false
+ },
+ {
+  "row": 63,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 64,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 65,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Mangal Pandey 1983; Mangal Pandey 2005; Mangal Pandey 1983",
+  "sources": []
+ },
+ {
+  "row": 66,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 67,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 68,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 69,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 70,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 71,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 72,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Pandeyji Zara Sambhalke 2021; Pandeyji Zara Sambhalke 2021",
+  "sources": []
+ },
+ {
+  "row": 73,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 74,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 75,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 76,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 77,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Ragini MMS Returns 2017; Ragini MMS 2011; Ragini MMS 2011; Ragini MMS Returns 2017",
+  "sources": []
+ },
+ {
+  "row": 78,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Ragini MMS Returns 2017; Ragini MMS 2011; Ragini MMS Returns 2017; Ragini MMS 2011",
+  "sources": []
+ },
+ {
+  "row": 79,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 80,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 81,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 82,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 83,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 84,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 85,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 86,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: 참교육 2026; Teach You a Lesson 2026",
+  "sources": []
+ },
+ {
+  "row": 87,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by OMDb + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "OMDb",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt1915603",
+  "poster": "https://images.metahub.space/poster/small/tt1915603/img",
+  "title": "Tequila Nights",
+  "year": 2010,
+  "imdbUrl": "https://www.imdb.com/title/tt1915603/",
+  "posterOk": false
+ },
+ {
+  "row": 89,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by OMDb + Cinemeta + TMDB.",
+  "sources": [
+   "OMDb",
+   "Cinemeta",
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 372689,
+  "imdb": "tt4818930",
+  "poster": "https://image.tmdb.org/t/p/w500/fBU3XDSfTkyRh8b3P815wEh9Om.jpg",
+  "title": "Waiting",
+  "year": 2015,
+  "original": "Waiting",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/372689",
+  "imdbUrl": "https://www.imdb.com/title/tt4818930/",
+  "posterOk": true
+ },
+ {
+  "row": 90,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 91,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 92,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 93,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 94,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 95,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by OMDb + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "OMDb",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt2380054",
+  "poster": "https://images.metahub.space/poster/small/tt2380054/img",
+  "title": "Zaroorat",
+  "year": 2001,
+  "imdbUrl": "https://www.imdb.com/title/tt2380054/",
+  "posterOk": false
+ },
+ {
+  "row": 96,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 97,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 100,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + IMDb + Cinemeta + Wikipedia.",
+  "sources": [
+   "TMDB",
+   "IMDb",
+   "Cinemeta",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": 11357,
+  "imdb": "tt0095271",
+  "poster": "https://image.tmdb.org/t/p/w500/eFSOkXF9n9hsfGv45MDsPixiOyx.jpg",
+  "title": "Halloween 4: The Return of Michael Myers",
+  "year": 1988,
+  "original": "Halloween 4: The Return of Michael Myers",
+  "countries": "United States, US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/11357",
+  "imdbUrl": "https://www.imdb.com/title/tt0095271/",
+  "posterOk": true
+ },
+ {
+  "row": 102,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 103,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 104,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 105,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 107,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 108,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 109,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 112,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 113,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 114,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 115,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 117,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 118,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 119,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 120,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 121,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Anne Frank: The Whole Story 2001; Anne Frank: The Whole Story 2001",
+  "sources": []
+ },
+ {
+  "row": 122,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 123,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 124,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 125,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 126,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 127,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 128,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt9695696",
+  "poster": "https://images.metahub.space/poster/small/tt9695696/img",
+  "title": "Britain's Favourite Sweets",
+  "year": 2019,
+  "imdbUrl": "https://www.imdb.com/title/tt9695696/",
+  "posterOk": false
+ },
+ {
+  "row": 129,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 130,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 131,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 132,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 133,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 134,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 135,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 136,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 137,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 138,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 139,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 140,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 141,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 142,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 143,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 144,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 146,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 147,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 148,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 149,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 150,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 151,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 152,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 153,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 155,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 156,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 157,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Die Hard 2 1990; Крепкий орешек 1996; Die Hard 2 1990; Die Hard 2: Die Harder 1992",
+  "sources": []
+ },
+ {
+  "row": 159,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 160,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Year 2013 instead of 2014; found in IMDb + Wikipedia.",
+  "sources": [
+   "IMDb",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": "126963",
+  "imdb": "tt2263944",
+  "poster": "https://image.tmdb.org/t/p/w500/nxZEdYcHMuD8SSuwusDnK9CD2H1.jpg",
+  "title": "Dragon Ball Z: Battle of Gods",
+  "year": 2013,
+  "original": "ドラゴンボールZ 神と神",
+  "countries": "Japan, JP",
+  "homepage": "http://www.dragonball2013.com/",
+  "tmdbUrl": "https://www.themoviedb.org/movie/126963",
+  "imdbUrl": "https://www.imdb.com/title/tt2263944/",
+  "posterOk": true
+ },
+ {
+  "row": 161,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 163,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 164,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 165,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 166,
+  "status": "PARTIALLY VERIFIED",
+  "note": "No year in the file; found in TMDB + Cinemeta + IMDb + Wikidata + Wikipedia.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb",
+   "Wikidata",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": 541671,
+  "imdb": "tt7181546",
+  "poster": "https://image.tmdb.org/t/p/w500/2VUmvqsHb6cEtdfscEA6fqqVzLg.jpg",
+  "title": "Ballerina",
+  "year": 2025,
+  "original": "Ballerina",
+  "countries": "United States, US",
+  "homepage": "https://johnwick.movie/film/ballerina",
+  "tmdbUrl": "https://www.themoviedb.org/movie/541671",
+  "imdbUrl": "https://www.imdb.com/title/tt7181546/",
+  "posterOk": true
+ },
+ {
+  "row": 167,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 168,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 169,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by OMDb + Cinemeta + IMDb + Wikipedia.",
+  "sources": [
+   "OMDb",
+   "Cinemeta",
+   "IMDb",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": "32007",
+  "imdb": "tt1172998",
+  "poster": "https://image.tmdb.org/t/p/w500/axzk9UTvnV68brpqmmVNp4z2kj5.jpg",
+  "title": "Hurricane Season",
+  "year": 2009,
+  "original": "Hurricane Season",
+  "countries": "United States, US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/32007",
+  "imdbUrl": "https://www.imdb.com/title/tt1172998/",
+  "posterOk": true
+ },
+ {
+  "row": 170,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 171,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 172,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Jeepers Creepers: Reborn 2022; Jeepers Creepers 2001; Jeepers Creepers 2020; Jeepers Creepers 1939",
+  "sources": []
+ },
+ {
+  "row": 173,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 174,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 177,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Kung Fu Panda: Secrets of the Masters 2011; Kung Fu Panda: Secrets of the Masters 2008; Kung Fu Panda 2008",
+  "sources": []
+ },
+ {
+  "row": 179,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 180,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 183,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 186,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 187,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 188,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 191,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 193,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by OMDb + Cinemeta + IMDb + TMDB.",
+  "sources": [
+   "OMDb",
+   "Cinemeta",
+   "IMDb",
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 455188,
+  "imdb": "tt5241534",
+  "poster": "https://image.tmdb.org/t/p/w500/w4zPnr9OfkHu2JAdyJitkVRPDcb.jpg",
+  "title": "Seizure",
+  "year": 2016,
+  "original": "Seizure",
+  "countries": "US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/455188",
+  "imdbUrl": "https://www.imdb.com/title/tt5241534/",
+  "posterOk": true
+ },
+ {
+  "row": 194,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 196,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 199,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 200,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 201,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 202,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Year 2018 instead of 2017; found in Cinemeta + IMDb + Wikidata.",
+  "sources": [
+   "Cinemeta",
+   "IMDb",
+   "Wikidata"
+  ],
+  "kind": "movie",
+  "tmdb": "467915",
+  "imdb": "tt6164762",
+  "poster": "https://image.tmdb.org/t/p/w500/xX43qZzsqqMZwzqwtUHX5P6PwZ4.jpg",
+  "title": "The Delinquent Season",
+  "year": 2018,
+  "original": "The Delinquent Season",
+  "countries": "Ireland, IE",
+  "homepage": "https://www.screenireland.ie/directory/view/8112/the-delinquent-season",
+  "tmdbUrl": "https://www.themoviedb.org/movie/467915",
+  "imdbUrl": "https://www.imdb.com/title/tt6164762/",
+  "posterOk": true
+ },
+ {
+  "row": 203,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type, but found in one source only (TMDB).",
+  "sources": [
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 642694,
+  "imdb": "tt6243370",
+  "poster": "https://image.tmdb.org/t/p/w500/awKGmNSanNgdo5ilAa34i4ymiVf.jpg",
+  "title": "The Demented",
+  "year": 2021,
+  "original": "The Demented",
+  "countries": "United States, US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/642694",
+  "imdbUrl": "https://www.imdb.com/title/tt6243370/",
+  "posterOk": true
+ },
+ {
+  "row": 204,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type, but found in one source only (OMDb).",
+  "sources": [
+   "OMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt21079502",
+  "poster": "https://m.media-amazon.com/images/M/MV5BODk5MTZiODUtMDgzMi00MWVlLWJhNzAtZDFjMDkwZWRmNjAwXkEyXkFqcGdeQXVyMzQxMDY2Mw@@._V1_SX300.jpg",
+  "title": "The Fear",
+  "year": 2022,
+  "imdbUrl": "https://www.imdb.com/title/tt21079502/",
+  "posterOk": false
+ },
+ {
+  "row": 205,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 206,
+  "status": "PARTIALLY VERIFIED",
+  "note": "No year in the file; found in TMDB + IMDb + Wikidata.",
+  "sources": [
+   "TMDB",
+   "IMDb",
+   "Wikidata"
+  ],
+  "kind": "tv",
+  "tmdb": 232133,
+  "imdb": "tt27327718",
+  "poster": "https://image.tmdb.org/t/p/w500/iHgipGH41inYtE3codIhJ2Rw5aR.jpg",
+  "title": "The Jengaburu Curse",
+  "year": 2023,
+  "original": "The Jengaburu Curse",
+  "countries": "India, IN",
+  "homepage": "https://www.sonyliv.com/shows/the-jengaburu-curse-1700001260",
+  "tmdbUrl": "https://www.themoviedb.org/tv/232133",
+  "imdbUrl": "https://www.imdb.com/title/tt27327718/",
+  "posterOk": true
+ },
+ {
+  "row": 207,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: The Lost Flowers of Alice Hart 2023; The Lost Flowers of Alice Hart 2023",
+  "sources": []
+ },
+ {
+  "row": 208,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type, but found in one source only (TMDB).",
+  "sources": [
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 506465,
+  "imdb": "tt7712872",
+  "poster": "https://image.tmdb.org/t/p/w500/tKKpbhq0AAMfyUTM0epPD1DyiTK.jpg",
+  "title": "The Lost",
+  "year": 2017,
+  "original": "The Lost",
+  "countries": "US",
+  "homepage": "https://www.thelost-film.com/",
+  "tmdbUrl": "https://www.themoviedb.org/movie/506465",
+  "imdbUrl": "https://www.imdb.com/title/tt7712872/",
+  "posterOk": true
+ },
+ {
+  "row": 209,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 210,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 212,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Other type (series); found in TMDB.",
+  "sources": [
+   "TMDB"
+  ],
+  "kind": "tv",
+  "tmdb": 37939,
+  "imdb": "tt1438437",
+  "poster": "https://image.tmdb.org/t/p/w500/ftBDlvKR52E5cMP3OLFE1f5Jk9r.jpg",
+  "title": "The Phantom",
+  "year": 2009,
+  "original": "The Phantom",
+  "countries": "Canada, CA",
+  "homepage": "http://www.syfy.com/phantom/",
+  "tmdbUrl": "https://www.themoviedb.org/tv/37939",
+  "imdbUrl": "https://www.imdb.com/title/tt1438437/",
+  "posterOk": true
+ },
+ {
+  "row": 213,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 214,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 215,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: The Star 2017; The Star 2017",
+  "sources": []
+ },
+ {
+  "row": 216,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 218,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 220,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + IMDb.",
+  "sources": [
+   "TMDB",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 1704867,
+  "imdb": "tt3834772",
+  "poster": "https://m.media-amazon.com/images/M/MV5BNjYwNWQ1MTktNjQ5MC00YTYyLTljZTQtZTU5MGQ0MWI4ZDJkXkEyXkFqcGc@._V1_.jpg",
+  "title": "Young Frankenstein: It's Alive! Creating a Monster Classic",
+  "year": 2008,
+  "original": "Young Frankenstein: It's Alive! Creating a Monster Classic",
+  "countries": "US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1704867",
+  "imdbUrl": "https://www.imdb.com/title/tt3834772/",
+  "posterOk": true
+ },
+ {
+  "row": 221,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 222,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 223,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 224,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 225,
+  "status": "PARTIALLY VERIFIED",
+  "note": "No year in the file; found in TMDB + Cinemeta + IMDb + Wikipedia.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": 946924,
+  "imdb": "tt5470672",
+  "poster": "https://image.tmdb.org/t/p/w500/cM6DsCYtJVzFz7FrOaIv6zVqorU.jpg",
+  "title": "8:08 Er Bongaon Local",
+  "year": 2012,
+  "original": "8:08 Er Bongaon Local",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/946924",
+  "imdbUrl": "https://www.imdb.com/title/tt5470672/",
+  "posterOk": true
+ },
+ {
+  "row": 226,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 227,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt34386260",
+  "poster": "https://images.metahub.space/poster/small/tt34386260/img",
+  "title": "Aalor Sathi",
+  "year": 2018,
+  "imdbUrl": "https://www.imdb.com/title/tt34386260/",
+  "posterOk": false
+ },
+ {
+  "row": 228,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 229,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 230,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 232,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 233,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 234,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 235,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 236,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 237,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type, but found in one source only (TMDB).",
+  "sources": [
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 580407,
+  "imdb": "tt1853619",
+  "poster": "https://image.tmdb.org/t/p/w500/fFRRlpqnYKtch1z72Yd45say5Rg.jpg",
+  "title": "Movie",
+  "year": 2011,
+  "original": "Movie",
+  "countries": "United States, US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/580407",
+  "imdbUrl": "https://www.imdb.com/title/tt1853619/",
+  "posterOk": true
+ },
+ {
+  "row": 238,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 239,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 240,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 241,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 242,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 243,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt14229468",
+  "poster": "https://images.metahub.space/poster/small/tt14229468/img",
+  "title": "Chaal - The Game Begins",
+  "year": 2012,
+  "imdbUrl": "https://www.imdb.com/title/tt14229468/",
+  "posterOk": false
+ },
+ {
+  "row": 244,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 245,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 246,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Year 2011 instead of 2010; found in Cinemeta + IMDb.",
+  "sources": [
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt30401057",
+  "poster": "https://images.metahub.space/poster/small/tt30401057/img",
+  "title": "Common Gender",
+  "year": 2011,
+  "imdbUrl": "https://www.imdb.com/title/tt30401057/",
+  "posterOk": false
+ },
+ {
+  "row": 247,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 248,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 249,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 250,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 251,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 252,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 253,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Other type (series); found in TMDB + IMDb.",
+  "sources": [
+   "TMDB",
+   "IMDb"
+  ],
+  "kind": "tv",
+  "tmdb": 84828,
+  "imdb": "tt7594580",
+  "poster": "https://image.tmdb.org/t/p/w500/mA1oL3wAuPl93hTmVOu58fELsyv.jpg",
+  "title": "Holy Faak",
+  "year": 2017,
+  "original": "হলি ফাঁক",
+  "countries": "India, IN",
+  "homepage": "https://www.hoichoi.tv/shows/watch-holy-faak-bengali-web-series-online",
+  "tmdbUrl": "https://www.themoviedb.org/tv/84828",
+  "imdbUrl": "https://www.imdb.com/title/tt7594580/",
+  "posterOk": true
+ },
+ {
+  "row": 254,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 255,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 256,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 257,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 258,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 259,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 260,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 261,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 262,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 263,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 264,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 266,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 267,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 268,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt14230644",
+  "poster": "https://images.metahub.space/poster/small/tt14230644/img",
+  "title": "Sector V",
+  "year": 2012,
+  "imdbUrl": "https://www.imdb.com/title/tt14230644/",
+  "posterOk": false
+ },
+ {
+  "row": 269,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 270,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 271,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 272,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 273,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 274,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 275,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 276,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 277,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 278,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + IMDb + TMDB.",
+  "sources": [
+   "Cinemeta",
+   "IMDb",
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 559688,
+  "imdb": "tt11369498",
+  "poster": "https://image.tmdb.org/t/p/w500/mW3Y5HZIrjA0QFEzqbTGIi2yCId.jpg",
+  "title": "The Flight",
+  "year": 2020,
+  "original": "উড়োজাহাজ",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/559688",
+  "imdbUrl": "https://www.imdb.com/title/tt11369498/",
+  "posterOk": true
+ },
+ {
+  "row": 279,
+  "status": "PARTIALLY VERIFIED",
+  "note": "No year in the file; found in TMDB.",
+  "sources": [
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 584586,
+  "imdb": "tt10341248",
+  "poster": "https://image.tmdb.org/t/p/w500/4Ufe3fAm3VMvNezlKZaCVEfOzbo.jpg",
+  "title": "0.0MHz",
+  "year": 2019,
+  "original": "0.0MHz",
+  "countries": "South Korea, KR",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/584586",
+  "imdbUrl": "https://www.imdb.com/title/tt10341248/",
+  "posterOk": true
+ },
+ {
+  "row": 281,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 282,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 283,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 286,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 287,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 288,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 290,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 291,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 292,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 293,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 294,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 295,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 296,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type, but found in one source only (TMDB).",
+  "sources": [
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 928350,
+  "imdb": "tt13588944",
+  "poster": "https://image.tmdb.org/t/p/w500/lDhJTlhRo3GcaKmR0aDAosVmNiH.jpg",
+  "title": "Love, Deutschmarks and Death",
+  "year": 2022,
+  "original": "Aşk, Mark ve Ölüm – Liebe, D-Mark und Tod",
+  "countries": "Germany, DE",
+  "homepage": "https://www.askmarkveolum.de/en/main/",
+  "tmdbUrl": "https://www.themoviedb.org/movie/928350",
+  "imdbUrl": "https://www.imdb.com/title/tt13588944/",
+  "posterOk": true
+ },
+ {
+  "row": 297,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 506026,
+  "imdb": "tt30443381",
+  "poster": "https://images.metahub.space/poster/small/tt30443381/img",
+  "title": "Ayyo Rama",
+  "year": 2015,
+  "original": "Ayyo Rama",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/506026",
+  "imdbUrl": "https://www.imdb.com/title/tt30443381/",
+  "posterOk": false
+ },
+ {
+  "row": 298,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 300,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 302,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 663742,
+  "imdb": "tt11428524",
+  "poster": "https://images.metahub.space/poster/small/tt11428524/img",
+  "title": "Biyallish",
+  "year": 1951,
+  "original": "বিয়াল্লিশ",
+  "countries": "India, BD",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/663742",
+  "imdbUrl": "https://www.imdb.com/title/tt11428524/",
+  "posterOk": false
+ },
+ {
+  "row": 303,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Other type (series); found in TMDB + IMDb + Wikidata.",
+  "sources": [
+   "TMDB",
+   "IMDb",
+   "Wikidata"
+  ],
+  "kind": "tv",
+  "tmdb": 73223,
+  "imdb": "tt7441658",
+  "poster": "https://image.tmdb.org/t/p/w500/uZUtoVChBGhNj9OfrM2LYpwBm8E.jpg",
+  "title": "Black Clover",
+  "year": 2017,
+  "original": "ブラッククローバー",
+  "countries": "Japan, JP",
+  "homepage": "http://bclover.jp",
+  "tmdbUrl": "https://www.themoviedb.org/tv/73223",
+  "imdbUrl": "https://www.imdb.com/title/tt7441658/",
+  "posterOk": true
+ },
+ {
+  "row": 306,
+  "status": "AMBIGUOUS",
+  "note": "Several one-source matches: Border 2014 [TMDB]; საზღვარი 2014 [TMDB]",
+  "sources": []
+ },
+ {
+  "row": 307,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 308,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 82895,
+  "imdb": "tt8706738",
+  "poster": "https://images.metahub.space/poster/small/tt8706738/img",
+  "title": "Chattam",
+  "year": 2011,
+  "original": "చట్టం",
+  "countries": "IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/82895",
+  "imdbUrl": "https://www.imdb.com/title/tt8706738/",
+  "posterOk": false
+ },
+ {
+  "row": 309,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 310,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 312,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 314,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 316,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 317,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 322,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 323,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 264055,
+  "imdb": "tt3686168",
+  "poster": "https://images.metahub.space/poster/small/tt3686168/img",
+  "title": "Ennamo Nadakkudhu",
+  "year": 2014,
+  "original": "என்னமோ நடக்குது",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/264055",
+  "imdbUrl": "https://www.imdb.com/title/tt3686168/",
+  "posterOk": false
+ },
+ {
+  "row": 325,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 326,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 330,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 331,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 401514,
+  "imdb": "tt37748986",
+  "poster": "https://images.metahub.space/poster/small/tt37748986/img",
+  "title": "For Queen and Country: The Falkland Islands Defence Force",
+  "year": 2014,
+  "original": "For Queen and Country: The Falkland Islands Defence Force",
+  "countries": "Falkland Islands, FK",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/401514",
+  "imdbUrl": "https://www.imdb.com/title/tt37748986/",
+  "posterOk": false
+ },
+ {
+  "row": 332,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 446321,
+  "imdb": "tt1027813",
+  "poster": "https://images.metahub.space/poster/small/tt1027813/img",
+  "title": "Free Entry",
+  "year": 2006,
+  "original": "Free Entry",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/446321",
+  "imdbUrl": "https://www.imdb.com/title/tt1027813/",
+  "posterOk": false
+ },
+ {
+  "row": 333,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 337,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 338,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb + Wikipedia.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": 19939,
+  "imdb": "tt1267160",
+  "poster": "https://image.tmdb.org/t/p/w500/2c2rxpssIsnp2wNYubchdBQzv2L.jpg",
+  "title": "Cape No. 7",
+  "year": 2008,
+  "original": "海角七號",
+  "countries": "Taiwan, TW",
+  "homepage": "http://blog.pixnet.net/cape7",
+  "tmdbUrl": "https://www.themoviedb.org/movie/19939",
+  "imdbUrl": "https://www.imdb.com/title/tt1267160/",
+  "posterOk": true
+ },
+ {
+  "row": 340,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Heartbeats 2017; Les amours imaginaires 2010; ฮาร์ทบีท เสี่ยงนัก...รักมั้ยลุง 2019; Heartbeats 2021",
+  "sources": []
+ },
+ {
+  "row": 342,
+  "status": "PARTIALLY VERIFIED",
+  "note": "No year in the file; found in TMDB.",
+  "sources": [
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 663105,
+  "imdb": "tt10731362",
+  "poster": "https://image.tmdb.org/t/p/w500/ePBDOSLQ26voWspjWoDn1GuhiU8.jpg",
+  "title": "His",
+  "year": 2020,
+  "original": "his",
+  "countries": "Japan, JP",
+  "homepage": "https://phantom-film.com/his-movie/",
+  "tmdbUrl": "https://www.themoviedb.org/movie/663105",
+  "imdbUrl": "https://www.imdb.com/title/tt10731362/",
+  "posterOk": true
+ },
+ {
+  "row": 345,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 346,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 347,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 348,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 351,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 352,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 355,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + TMDB.",
+  "sources": [
+   "Cinemeta",
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 851977,
+  "imdb": "tt15072612",
+  "poster": "https://image.tmdb.org/t/p/w500/4nnvERfV7YOiHQ3Ua8cw6bHsD9d.jpg",
+  "title": "Journey to the West",
+  "year": 2021,
+  "original": "宇宙探索编辑部",
+  "countries": "China, CN",
+  "homepage": "https://www.midnightblurfilms.com/journeytothewest",
+  "tmdbUrl": "https://www.themoviedb.org/movie/851977",
+  "imdbUrl": "https://www.imdb.com/title/tt15072612/",
+  "posterOk": true
+ },
+ {
+  "row": 357,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 1138196,
+  "imdb": "tt8183556",
+  "poster": "https://image.tmdb.org/t/p/w500/pBgvF8oTDeqcLf8D1g4xRu8nu3O.jpg",
+  "title": "Did You See My Wife?",
+  "year": 2018,
+  "original": "Karımı Gördünüz Mü?",
+  "countries": "Turkey, TR",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1138196",
+  "imdbUrl": "https://www.imdb.com/title/tt8183556/",
+  "posterOk": true
+ },
+ {
+  "row": 358,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb + Wikidata + Wikipedia. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb",
+   "Wikidata",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": 255058,
+  "imdb": "tt1534092",
+  "poster": "https://images.metahub.space/poster/small/tt1534092/img",
+  "title": "Kasko",
+  "year": 2009,
+  "original": "Kasko",
+  "countries": "IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/255058",
+  "imdbUrl": "https://www.imdb.com/title/tt1534092/",
+  "posterOk": false
+ },
+ {
+  "row": 359,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 360,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 361,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 366,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 367,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 368,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: 7. Koğuştaki Mucize 2019; 7번방의 선물 2013; Miracle in Cell No. 7 2019; Miracle in Cell No. 7 2022",
+  "sources": []
+ },
+ {
+  "row": 369,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 370,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 297836,
+  "imdb": "tt0411670",
+  "poster": "https://images.metahub.space/poster/small/tt0411670/img",
+  "title": "Mixing Karma",
+  "year": 2009,
+  "original": "Mixing Karma",
+  "countries": "United States, US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/297836",
+  "imdbUrl": "https://www.imdb.com/title/tt0411670/",
+  "posterOk": false
+ },
+ {
+  "row": 371,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by IMDb + TMDB.",
+  "sources": [
+   "IMDb",
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 1799484,
+  "imdb": "tt1672087",
+  "poster": "https://m.media-amazon.com/images/M/MV5BZTYyYWE3YjgtMzAxNS00YmIzLWE0YzQtNTc1NTRmMWUyOGIxXkEyXkFqcGc@._V1_.jpg",
+  "title": "Mortal Kombat: Rebirth",
+  "year": 2010,
+  "original": "Mortal Kombat: Rebirth",
+  "countries": "MX",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1799484",
+  "imdbUrl": "https://www.imdb.com/title/tt1672087/",
+  "posterOk": true
+ },
+ {
+  "row": 372,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 373,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 374,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 375,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 376,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb + Wikipedia. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": 318848,
+  "imdb": "tt4107858",
+  "poster": "https://images.metahub.space/poster/small/tt4107858/img",
+  "title": "MSG: The Messenger of God",
+  "year": 2015,
+  "original": "MSG: The Messenger of God",
+  "countries": "IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/318848",
+  "imdbUrl": "https://www.imdb.com/title/tt4107858/",
+  "posterOk": false
+ },
+ {
+  "row": 379,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 380,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 596244,
+  "imdb": "tt9343936",
+  "poster": "https://images.metahub.space/poster/small/tt9343936/img",
+  "title": "My Dear Marthandam",
+  "year": 2018,
+  "original": "My Dear Marthandam",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/596244",
+  "imdbUrl": "https://www.imdb.com/title/tt9343936/",
+  "posterOk": false
+ },
+ {
+  "row": 383,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 384,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 385,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 78505,
+  "imdb": "tt1742100",
+  "poster": "https://images.metahub.space/poster/small/tt1742100/img",
+  "title": "Ogo Bodhu Sundari",
+  "year": 2010,
+  "original": "Ogo Bodhu Sundari",
+  "countries": "India, US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/78505",
+  "imdbUrl": "https://www.imdb.com/title/tt1742100/",
+  "posterOk": false
+ },
+ {
+  "row": 387,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 390,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 391,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb + Wikidata. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb",
+   "Wikidata"
+  ],
+  "kind": "movie",
+  "tmdb": 452755,
+  "imdb": "tt3119292",
+  "poster": "https://images.metahub.space/poster/small/tt3119292/img",
+  "title": "Punjab Bolda",
+  "year": 2013,
+  "original": "Punjab Bolda",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/452755",
+  "imdbUrl": "https://www.imdb.com/title/tt3119292/",
+  "posterOk": false
+ },
+ {
+  "row": 393,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 394,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 399,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 400,
+  "status": "PARTIALLY VERIFIED",
+  "note": "No year in the file; found in TMDB + Cinemeta + IMDb + Wikipedia.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": 575718,
+  "imdb": "tt11566164",
+  "poster": "https://image.tmdb.org/t/p/w500/sN7qH8ynEmcodtgPBwKyd2VbFr6.jpg",
+  "title": "Secret Zoo",
+  "year": 2020,
+  "original": "해치지않아",
+  "countries": "South Korea, KR",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/575718",
+  "imdbUrl": "https://www.imdb.com/title/tt11566164/",
+  "posterOk": true
+ },
+ {
+  "row": 402,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 403,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 404,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 406,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + IMDb.",
+  "sources": [
+   "TMDB",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 747733,
+  "imdb": "tt8338638",
+  "poster": "https://m.media-amazon.com/images/M/MV5BMmQ4OWEzZGItZTAwNC00Y2E3LWE5OGMtOWY4NzZlYzQ3NWIxXkEyXkFqcGc@._V1_.jpg",
+  "title": "Son of Blackbeard",
+  "year": 2019,
+  "original": "Son of Blackbeard",
+  "countries": "US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/747733",
+  "imdbUrl": "https://www.imdb.com/title/tt8338638/",
+  "posterOk": true
+ },
+ {
+  "row": 407,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 1673401,
+  "imdb": "tt35786199",
+  "poster": "https://images.metahub.space/poster/small/tt35786199/img",
+  "title": "Sorcerer Heavenly Master · Dark Hades",
+  "year": 2025,
+  "original": "Sorcerer Heavenly Master · Dark Hades",
+  "countries": "CN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1673401",
+  "imdbUrl": "https://www.imdb.com/title/tt35786199/",
+  "posterOk": true
+ },
+ {
+  "row": 408,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: 강철비 2: 정상회담 2020; 강철비 2017",
+  "sources": []
+ },
+ {
+  "row": 410,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 413,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: 斗战胜佛之大圣之泪 2020; Tears of No Regret 2020",
+  "sources": []
+ },
+ {
+  "row": 414,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + IMDb + TMDB.",
+  "sources": [
+   "Cinemeta",
+   "IMDb",
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 1038522,
+  "imdb": "tt22982202",
+  "poster": "https://image.tmdb.org/t/p/w500/9o5LSeAqfuj5aL0eHENiWzNh06q.jpg",
+  "title": "Smile",
+  "year": 2022,
+  "original": "Tebessüm",
+  "countries": "Turkey, TR",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1038522",
+  "imdbUrl": "https://www.imdb.com/title/tt22982202/",
+  "posterOk": true
+ },
+ {
+  "row": 415,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 417,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 922104,
+  "imdb": "tt3527144",
+  "poster": "https://images.metahub.space/poster/small/tt3527144/img",
+  "title": "The Dirty Relation",
+  "year": 2013,
+  "original": "The Dirty Relation",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/922104",
+  "imdbUrl": "https://www.imdb.com/title/tt3527144/",
+  "posterOk": false
+ },
+ {
+  "row": 418,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: 신의 한 수: 귀수편 2019; 신의 한 수 2014",
+  "sources": []
+ },
+ {
+  "row": 419,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 420,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + IMDb + TMDB. Poster address did not open as an image.",
+  "sources": [
+   "Cinemeta",
+   "IMDb",
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 1198621,
+  "imdb": "tt27788655",
+  "poster": "https://images.metahub.space/poster/small/tt27788655/img",
+  "title": "The Gangsters",
+  "year": 2019,
+  "original": "The Gangsters",
+  "countries": "US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1198621",
+  "imdbUrl": "https://www.imdb.com/title/tt27788655/",
+  "posterOk": false
+ },
+ {
+  "row": 421,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 422,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: A Király 2022; Il Re 2022",
+  "sources": []
+ },
+ {
+  "row": 424,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 425,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 332767,
+  "imdb": "tt4432798",
+  "poster": "https://images.metahub.space/poster/small/tt4432798/img",
+  "title": "The Walkers Among Us",
+  "year": 2015,
+  "original": "The Walkers Among Us",
+  "countries": "US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/332767",
+  "imdbUrl": "https://www.imdb.com/title/tt4432798/",
+  "posterOk": false
+ },
+ {
+  "row": 426,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 330411,
+  "imdb": "tt6821528",
+  "poster": "https://images.metahub.space/poster/small/tt6821528/img",
+  "title": "Thoppi",
+  "year": 2015,
+  "original": "Thoppi",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/330411",
+  "imdbUrl": "https://www.imdb.com/title/tt6821528/",
+  "posterOk": false
+ },
+ {
+  "row": 427,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 433,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 434,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 329142,
+  "imdb": "tt4516628",
+  "poster": "https://images.metahub.space/poster/small/tt4516628/img",
+  "title": "Vajram",
+  "year": 2015,
+  "original": "Vajram",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/329142",
+  "imdbUrl": "https://www.imdb.com/title/tt4516628/",
+  "posterOk": false
+ },
+ {
+  "row": 435,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 437,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 439,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 447,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 450,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 452,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 454,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 455,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 456,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 457,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 458,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 459,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 460,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 461,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 462,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 463,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 465,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 1403357,
+  "imdb": "tt24803454",
+  "poster": "https://images.metahub.space/poster/small/tt24803454/img",
+  "title": "Antha Naal",
+  "year": 2024,
+  "original": "Antha Naal",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1403357",
+  "imdbUrl": "https://www.imdb.com/title/tt24803454/",
+  "posterOk": false
+ },
+ {
+  "row": 466,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 467,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 468,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Year 2013 instead of 2014; found in Cinemeta + IMDb.",
+  "sources": [
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt13323480",
+  "poster": "https://images.metahub.space/poster/small/tt13323480/img",
+  "title": "Apple Penne",
+  "year": 2013,
+  "imdbUrl": "https://www.imdb.com/title/tt13323480/",
+  "posterOk": false
+ },
+ {
+  "row": 469,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + IMDb + TMDB. Poster address did not open as an image.",
+  "sources": [
+   "Cinemeta",
+   "IMDb",
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 1667865,
+  "imdb": "tt22325714",
+  "poster": "https://images.metahub.space/poster/small/tt22325714/img",
+  "title": "Arjuna Sanyasi",
+  "year": 2022,
+  "original": "Arjuna Sanyasi",
+  "countries": "IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1667865",
+  "imdbUrl": "https://www.imdb.com/title/tt22325714/",
+  "posterOk": false
+ },
+ {
+  "row": 470,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 471,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 472,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 473,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 474,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 475,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 476,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 477,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 478,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 479,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Year 2004 instead of 2005; found in Cinemeta + IMDb.",
+  "sources": [
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt4954480",
+  "poster": "https://images.metahub.space/poster/small/tt4954480/img",
+  "title": "Commando the Force",
+  "year": 2004,
+  "imdbUrl": "https://www.imdb.com/title/tt4954480/",
+  "posterOk": false
+ },
+ {
+  "row": 480,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 481,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 482,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 483,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 485,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 486,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 487,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 488,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 489,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 490,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 491,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 494,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 497,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 498,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 499,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 501,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 505,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 506,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 507,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + IMDb + TMDB. Poster address did not open as an image.",
+  "sources": [
+   "Cinemeta",
+   "IMDb",
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 1193810,
+  "imdb": "tt15392660",
+  "poster": "https://images.metahub.space/poster/small/tt15392660/img",
+  "title": "Kaddha Chitra",
+  "year": 2023,
+  "original": "Kaddha Chitra",
+  "countries": "IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1193810",
+  "imdbUrl": "https://www.imdb.com/title/tt15392660/",
+  "posterOk": false
+ },
+ {
+  "row": 508,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 509,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 511,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 512,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 513,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 514,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 515,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 518,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 523,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 524,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + Wikipedia.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": 80391,
+  "imdb": "tt0417106",
+  "poster": "https://image.tmdb.org/t/p/w500/l2nqtcrjgZTCXipNV6KVWgRsyyH.jpg",
+  "title": "Samba",
+  "year": 2004,
+  "original": "సాంబ",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/80391",
+  "imdbUrl": "https://www.imdb.com/title/tt0417106/",
+  "posterOk": true
+ },
+ {
+  "row": 525,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 530,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 532,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 533,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 535,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 536,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 537,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + IMDb + TMDB. Poster address did not open as an image.",
+  "sources": [
+   "Cinemeta",
+   "IMDb",
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 1298447,
+  "imdb": "tt15198772",
+  "poster": "https://images.metahub.space/poster/small/tt15198772/img",
+  "title": "Parimala D'Souza",
+  "year": 2023,
+  "original": "Parimala D'Souza",
+  "countries": "US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1298447",
+  "imdbUrl": "https://www.imdb.com/title/tt15198772/",
+  "posterOk": false
+ },
+ {
+  "row": 538,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 540,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 543,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 544,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 545,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 546,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 547,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 548,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 549,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 550,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 551,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 552,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 553,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 555,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 556,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta.",
+  "sources": [
+   "TMDB",
+   "Cinemeta"
+  ],
+  "kind": "movie",
+  "tmdb": 1669290,
+  "imdb": "tt39313274",
+  "poster": "https://image.tmdb.org/t/p/w500/fQGZgfMgSc2x2h2sKlh5KEPQh7b.jpg",
+  "title": "Son Of",
+  "year": 2026,
+  "original": "సన్ ఆఫ్",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1669290",
+  "imdbUrl": "https://www.imdb.com/title/tt39313274/",
+  "posterOk": true
+ },
+ {
+  "row": 557,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 558,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 560,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 561,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 562,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 564,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: The Bull Of Dalal Street 2020; Бык 2019; The Bull 0; The Bull of Dalal Street 2020",
+  "sources": []
+ },
+ {
+  "row": 565,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 566,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb + Wikidata + Wikipedia.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb",
+   "Wikidata",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": 278403,
+  "imdb": "tt3982462",
+  "poster": "https://image.tmdb.org/t/p/w500/yQbZ2sgm18Zc2RUu3Tln4iteELx.jpg",
+  "title": "King of Kings",
+  "year": 2014,
+  "original": "രാജാധിരാജാ",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/278403",
+  "imdbUrl": "https://www.imdb.com/title/tt3982462/",
+  "posterOk": true
+ },
+ {
+  "row": 572,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 573,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 574,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Year 2011 instead of 2010; found in Cinemeta + IMDb + Wikipedia.",
+  "sources": [
+   "Cinemeta",
+   "IMDb",
+   "Wikipedia"
+  ],
+  "kind": "movie",
+  "tmdb": "",
+  "imdb": "tt1773104",
+  "poster": "https://images.metahub.space/poster/small/tt1773104/img",
+  "title": "War on Terror",
+  "year": 2011,
+  "imdbUrl": "https://www.imdb.com/title/tt1773104/",
+  "posterOk": false
+ },
+ {
+  "row": 575,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 576,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 577,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 578,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 580,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze, MyAnimeList under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 581,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Year 2016 instead of 2017; found in Cinemeta.",
+  "sources": [
+   "Cinemeta"
+  ],
+  "kind": "tv",
+  "tmdb": "",
+  "imdb": "tt13540320",
+  "poster": "https://images.metahub.space/poster/small/tt13540320/img",
+  "title": "B.C. Baal",
+  "year": 2016,
+  "imdbUrl": "https://www.imdb.com/title/tt13540320/",
+  "posterOk": false
+ },
+ {
+  "row": 582,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Other type (movie); found in TMDB + IMDb.",
+  "sources": [
+   "TMDB",
+   "IMDb"
+  ],
+  "kind": "movie",
+  "tmdb": 1366304,
+  "imdb": "tt7999980",
+  "poster": "https://image.tmdb.org/t/p/w500/8oSFHq8XBLtTDOvZgR14D5wgGtQ.jpg",
+  "title": "Koli 2.0",
+  "year": 2018,
+  "original": "কলি ২.০",
+  "countries": "Bangladesh, BD",
+  "homepage": "https://m.youtube.com/watch?v=7WtyjccyYfM",
+  "tmdbUrl": "https://www.themoviedb.org/movie/1366304",
+  "imdbUrl": "https://www.imdb.com/title/tt7999980/",
+  "posterOk": true
+ },
+ {
+  "row": 583,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 585,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type, but found in one source only (IMDb).",
+  "sources": [
+   "IMDb"
+  ],
+  "kind": "tv",
+  "tmdb": "",
+  "imdb": "tt15779510",
+  "poster": "https://m.media-amazon.com/images/M/MV5BYjcwOTFhMzUtZDg1Ny00ZjNkLTk4YTUtMzkzMjliODg2NjY2XkEyXkFqcGc@._V1_.jpg",
+  "title": "Band of Brothers Podcast",
+  "year": 2021,
+  "imdbUrl": "https://www.imdb.com/title/tt15779510/",
+  "posterOk": true
+ },
+ {
+  "row": 587,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 589,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 591,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Reina roja 2024; Red Queen 2018; Red Queen 2024; Red Queen 0",
+  "sources": []
+ },
+ {
+  "row": 592,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 593,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 594,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 595,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb + Wikipedia.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb",
+   "Wikipedia"
+  ],
+  "kind": "tv",
+  "tmdb": 64434,
+  "imdb": "tt4378456",
+  "poster": "https://image.tmdb.org/t/p/w500/vXQXjPQ0qq5caOSvTElc9UMp6Rf.jpg",
+  "title": "Second Chance",
+  "year": 2016,
+  "original": "Second Chance",
+  "countries": "United States, US",
+  "homepage": "http://www.fox.com/second-chance",
+  "tmdbUrl": "https://www.themoviedb.org/tv/64434",
+  "imdbUrl": "https://www.imdb.com/title/tt4378456/",
+  "posterOk": true
+ },
+ {
+  "row": 596,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 599,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Other type (movie); found in TMDB.",
+  "sources": [
+   "TMDB"
+  ],
+  "kind": "movie",
+  "tmdb": 715367,
+  "imdb": "",
+  "poster": "https://image.tmdb.org/t/p/w500/7XsXr6rq2VZ52d1i67WIYnPMG86.jpg",
+  "title": "The End",
+  "year": 2019,
+  "original": "The End",
+  "countries": "Netherlands, US",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/movie/715367",
+  "imdbUrl": "",
+  "posterOk": true
+ },
+ {
+  "row": 600,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: The Good Doctor 2017; The Good Doctor 2011; The Good Doctor 1978; Добрый доктор 2026",
+  "sources": []
+ },
+ {
+  "row": 603,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 604,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 606,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 607,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: 第1話 2019; EPISODE 1 0; Episode 1 2014",
+  "sources": []
+ },
+ {
+  "row": 608,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 609,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 610,
+  "status": "AMBIGUOUS",
+  "note": "Several productions fit: Hadh (tt8056504); Hadh (tt8837418)",
+  "sources": []
+ },
+ {
+  "row": 611,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb"
+  ],
+  "kind": "tv",
+  "tmdb": 105604,
+  "imdb": "tt9899786",
+  "poster": "https://images.metahub.space/poster/small/tt9899786/img",
+  "title": "Kiran Konnection",
+  "year": 2019,
+  "original": "Kiran Konnection",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/tv/105604",
+  "imdbUrl": "https://www.imdb.com/title/tt9899786/",
+  "posterOk": false
+ },
+ {
+  "row": 612,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 613,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 614,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 615,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 616,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 617,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by Cinemeta + IMDb + TMDB. Poster address did not open as an image.",
+  "sources": [
+   "Cinemeta",
+   "IMDb",
+   "TMDB"
+  ],
+  "kind": "tv",
+  "tmdb": 105641,
+  "imdb": "tt9899560",
+  "poster": "https://images.metahub.space/poster/small/tt9899560/img",
+  "title": "Sinderella",
+  "year": 2019,
+  "original": "Sinderella",
+  "countries": "India, IN",
+  "homepage": "",
+  "tmdbUrl": "https://www.themoviedb.org/tv/105641",
+  "imdbUrl": "https://www.imdb.com/title/tt9899560/",
+  "posterOk": false
+ },
+ {
+  "row": 618,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Other type (movie); found in TMDB + IMDb + Wikidata.",
+  "sources": [
+   "TMDB",
+   "IMDb",
+   "Wikidata"
+  ],
+  "kind": "movie",
+  "tmdb": 695958,
+  "imdb": "tt8907992",
+  "poster": "https://image.tmdb.org/t/p/w500/6Zvov912Mm0mrjR5nEGbSujjnGE.jpg",
+  "title": "The Girl on the Train",
+  "year": 2021,
+  "original": "द गर्ल ऑन द ट्रेन",
+  "countries": "India, IN",
+  "homepage": "https://www.netflix.com/title/81144153",
+  "tmdbUrl": "https://www.themoviedb.org/movie/695958",
+  "imdbUrl": "https://www.imdb.com/title/tt8907992/",
+  "posterOk": true
+ },
+ {
+  "row": 619,
+  "status": "AMBIGUOUS",
+  "note": "Several near matches: Unpaused 2020; Unpaused 2019",
+  "sources": []
+ },
+ {
+  "row": 620,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 621,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 622,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 623,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 624,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 625,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 626,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 627,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + IMDb + Wikipedia. Poster address did not open as an image.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "IMDb",
+   "Wikipedia"
+  ],
+  "kind": "tv",
+  "tmdb": 31880,
+  "imdb": "tt1773984",
+  "poster": "https://images.metahub.space/poster/small/tt1773984/img",
+  "title": "Green Rose",
+  "year": 2011,
+  "original": "Green Rose",
+  "countries": "Philippines, PH",
+  "homepage": "http://www.abs-cbn.com/Weekdays/article/9272/greenrose/Green-Rose.aspx",
+  "tmdbUrl": "https://www.themoviedb.org/tv/31880",
+  "imdbUrl": "https://www.imdb.com/title/tt1773984/",
+  "posterOk": false
+ },
+ {
+  "row": 629,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name (no year in the file).",
+  "sources": []
+ },
+ {
+  "row": 630,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 631,
+  "status": "PARTIALLY VERIFIED",
+  "note": "Year 2010 instead of 2011; found in Cinemeta + IMDb + Wikipedia.",
+  "sources": [
+   "Cinemeta",
+   "IMDb",
+   "Wikipedia"
+  ],
+  "kind": "tv",
+  "tmdb": "37636",
+  "imdb": "tt1841321",
+  "poster": "https://image.tmdb.org/t/p/w500/2G5m6cMGN5DR5GsGGdg9OcgNNlG.jpg",
+  "title": "Secret Garden",
+  "year": 2010,
+  "original": "시크릿 가든",
+  "countries": "South Korea, KR",
+  "homepage": "http://www.tv.sbs.co.kr/secretgarden",
+  "tmdbUrl": "https://www.themoviedb.org/tv/37636",
+  "imdbUrl": "https://www.imdb.com/title/tt1841321/",
+  "posterOk": true
+ },
+ {
+  "row": 632,
+  "status": "NOT FOUND",
+  "note": "Not in TMDB, OMDb, IMDb, Cinemeta, Wikidata, Wikipedia, TVmaze under this name and year.",
+  "sources": []
+ },
+ {
+  "row": 633,
+  "status": "VERIFIED",
+  "note": "Exact name, year and type; confirmed by TMDB + Cinemeta + TVmaze.",
+  "sources": [
+   "TMDB",
+   "Cinemeta",
+   "TVmaze"
+  ],
+  "kind": "tv",
+  "tmdb": 96130,
+  "imdb": "tt10097916",
+  "poster": "https://image.tmdb.org/t/p/w500/jJWQfbCUOQJvv4PYBRHsqvSJJwo.jpg",
+  "title": "The Prince of Tennis ~ Match! Tennis Juniors ~",
+  "year": 2019,
+  "original": "奋斗吧，少年！",
+  "countries": "China, CN",
+  "homepage": "https://www.mgtv.com/h/329560.html",
+  "tmdbUrl": "https://www.themoviedb.org/tv/96130",
+  "imdbUrl": "https://www.imdb.com/title/tt10097916/",
+  "posterOk": true
+ }
+]

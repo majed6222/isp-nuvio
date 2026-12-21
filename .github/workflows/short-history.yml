@@ -1,0 +1,45 @@
+# Keeps the repository small. Every cloud build commits new pages (docs/), and the old pages stay in the history:
+# 1.2 GB after three weeks (GitHub wants repositories under 1-5 GB). Once a week this replaces the history with one
+# commit holding exactly today's files, so nothing that is live changes: same pages, same code, same data.
+# The phone (auto.sh / dhaka-addon.js) and the cloud build start again from this commit by themselves.
+# It runs only when the phone already has that code: its last report must say "Phone script: history-safe".
+name: Make GitHub history short
+on:
+  schedule:
+    - cron: '41 21 * * 0'   # Monday 03:41 Dhaka time
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Run even if the phone report does not say history-safe (1 = yes)'
+        default: '0'
+concurrency:
+  group: build-pages          # never while a cloud build is running
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: status
+      - name: One commit with today's files
+        shell: bash
+        run: |
+          if ! grep -q 'Phone script: history-safe' status/last-run.txt && [ "${{ inputs.force }}" != "1" ]; then
+            echo "The phone has not reported with the new code yet: history left as it is."; exit 0
+          fi
+          git config user.name "dhaka-cloud"
+          git config user.email "actions@users.noreply.github.com"
+          for t in 1 2 3; do
+            git fetch -q --depth=1 origin main
+            OLD=$(git rev-parse FETCH_HEAD)
+            NEW=$(git commit-tree "$OLD^{tree}" -m "Short history: same files, old pages removed [skip ci]")
+            [ "$(git rev-parse "$NEW^{tree}")" = "$(git rev-parse "$OLD^{tree}")" ] || { echo "tree differs, stopping"; exit 1; }
+            # only if nobody pushed meanwhile (the phone): else take the newer files and try again
+            if git push -q --force-with-lease=main:$OLD origin "$NEW:refs/heads/main"; then echo "History is now one commit ($NEW)."; exit 0; fi
+            sleep 20
+          done
+          exit 1

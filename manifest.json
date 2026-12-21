@@ -1,0 +1,28 @@
+{
+  "name": "#1 ISP Local Server",
+  "version": "1.6.3",
+  "scrapers": [
+    {
+      "id": "isp-local",
+      "name": "ISP Server",
+      "description": "Links from Dhaka Movie, Taltola FTP and other BDIX servers - shows only the servers that answer on the network you are on",
+      "version": "1.6.3",
+      "author": "me",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/isp-server.js",
+      "enabled": true,
+      "formats": [
+        "mp4",
+        "mkv"
+      ],
+      "contentLanguage": [
+        "en",
+        "bn",
+        "hi"
+      ]
+    }
+  ]
+}

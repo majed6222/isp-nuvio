@@ -1,0 +1,68 @@
+# Makes posters, details and all the addon pages on GitHub's servers, so the phone only has to read the BDIX servers.
+# Runs when the phone uploads data/crawl.json.gz (or by hand from the Actions tab).
+name: Build Dhaka Movie pages
+on:
+  push:
+    paths: ['data/crawl.json.gz']
+  workflow_dispatch:
+  # once a day even without a phone upload, so the poster search (OMDb, Wikidata, Wikipedia...) keeps going
+  schedule:
+    - cron: '17 20 * * *'
+concurrency:
+  group: build-pages
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Restore what the cloud learned last time (posters, details)
+        uses: actions/cache/restore@v4
+        with:
+          path: cloud-cache
+          key: dhaka-index-${{ github.run_id }}
+          restore-keys: dhaka-index-
+      - name: Tests with fake servers (nothing is published when one fails)
+        run: node tests/run.js
+      - name: Posters, details and pages
+        shell: bash
+        env:
+          CLOUD: '1'
+          NODE_OPTIONS: --max-old-space-size=6144
+          OMDB_KEY: ${{ secrets.OMDB_KEY }}
+          KMDB_KEY: ${{ secrets.KMDB_KEY }}
+          INDEX_FILE: ${{ github.workspace }}/cloud-cache/dhaka-index.json
+        run: |
+          mkdir -p status
+          node addon/dhaka-addon.js cloud data/crawl.json.gz docs 2>&1 | grep -v 'titles done, about' | tee status/cloud-run.txt | tail -n 40
+      - name: Check the new pages before publishing (the old pages stay when this fails)
+        run: |
+          node -e "
+            const fs = require('fs');
+            const m = JSON.parse(fs.readFileSync('docs/manifest.json', 'utf8'));
+            const idx = JSON.parse(fs.readFileSync('docs/search-index.json', 'utf8'));
+            if (!m.id || !Array.isArray(idx) || idx.length < 1000) { console.log('pages look broken: ' + idx.length + ' titles'); process.exit(1); }
+            const ids = new Set(); idx.forEach((r) => { if (ids.has(r[0])) { console.log('duplicate id ' + r[0]); process.exit(1); } ids.add(r[0]); });
+            console.log('pages ok: ' + idx.length + ' titles');"
+      - name: Keep what the cloud learned
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cloud-cache
+          key: dhaka-index-${{ github.run_id }}
+      - name: Upload the pages
+        run: |
+          git config user.name "dhaka-cloud"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A docs status/cloud-run.txt
+          git commit -q -m "cloud: posters and pages" || exit 0
+          for t in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && exit 0; sleep 10; done
+          exit 1

@@ -1,0 +1,189 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# auto.sh - runs by itself every 30 minutes (set up once with auto-setup.sh).
+# take new code BEFORE doing anything, then restart on it (bash reads a script while running it: a pull in the
+# middle used to mix old and new lines, so a fix came only one run later)
+# GitHub's history is made short once a week (old pages removed, .github/workflows/short-history.yml): then a
+# pull cannot join the two histories, so the phone starts again from GitHub's copy (nothing of its own is lost:
+# every run's files were already uploaded)
+# battery (owner 2026-12-19: Termux 37% of the battery): a check first asks GitHub only for the newest commit id
+# (one tiny request); the repository is pulled only when something new is there
+gitx() {
+  git "$@" 2>/dev/null && return 0
+  for IP in $(curl -s -m 10 -H 'accept: application/dns-json' 'https://1.1.1.1/dns-query?name=github.com&type=A' | grep -o '"data":"[0-9.]*"' | cut -d'"' -f4) 140.82.112.3 140.82.113.3 20.205.243.166; do
+    git -c http.curloptResolve=github.com:443:$IP "$@" && return 0
+  done
+  return 1
+}
+if [ -z "$AUTO_FRESH" ]; then
+  # 2026-12-21: plain git could not reach GitHub on this ISP, so nothing was pulled for a day: use gitx (DNS fallback),
+  # and when even the id cannot be read, pull anyway (the old way)
+  REMOTE=$(cd "$HOME/repo" && timeout 60 gitx ls-remote origin refs/heads/main 2>/dev/null | cut -c1-40)
+  if [ -z "$REMOTE" ] || [ "$REMOTE" != "$(cd "$HOME/repo" && git rev-parse HEAD 2>/dev/null)" ]; then
+    (cd "$HOME/repo" && { timeout 120 gitx pull -q --no-rebase --no-edit || { timeout 120 gitx fetch -q origin main \
+      && ! git merge-base HEAD FETCH_HEAD >/dev/null 2>&1 && git reset -q --hard FETCH_HEAD; }; }) >/dev/null 2>&1
+  fi
+  AUTO_FRESH=1 exec bash "$HOME/repo/addon/auto.sh" "$@"
+fi
+# It checks which internet provider (network) the phone is on. When the network changed,
+# or 48 hours passed on this network, it runs the full update: finds the BDIX servers that answer here,
+# reads them, and uploads the result to GitHub. Nothing to type.
+
+LOG="$HOME/dhaka-auto.log"
+# git that still works when the network cannot look up the name github.com (DNS): GitHub's address is asked
+# over HTTPS from 1.1.1.1 (no DNS needed) or a known GitHub address is used; the connection stays secure
+# every check leaves its time here (to see whether Android still starts it):  cat ~/.dhaka-auto-check
+echo "last check: $(date '+%Y-%m-%d %H:%M')" > "$HOME/.dhaka-auto-check"
+STATE="$HOME/.dhaka-auto-net"
+# only one update at a time (a folder as the lock; a lock older than 6 hours is stale)
+LOCKD="$HOME/.dhaka-auto.lockdir"
+if ! mkdir "$LOCKD" 2>/dev/null; then
+  # the lock holds the run's process number: if that process is gone (phone restarted, Termux killed), the lock is
+  # stale and is taken over at once; a lock older than 6 hours is taken over too
+  OLDPID=$(cat "$LOCKD/pid" 2>/dev/null)
+  if { [ -n "$OLDPID" ] && ! kill -0 "$OLDPID" 2>/dev/null; } || [ -n "$(find "$LOCKD" -maxdepth 0 -mmin +360 2>/dev/null)" ]; then
+    rm -rf "$LOCKD" && mkdir "$LOCKD" 2>/dev/null && TAKEN=1 && echo "$(date '+%Y-%m-%d %H:%M') old lock (pid ${OLDPID:-?}) was left by a stopped run: taken over" >> "$LOG"
+  fi
+  [ "$TAKEN" = 1 ] || { echo "An update is already running. Progress: tail -f ~/dhaka-auto.log"; exit 0; }
+fi
+echo $$ > "$LOCKD/pid"
+trap 'rm -rf "$LOCKD"; termux-wake-unlock 2>/dev/null' EXIT   # never leave the phone held awake
+
+# network name (its ISP). ipinfo.io limits free use (429): then ask other free services, same "AS<number> Name" form
+okNet() { [ -n "$1" ] && ! echo "$1" | grep -qiE '^[{<]|rate limit|error|too many|undefined'; }
+NET=$(curl -s -m 15 https://ipinfo.io/org 2>/dev/null | tr -d '\r\n')
+okNet "$NET" || NET=$(curl -s -m 15 https://ipapi.co/org/ 2>/dev/null | tr -d '\r\n')
+okNet "$NET" || NET=$(curl -s -m 15 'http://ip-api.com/line/?fields=as' 2>/dev/null | tr -d '\r\n')
+okNet "$NET" || NET=$(curl -s -m 15 https://api.ipapi.is/ 2>/dev/null | grep -o '"asn": *[0-9]*\|"org": *"[^"]*"' | head -2 | sed -E 's/.*: *"?([^"]*)"?/\1/' | tr '\n' ' ' | sed -E 's/^([0-9]+) (.*)$/AS\1 \2/;s/ $//')
+okNet "$NET" || NET=''
+echo "network: ${NET:-none}" >> "$HOME/.dhaka-auto-check"
+# a short history of every check (time + network), newest last, 200 lines: shows gaps when Android stops the job
+echo "$(date '+%m-%d %H:%M') ${NET:-no internet}" >> "$HOME/.dhaka-auto-history"
+tail -n 200 "$HOME/.dhaka-auto-history" > "$HOME/.dhaka-auto-history.tmp" 2>/dev/null && mv "$HOME/.dhaka-auto-history.tmp" "$HOME/.dhaka-auto-history"
+[ -z "$NET" ] && { echo "No internet right now; will try again later."; exit 0; }
+# the phone no longer keeps the 100,000+ page files: only the code folders are checked out (one time)
+if [ ! -f "$HOME/.dhaka-light-repo" ]; then
+  (cd "$HOME/repo" && git config remote.origin.promisor true && git config remote.origin.partialclonefilter blob:none \
+    && git sparse-checkout set addon api providers data status research && touch "$HOME/.dhaka-light-repo") >/dev/null 2>&1
+fi
+# check every 30 minutes (battery, 2026-12-19; each network is read at most once in 48 h anyway)
+if [ ! -f "$HOME/.dhaka-auto-30min" ]; then
+  termux-job-scheduler --job-id 6222 --script "$HOME/repo/addon/auto.sh" --period-ms 1800000 --network any --persisted true >/dev/null 2>&1 && touch "$HOME/.dhaka-auto-30min"
+fi
+# mobile data (Grameenphone, Robi/Airtel, Banglalink, Teletalk): BDIX servers do not open there and it costs data
+if echo "$NET" | grep -qiE "grameenphone|robi|axiata|airtel|banglalink|teletalk|orascom"; then
+  echo "On mobile data ($NET): no update. It runs again on Wi-Fi."; exit 0
+fi
+LAST_NET=$(sed -n 1p "$STATE" 2>/dev/null)
+LAST_RUN=$(sed -n 2p "$STATE" 2>/dev/null)
+NOW=$(date +%s)
+[ -z "$LAST_RUN" ] && LAST_RUN=0
+
+# new code from Claude arrives by itself and is used from the next run; it starts a run of its own only when
+# addon/rerun.txt changes (a fix that should be used right away), so small changes do not cost an extra scan
+CODE=$(cat "$HOME/repo/addon/rerun.txt" 2>/dev/null | head -c 40)
+LAST_CODE=$(sed -n 3p "$STATE" 2>/dev/null)
+# switching from the old way (code checksum) to rerun.txt does not count as a change
+if [ ${#LAST_CODE} -eq 32 ]; then LAST_CODE="$CODE"; [ -f "$STATE" ] && sed -i "3s/.*/$CODE/" "$STATE"; fi
+
+# a LOWER rerun number (Claude taking a forced run back) never starts a run (2026-12-19: going 23 -> 22 started one)
+if [ -n "$CODE" ] && [ -n "$LAST_CODE" ] && [ "$CODE" -lt "$LAST_CODE" ] 2>/dev/null; then LAST_CODE="$CODE"; [ -f "$STATE" ] && sed -i "3s/.*/$CODE/" "$STATE"; fi
+
+# battery: each network is read at most once every 48 hours (home <-> office every day no longer means 2 runs a day);
+# a network never seen before is read right away (its servers are learned), new code with rerun.txt too
+NETRUNS="$HOME/.dhaka-net-runs"
+NET_LAST=$(grep -F "	$NET" "$NETRUNS" 2>/dev/null | tail -1 | cut -f1)
+[ -z "$NET_LAST" ] && [ "$NET" = "$LAST_NET" ] && NET_LAST=$LAST_RUN
+if [ "$CODE" = "$LAST_CODE" ] && [ -n "$NET_LAST" ] && [ $((NOW - NET_LAST)) -lt 172800 ]; then
+  # new site samples asked (addon/sample-sites.txt changed): a one-minute job instead of a whole run
+  SS=$(md5sum "$HOME/repo/addon/sample-sites.txt" 2>/dev/null | cut -d' ' -f1)
+  if [ -n "$SS" ] && [ "$SS" != "$(cat "$HOME/.dhaka-samples2" 2>/dev/null)" ]; then
+    echo "$(date '+%m-%d %H:%M') samples only ($NET)" >> "$LOG"
+    cp "$HOME/repo/addon/dhaka-addon.js" "$HOME/dhaka-addon.js"
+    (cd "$HOME" && DHAKA_NET="$NET" nice -n 19 timeout 300 node dhaka-addon.js samples repo) >> "$LOG" 2>&1
+    (cd "$HOME/repo" && git add status/site-samples2.txt && git commit -q -m "site samples" && gitx pull -q --no-rebase --no-edit && gitx push -q) >/dev/null 2>&1
+  fi
+  echo "Nothing to do: this network was read less than 48 hours ago, same code."; exit 0
+fi
+
+# owner 2026-12-19: "the phone is very slow". Do not start while the phone is busy (load above 70% of its cores):
+# try again at the next check (15 min); after 6 busy checks in a row it starts anyway, gently.
+CORES=$(nproc 2>/dev/null || echo 4)
+LOAD=$(cut -d' ' -f1 /proc/loadavg 2>/dev/null || echo 0)
+BUSYF="$HOME/.dhaka-busy"
+if awk -v l="$LOAD" -v c="$CORES" 'BEGIN{exit !(l > c*0.7)}'; then
+  B=$(( $(cat "$BUSYF" 2>/dev/null || echo 0) + 1 )); echo $B > "$BUSYF"
+  [ $B -lt 6 ] && { echo "$(date '+%m-%d %H:%M') phone busy (load $LOAD, $CORES cores): run postponed" >> "$LOG"; exit 0; }
+fi
+rm -f "$BUSYF"
+
+RUN="$HOME/.dhaka-auto-run.txt"
+START=$(date +%s)
+{
+  echo
+  echo "===== $(date '+%Y-%m-%d %H:%M')  network: $NET  (before: ${LAST_NET:-none})"
+  termux-wake-lock 2>/dev/null
+  # right after a network change the internet (DNS) may need a minute: wait for GitHub up to 3 minutes
+  for i in 1 2 3; do (cd "$HOME/repo" && gitx pull -q --no-rebase --no-edit) && break; echo "GitHub not reachable yet, waiting 30 s..."; sleep 30; done
+  cp "$HOME/repo/addon/dhaka-addon.js" "$HOME/dhaka-addon.js"
+  # phone part only (reading the servers), at low priority so the phone stays usable;
+  # posters and pages are made on GitHub's servers afterwards
+  # one-time full read of Jatrapala when addon/jatrapala-full.txt changes
+  JPF=$(cat "$HOME/repo/addon/jatrapala-full.txt" 2>/dev/null); JP_FULL_RUN=0
+  [ -n "$JPF" ] && [ "$JPF" != "$(cat "$HOME/.dhaka-jp-full" 2>/dev/null)" ] && JP_FULL_RUN=1
+  # more room for Node: 170,000+ titles ran out of the default heap on the phone (2026-12-16)
+  # Node's memory limit: 60% of the phone's RAM, between 1.5 and 3 GB (too high and Android itself may close Termux)
+  RAM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo 2>/dev/null); RAM_MB=${RAM_MB:-4000}
+  # 40% of RAM (was 60%), 1.5-2.5 GB: runs used at most ~1.2 GB, and a smaller limit leaves room for the phone's apps
+  HEAP_MB=$((RAM_MB * 40 / 100)); [ $HEAP_MB -gt 2560 ] && HEAP_MB=2560; [ $HEAP_MB -lt 1536 ] && HEAP_MB=1536
+  echo "Memory: phone RAM $RAM_MB MB, Node default limit $(node -e 'console.log(Math.round(require("v8").getHeapStatistics().heap_size_limit/1048576))') MB, now $HEAP_MB MB" | tee -a "$HOME/.dhaka-mem.txt"
+  cd "$HOME" && NODE_OPTIONS=--max-old-space-size=$HEAP_MB JP_FULL_RUN=$JP_FULL_RUN DHAKA_NET="$NET" PARALLEL=3 SCAN_PAR=32 nice -n 19 $(command -v ionice >/dev/null 2>&1 && echo ionice -c 3) node dhaka-addon.js crawl repo
+  RC=$?
+  termux-wake-unlock 2>/dev/null
+  echo "===== finished (code $RC) $(date '+%H:%M')"
+  [ $RC -eq 0 ] && [ "$JP_FULL_RUN" = 1 ] && echo "$JPF" > "$HOME/.dhaka-jp-full"
+  if [ $RC -eq 0 ]; then printf '%s\n%s\n%s\n' "$NET" "$NOW" "$CODE" > "$STATE"; { grep -vF "	$NET" "$NETRUNS" 2>/dev/null; printf '%s\t%s\n' "$NOW" "$NET"; } | tail -n 50 > "$NETRUNS.tmp"; mv "$NETRUNS.tmp" "$NETRUNS"; fi
+} 2>&1 | tee "$RUN" >> "$LOG"      # the log fills while it works
+
+# a phone notification with what happened
+NEWT=$(grep -o 'New since last time: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
+FOLD=$(grep -o 'Open folder listings with videos: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
+EMBY=$(grep -o 'Emby / Jellyfin servers with a public user: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
+SITE=$(grep -o 'Movie websites to read: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
+SERV=$(( ${FOLD:-0} + ${EMBY:-0} + ${SITE:-0} ))
+ISP=$(echo "$NET" | sed 's/^AS[0-9]* //')
+if grep -q 'finished (code 0)' "$RUN"; then
+  termux-notification --id 6222 --title "Dhaka Movie updated" \
+    --content "Network: $ISP. New titles: ${NEWT:-0}. BDIX servers read here: $SERV." >/dev/null 2>&1
+else
+  termux-notification --id 6222 --title "Dhaka Movie update stopped" \
+    --content "Network: $ISP. It will try again in 15 minutes." >/dev/null 2>&1
+fi
+
+# a short report on GitHub (status/last-run.txt) so Claude can check real results without screenshots.
+# Only counts, server names and problems; access codes (api_key=...) are removed.
+mkdir -p "$HOME/repo/status"
+{
+  echo "Run: $(date '+%Y-%m-%d %H:%M')   Network: $ISP   Took: $(( ($(date +%s) - START) / 60 )) minutes (started $(date -d @$START '+%H:%M' 2>/dev/null))"
+  grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|Memory|File lists read|Packed|Uploaded|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
+} | sed -E 's/(api_key|token|Token)=[^ &"]+/\1=HIDDEN/g' > "$HOME/repo/status/last-run.txt"
+cp "$HOME/repo/status/last-run.txt" "$HOME/repo/status/run-$(date '+%a').txt"
+[ -f "$HOME/dhaka-api-samples.txt" ] && tail -n 300 "$HOME/dhaka-api-samples.txt" > "$HOME/repo/status/api-samples.txt"
+# phone storage: every upload keeps the old 27 MB data file in the phone's git folder. Once a week the old copies
+# are thrown away (they are on GitHub anyway), and the report says how much the phone uses.
+GCMARK="$HOME/.dhaka-gc"
+if [ ! -f "$GCMARK" ] || [ -n "$(find "$GCMARK" -mtime +6 2>/dev/null)" ]; then
+  (cd "$HOME/repo" && git reflog expire --expire=now --all && nice -n 19 git -c pack.threads=1 -c pack.windowMemory=64m gc -q --prune=now) >/dev/null 2>&1 && touch "$GCMARK"
+fi
+echo "Phone storage: repo $(du -sh "$HOME/repo" 2>/dev/null | cut -f1), its git folder $(du -sh "$HOME/repo/.git" 2>/dev/null | cut -f1), all files $(du -sh "$HOME" 2>/dev/null | cut -f1), free $(df -h "$HOME" 2>/dev/null | awk 'NR==2{print $4}')" >> "$HOME/repo/status/last-run.txt"
+echo "Phone script: history-safe" >> "$HOME/repo/status/last-run.txt"
+(cd "$HOME/repo" && git add status && git commit -q -m "auto run report"
+ if ! { gitx pull -q --no-rebase --no-edit && gitx push -q; }; then
+   # GitHub's history was made short meanwhile: start again from it and put this report on top
+   if gitx fetch -q origin main && ! git merge-base HEAD FETCH_HEAD >/dev/null 2>&1; then
+     rm -rf "$HOME/.dhaka-status-keep"; cp -r status "$HOME/.dhaka-status-keep" && git reset -q --hard FETCH_HEAD \
+       && cp -r "$HOME/.dhaka-status-keep/." status/ && git add status && git commit -q -m "auto run report" && gitx push -q
+   fi
+ fi) >/dev/null 2>&1
+
+# keep the log small
+tail -n 3000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
