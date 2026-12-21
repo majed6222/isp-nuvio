@@ -5,3 +5,5 @@ http://172.16.50.4/
 https://fs.plus.net.bd/
 https://ctghut.com/
 http://khulnaplex.net/
+http://172.16.50.7/DHAKA-FLIX-7/
+http://172.16.50.14/DHAKA-FLIX-14/
