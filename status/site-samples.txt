@@ -1,4 +1,4 @@
-Samples v5 2026-12-19T16:26:35.130Z on AS132298 Antaranga Dot Com Ltd
+Samples v5 2026-12-21T07:58:42.546Z on AS64037 First n Fast IT Ltd
 
 ===== scripts and api addresses on /tv-shows
 href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -206,7 +206,7 @@ src="https://flixhub.net/js/home.js?v=1790621978"
 ===== https://flixhub.net/sitemap_index.xml -> 404 (6603 chars)
 
 
-===== https://flixhub.net/tv-shows?category=all -> 200 (353191 chars)
+===== https://flixhub.net/tv-shows?category=all -> 200 (353376 chars)
 <html lang="en" class="is-desktop-device" data-device="desktop">
 <button type="button" class="navbar-icon-btn" id="searchToggleBtn" aria-label="Open search">
 <i class="fas fa-search"></i>
@@ -317,25 +317,21 @@ data-watch-url="https://flixhub.net/watch/series/game-of-thrones">
 <a href="https://flixhub.net/watch/series/game-of-thrones" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Game of Thrones">
 <a href="https://flixhub.net/watch/series/game-of-thrones" data-card-nav="primary">Game of Thrones</a>
 data-card-type="series"
-data-watch-url="https://flixhub.net/watch/series/dhindora">
-<a href="https://flixhub.net/watch/series/dhindora" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Dhindora">
-<a href="https://flixhub.net/watch/series/dhindora" data-card-nav="primary">Dhindora</a>
-data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/final-table">
 <a href="https://flixhub.net/watch/series/final-table" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Final Table">
 <a href="https://flixhub.net/watch/series/final-table" data-card-nav="primary">Final Table</a>
 data-card-type="series"
-data-watch-url="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1">
-<a href="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="All the Love Our Hearts Carry">
-<a href="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1" data-card-nav="primary">All the Love Our Hearts Carry</a>
-data-card-type="series"
-data-watch-url="https://flixhub.net/watch/series/campus-diaries">
-<a href="https://flixhub.net/watch/series/campus-diaries" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Campus Diaries">
-<a href="https://flixhub.net/watch/series/campus-diaries" data-card-nav="primary">Campus Diaries</a>
+data-watch-url="https://flixhub.net/watch/series/dhindora">
+<a href="https://flixhub.net/watch/series/dhindora" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Dhindora">
+<a href="https://flixhub.net/watch/series/dhindora" data-card-nav="primary">Dhindora</a>
 data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/o-saathi-re">
 <a href="https://flixhub.net/watch/series/o-saathi-re" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="O Saathi Re">
 <a href="https://flixhub.net/watch/series/o-saathi-re" data-card-nav="primary">O Saathi Re</a>
+data-card-type="series"
+data-watch-url="https://flixhub.net/watch/series/campus-diaries">
+<a href="https://flixhub.net/watch/series/campus-diaries" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Campus Diaries">
+<a href="https://flixhub.net/watch/series/campus-diaries" data-card-nav="primary">Campus Diaries</a>
 data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/the-mentalist">
 <a href="https://flixhub.net/watch/series/the-mentalist" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="The Mentalist">
@@ -345,9 +341,18 @@ data-watch-url="https://flixhub.net/watch/series/the-remarried-empress">
 <a href="https://flixhub.net/watch/series/the-remarried-empress" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="The Remarried Empress">
 <a href="https://flixhub.net/watch/series/the-remarried-empress" data-card-nav="primary">The Remarried Empress</a>
 data-card-type="series"
+data-watch-url="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1">
+<a href="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="All the Love Our Hearts Carry">
+<a href="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1" data-card-nav="primary">All the Love Our Hearts Carry</a>
+data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/reacher">
 <a href="https://flixhub.net/watch/series/reacher" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Reacher">
 <a href="https://flixhub.net/watch/series/reacher" data-card-nav="primary">Reacher</a>
+data-card-type="series"
+data-watch-url="https://flixhub.net/watch/series/dexter-resurrection">
+<a href="https://flixhub.net/watch/series/dexter-resurrection" class="movie-card-poster-link" data-card-nav="primary" aria-label="Dexter: Resurrection">
+<span class="badge-new-episodes">New Episodes</span>
+<a href="https://flixhub.net/watch/series/dexter-resurrection" data-card-nav="primary">Dexter: Resurrection</a>
 data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/100-days-of-deception">
 <a href="https://flixhub.net/watch/series/100-days-of-deception" class="movie-card-poster-link" data-card-nav="primary" aria-label="100 Days of Deception">
@@ -385,10 +390,6 @@ data-watch-url="https://flixhub.net/watch/series/3-body-problem">
 <a href="https://flixhub.net/watch/series/3-body-problem" class="movie-card-poster-link" data-card-nav="primary" aria-label="3 Body Problem">
 <a href="https://flixhub.net/watch/series/3-body-problem" data-card-nav="primary">3 Body Problem</a>
 data-card-type="series"
-data-watch-url="https://flixhub.net/watch/series/student-of-the-year-after-dark">
-<a href="https://flixhub.net/watch/series/student-of-the-year-after-dark" class="movie-card-poster-link" data-card-nav="primary" aria-label="Student of the Year: After Dark">
-<a href="https://flixhub.net/watch/series/student-of-the-year-after-dark" data-card-nav="primary">Student of the Year: After Dark</a>
-data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/3-body-problem">
 <a href="https://flixhub.net/watch/series/3-body-problem" class="movie-card-poster-link" data-card-nav="primary" aria-label="3 Body Problem">
 <a href="https://flixhub.net/watch/series/3-body-problem" data-card-nav="primary">3 Body Problem</a>
@@ -406,9 +407,8 @@ data-watch-url="https://flixhub.net/watch/series/lanterns">
 <a href="https://flixhub.net/watch/series/lanterns" data-card-nav="primary">Lanterns</a>
 data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/one-piece">
-<a href="https://flixhub.net/watch/series/one-piece" class="movie-card-poster-link" data-card-nav="primary" aria-label="ONE PIECE">
 
-===== https://flixhub.net/tv-shows?sort=latest&page=2 -> 200 (353191 chars)
+===== https://flixhub.net/tv-shows?sort=latest&page=2 -> 200 (353376 chars)
 <html lang="en" class="is-desktop-device" data-device="desktop">
 <button type="button" class="navbar-icon-btn" id="searchToggleBtn" aria-label="Open search">
 <i class="fas fa-search"></i>
@@ -519,25 +519,21 @@ data-watch-url="https://flixhub.net/watch/series/game-of-thrones">
 <a href="https://flixhub.net/watch/series/game-of-thrones" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Game of Thrones">
 <a href="https://flixhub.net/watch/series/game-of-thrones" data-card-nav="primary">Game of Thrones</a>
 data-card-type="series"
-data-watch-url="https://flixhub.net/watch/series/dhindora">
-<a href="https://flixhub.net/watch/series/dhindora" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Dhindora">
-<a href="https://flixhub.net/watch/series/dhindora" data-card-nav="primary">Dhindora</a>
-data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/final-table">
 <a href="https://flixhub.net/watch/series/final-table" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Final Table">
 <a href="https://flixhub.net/watch/series/final-table" data-card-nav="primary">Final Table</a>
 data-card-type="series"
-data-watch-url="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1">
-<a href="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="All the Love Our Hearts Carry">
-<a href="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1" data-card-nav="primary">All the Love Our Hearts Carry</a>
-data-card-type="series"
-data-watch-url="https://flixhub.net/watch/series/campus-diaries">
-<a href="https://flixhub.net/watch/series/campus-diaries" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Campus Diaries">
-<a href="https://flixhub.net/watch/series/campus-diaries" data-card-nav="primary">Campus Diaries</a>
+data-watch-url="https://flixhub.net/watch/series/dhindora">
+<a href="https://flixhub.net/watch/series/dhindora" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Dhindora">
+<a href="https://flixhub.net/watch/series/dhindora" data-card-nav="primary">Dhindora</a>
 data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/o-saathi-re">
 <a href="https://flixhub.net/watch/series/o-saathi-re" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="O Saathi Re">
 <a href="https://flixhub.net/watch/series/o-saathi-re" data-card-nav="primary">O Saathi Re</a>
+data-card-type="series"
+data-watch-url="https://flixhub.net/watch/series/campus-diaries">
+<a href="https://flixhub.net/watch/series/campus-diaries" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Campus Diaries">
+<a href="https://flixhub.net/watch/series/campus-diaries" data-card-nav="primary">Campus Diaries</a>
 data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/the-mentalist">
 <a href="https://flixhub.net/watch/series/the-mentalist" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="The Mentalist">
@@ -547,9 +543,18 @@ data-watch-url="https://flixhub.net/watch/series/the-remarried-empress">
 <a href="https://flixhub.net/watch/series/the-remarried-empress" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="The Remarried Empress">
 <a href="https://flixhub.net/watch/series/the-remarried-empress" data-card-nav="primary">The Remarried Empress</a>
 data-card-type="series"
+data-watch-url="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1">
+<a href="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="All the Love Our Hearts Carry">
+<a href="https://flixhub.net/watch/series/all-the-love-our-hearts-carry-1" data-card-nav="primary">All the Love Our Hearts Carry</a>
+data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/reacher">
 <a href="https://flixhub.net/watch/series/reacher" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Reacher">
 <a href="https://flixhub.net/watch/series/reacher" data-card-nav="primary">Reacher</a>
+data-card-type="series"
+data-watch-url="https://flixhub.net/watch/series/dexter-resurrection">
+<a href="https://flixhub.net/watch/series/dexter-resurrection" class="movie-card-poster-link" data-card-nav="primary" aria-label="Dexter: Resurrection">
+<span class="badge-new-episodes">New Episodes</span>
+<a href="https://flixhub.net/watch/series/dexter-resurrection" data-card-nav="primary">Dexter: Resurrection</a>
 data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/100-days-of-deception">
 <a href="https://flixhub.net/watch/series/100-days-of-deception" class="movie-card-poster-link" data-card-nav="primary" aria-label="100 Days of Deception">
@@ -587,10 +592,6 @@ data-watch-url="https://flixhub.net/watch/series/3-body-problem">
 <a href="https://flixhub.net/watch/series/3-body-problem" class="movie-card-poster-link" data-card-nav="primary" aria-label="3 Body Problem">
 <a href="https://flixhub.net/watch/series/3-body-problem" data-card-nav="primary">3 Body Problem</a>
 data-card-type="series"
-data-watch-url="https://flixhub.net/watch/series/student-of-the-year-after-dark">
-<a href="https://flixhub.net/watch/series/student-of-the-year-after-dark" class="movie-card-poster-link" data-card-nav="primary" aria-label="Student of the Year: After Dark">
-<a href="https://flixhub.net/watch/series/student-of-the-year-after-dark" data-card-nav="primary">Student of the Year: After Dark</a>
-data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/3-body-problem">
 <a href="https://flixhub.net/watch/series/3-body-problem" class="movie-card-poster-link" data-card-nav="primary" aria-label="3 Body Problem">
 <a href="https://flixhub.net/watch/series/3-body-problem" data-card-nav="primary">3 Body Problem</a>
@@ -608,12 +609,11 @@ data-watch-url="https://flixhub.net/watch/series/lanterns">
 <a href="https://flixhub.net/watch/series/lanterns" data-card-nav="primary">Lanterns</a>
 data-card-type="series"
 data-watch-url="https://flixhub.net/watch/series/one-piece">
-<a href="https://flixhub.net/watch/series/one-piece" class="movie-card-poster-link" data-card-nav="primary" aria-label="ONE PIECE">
 
 ===== https://flixhub.net/browse?type=series -> 404 (6603 chars)
 
 
-===== https://flixhub.net/?s=prison -> 200 (289217 chars)
+===== https://flixhub.net/?s=prison -> 200 (289334 chars)
 <html lang="en" class="is-desktop-device" data-device="desktop">
 data-auto-open-get-app="1" >
 <button type="button" class="navbar-icon-btn" id="searchToggleBtn" aria-label="Open search">
@@ -733,29 +733,78 @@ data-watch-url="https://flixhub.net/watch/movie/retro">
 <a href="https://flixhub.net/watch/movie/retro" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Retro">
 <a href="https://flixhub.net/watch/movie/retro" data-card-nav="primary">Retro</a>
 data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/aaram">
-<a href="https://flixhub.net/watch/movie/aaram" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Aaram">
-<a href="https://flixhub.net/watch/movie/aaram" data-card-nav="primary">Aaram</a>
+data-watch-url="https://flixhub.net/watch/movie/om-operation-mole">
+<a href="https://flixhub.net/watch/movie/om-operation-mole" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="O.M: Operation Mole">
+<a href="https://flixhub.net/watch/movie/om-operation-mole" data-card-nav="primary">O.M: Operation Mole</a>
 data-card-type="movie"
 data-watch-url="https://flixhub.net/watch/movie/scene">
 <a href="https://flixhub.net/watch/movie/scene" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Scene">
 <a href="https://flixhub.net/watch/movie/scene" data-card-nav="primary">Scene</a>
 data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/om-operation-mole">
-<a href="https://flixhub.net/watch/movie/om-operation-mole" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="O.M: Operation Mole">
-<a href="https://flixhub.net/watch/movie/om-operation-mole" data-card-nav="primary">O.M: Operation Mole</a>
-data-card-type="movie"
 data-watch-url="https://flixhub.net/watch/movie/spider-man-brand-new-day">
 <a href="https://flixhub.net/watch/movie/spider-man-brand-new-day" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Spider-Man: Brand New Day">
 <a href="https://flixhub.net/watch/movie/spider-man-brand-new-day" data-card-nav="primary">Spider-Man: Brand New Day</a>
 data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/king-of-kotha">
-<a href="https://flixhub.net/watch/movie/king-of-kotha" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="King of Kotha">
-<a href="https://flixhub.net/watch/movie/king-of-kotha" data-card-nav="primary">King of Kotha</a>
+data-watch-url="https://flixhub.net/watch/movie/aaram">
+<a href="https://flixhub.net/watch/movie/aaram" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="Aaram">
+<a href="https://flixhub.net/watch/movie/aaram" data-card-nav="primary">Aaram</a>
 data-card-type="movie"
 data-watch-url="https://flixhub.net/watch/movie/desu7">
 <a href="https://flixhub.net/watch/movie/desu7" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="DeSu7">
 <a href="https://flixhub.net/watch/movie/desu7" data-card-nav="primary">DeSu7</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/king-of-kotha">
+<a href="https://flixhub.net/watch/movie/king-of-kotha" class="movie-card-poster-link movie-card-poster-link--ranked" data-card-nav="primary" aria-label="King of Kotha">
+<a href="https://flixhub.net/watch/movie/king-of-kotha" data-card-nav="primary">King of Kotha</a>
+data-card-type="series"
+data-watch-url="https://flixhub.net/watch/series/dexter-resurrection">
+<a href="https://flixhub.net/watch/series/dexter-resurrection" class="movie-card-poster-link" data-card-nav="primary" aria-label="Dexter: Resurrection">
+<span class="badge-new-episodes">New Episodes</span>
+<a href="https://flixhub.net/watch/series/dexter-resurrection" data-card-nav="primary">Dexter: Resurrection</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/melcow-pondicherry">
+<a href="https://flixhub.net/watch/movie/melcow-pondicherry" class="movie-card-poster-link" data-card-nav="primary" aria-label="Melcow Pondicherry">
+<a href="https://flixhub.net/watch/movie/melcow-pondicherry" data-card-nav="primary">Melcow Pondicherry</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/the-wailing-of-the-maghrib">
+<a href="https://flixhub.net/watch/movie/the-wailing-of-the-maghrib" class="movie-card-poster-link" data-card-nav="primary" aria-label="The Wailing of the Maghrib">
+<a href="https://flixhub.net/watch/movie/the-wailing-of-the-maghrib" data-card-nav="primary">The Wailing of the Maghrib</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/the-secret-life-of-walter-mitty">
+<a href="https://flixhub.net/watch/movie/the-secret-life-of-walter-mitty" class="movie-card-poster-link" data-card-nav="primary" aria-label="The Secret Life of Walter Mitty">
+<a href="https://flixhub.net/watch/movie/the-secret-life-of-walter-mitty" data-card-nav="primary">The Secret Life of Walter Mitty</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/manjummel-boys">
+<a href="https://flixhub.net/watch/movie/manjummel-boys" class="movie-card-poster-link" data-card-nav="primary" aria-label="Manjummel Boys">
+<a href="https://flixhub.net/watch/movie/manjummel-boys" data-card-nav="primary">Manjummel Boys</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/oldboy">
+<a href="https://flixhub.net/watch/movie/oldboy" class="movie-card-poster-link" data-card-nav="primary" aria-label="Oldboy">
+<a href="https://flixhub.net/watch/movie/oldboy" data-card-nav="primary">Oldboy</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/the-green-hornet">
+<a href="https://flixhub.net/watch/movie/the-green-hornet" class="movie-card-poster-link" data-card-nav="primary" aria-label="The Green Hornet">
+<a href="https://flixhub.net/watch/movie/the-green-hornet" data-card-nav="primary">The Green Hornet</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/the-matrix-reloaded">
+<a href="https://flixhub.net/watch/movie/the-matrix-reloaded" class="movie-card-poster-link" data-card-nav="primary" aria-label="The Matrix Reloaded">
+<a href="https://flixhub.net/watch/movie/the-matrix-reloaded" data-card-nav="primary">The Matrix Reloaded</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/battleship">
+<a href="https://flixhub.net/watch/movie/battleship" class="movie-card-poster-link" data-card-nav="primary" aria-label="Battleship">
+<a href="https://flixhub.net/watch/movie/battleship" data-card-nav="primary">Battleship</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/in-time">
+<a href="https://flixhub.net/watch/movie/in-time" class="movie-card-poster-link" data-card-nav="primary" aria-label="In Time">
+<a href="https://flixhub.net/watch/movie/in-time" data-card-nav="primary">In Time</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/legend">
+<a href="https://flixhub.net/watch/movie/legend" class="movie-card-poster-link" data-card-nav="primary" aria-label="Legend">
+<a href="https://flixhub.net/watch/movie/legend" data-card-nav="primary">Legend</a>
+data-card-type="movie"
+data-watch-url="https://flixhub.net/watch/movie/rangi-taranga">
+<a href="https://flixhub.net/watch/movie/rangi-taranga" class="movie-card-poster-link" data-card-nav="primary" aria-label="Rangi Taranga">
+<a href="https://flixhub.net/watch/movie/rangi-taranga" data-card-nav="primary">Rangi Taranga</a>
 data-card-type="movie"
 data-watch-url="https://flixhub.net/watch/movie/avengers-doomsday">
 <a href="https://flixhub.net/watch/movie/avengers-doomsday" class="movie-card-poster-link" data-card-nav="primary" aria-label="Avengers: Doomsday">
@@ -765,55 +814,6 @@ data-watch-url="https://flixhub.net/watch/movie/dune-part-three">
 <a href="https://flixhub.net/watch/movie/dune-part-three" class="movie-card-poster-link" data-card-nav="primary" aria-label="Dune: Part Three">
 <a href="https://flixhub.net/watch/movie/dune-part-three" data-card-nav="primary">Dune: Part Three</a>
 data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/chor-nikal-ke-bhaga-2">
-<a href="https://flixhub.net/watch/movie/chor-nikal-ke-bhaga-2" class="movie-card-poster-link" data-card-nav="primary" aria-label="Chor Nikal Ke Bhaga 2">
-<a href="https://flixhub.net/watch/movie/chor-nikal-ke-bhaga-2" data-card-nav="primary">Chor Nikal Ke Bhaga 2</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/evil-dead-rise">
-<a href="https://flixhub.net/watch/movie/evil-dead-rise" class="movie-card-poster-link" data-card-nav="primary" aria-label="Evil Dead Rise">
-<a href="https://flixhub.net/watch/movie/evil-dead-rise" data-card-nav="primary">Evil Dead Rise</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/doomsday">
-<a href="https://flixhub.net/watch/movie/doomsday" class="movie-card-poster-link" data-card-nav="primary" aria-label="Doomsday">
-<a href="https://flixhub.net/watch/movie/doomsday" data-card-nav="primary">Doomsday</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/king-of-kotha">
-<a href="https://flixhub.net/watch/movie/king-of-kotha" class="movie-card-poster-link" data-card-nav="primary" aria-label="King of Kotha">
-<a href="https://flixhub.net/watch/movie/king-of-kotha" data-card-nav="primary">King of Kotha</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/mission-impossible-rogue-nation">
-<a href="https://flixhub.net/watch/movie/mission-impossible-rogue-nation" class="movie-card-poster-link" data-card-nav="primary" aria-label="Mission: Impossible - Rogue Nation">
-<a href="https://flixhub.net/watch/movie/mission-impossible-rogue-nation" data-card-nav="primary">Mission: Impossible - Rogue Nation</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/the-night-comes-for-us">
-<a href="https://flixhub.net/watch/movie/the-night-comes-for-us" class="movie-card-poster-link" data-card-nav="primary" aria-label="The Night Comes For Us">
-<a href="https://flixhub.net/watch/movie/the-night-comes-for-us" data-card-nav="primary">The Night Comes For Us</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/the-social-network">
-<a href="https://flixhub.net/watch/movie/the-social-network" class="movie-card-poster-link" data-card-nav="primary" aria-label="The Social Network">
-<a href="https://flixhub.net/watch/movie/the-social-network" data-card-nav="primary">The Social Network</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/the-wandering-earth-ii">
-<a href="https://flixhub.net/watch/movie/the-wandering-earth-ii" class="movie-card-poster-link" data-card-nav="primary" aria-label="The Wandering Earth II">
-<a href="https://flixhub.net/watch/movie/the-wandering-earth-ii" data-card-nav="primary">The Wandering Earth II</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/the-wandering-earth">
-<a href="https://flixhub.net/watch/movie/the-wandering-earth" class="movie-card-poster-link" data-card-nav="primary" aria-label="The Wandering Earth">
-<a href="https://flixhub.net/watch/movie/the-wandering-earth" data-card-nav="primary">The Wandering Earth</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/the-night-mother-returns-home">
-<a href="https://flixhub.net/watch/movie/the-night-mother-returns-home" class="movie-card-poster-link" data-card-nav="primary" aria-label="The Night Mother Returns Home">
-<a href="https://flixhub.net/watch/movie/the-night-mother-returns-home" data-card-nav="primary">The Night Mother Returns Home</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/anjaam-pathiraa">
-<a href="https://flixhub.net/watch/movie/anjaam-pathiraa" class="movie-card-poster-link" data-card-nav="primary" aria-label="Anjaam Pathiraa">
-<a href="https://flixhub.net/watch/movie/anjaam-pathiraa" data-card-nav="primary">Anjaam Pathiraa</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/the-witch-part-2-the-other-one">
-<a href="https://flixhub.net/watch/movie/the-witch-part-2-the-other-one" class="movie-card-poster-link" data-card-nav="primary" aria-label="The Witch: Part 2. The Other One">
-<a href="https://flixhub.net/watch/movie/the-witch-part-2-the-other-one" data-card-nav="primary">The Witch: Part 2. The Other One</a>
-data-card-type="movie"
-data-watch-url="https://flixhub.net/watch/movie/avengement">
 
 ===== https://flixhub.net/watch/series/reacher -> 200 (200789 chars)
 <html lang="en" class="is-desktop-device" data-device="desktop">
