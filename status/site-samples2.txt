@@ -1,21 +1,33 @@
-Samples2 2026-12-21T13:50:49.596Z on AS58912 Chittagong Telecom Services Ltd
+Samples2 2026-12-21T18:52:37.078Z on AS132298 Antaranga Dot Com Ltd
 
-===== https://fmftp.net/api/tv-shows/9422/episodes -> failed fetch failed (0 chars)
-
-
-
-===== https://fmftp.net/api/tv-shows/9422/seasons -> failed fetch failed (0 chars)
+===== http://www.ctghall.com/ -> failed fetch failed (0 chars)
 
 
 
-===== https://fmftp.net/api/episodes?tv_show_id=9422 -> failed fetch failed (0 chars)
+===== http://ctghall.com/ -> failed fetch failed (0 chars)
 
 
 
-===== https://fmftp.net/api/seasons?tv_show_id=9422 -> failed fetch failed (0 chars)
+===== http://172.16.50.4/ -> failed fetch failed (0 chars)
 
 
 
-===== https://fmftp.net/watch?type=TV_SHOW&id=9422 -> failed fetch failed (0 chars)
+===== https://fs.plus.net.bd/ -> failed fetch failed (0 chars)
+
+
+
+===== https://ctghut.com/ -> failed fetch failed (0 chars)
+
+
+
+===== http://khulnaplex.net/ -> failed fetch failed (0 chars)
+
+
+
+===== http://172.16.50.7/DHAKA-FLIX-7/ -> failed fetch failed (0 chars)
+
+
+
+===== http://172.16.50.14/DHAKA-FLIX-14/ -> failed fetch failed (0 chars)
 
 
