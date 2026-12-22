@@ -1,14 +1,14 @@
 Episode files shown as one series card: 14 series from 311 files.
 Titles from the phone: 206979, known from last time: 206979
-Titles without a poster tried again with cleaned names: 30, poster now: 1.
-TMDB did not answer for 94 titles: they are asked again next run.
+Titles without a poster tried again with cleaned names: 29, poster now: 1.
+TMDB did not answer for 93 titles: they are asked again next run.
 Looking again for posters and details of 300 titles...
 Found 0 more.
 OMDb key: from the GitHub secret.
-OMDb: looked for 11 titles without a poster, found 10. (used today: 52 of 1000)
+OMDb: looked for 11 titles without a poster, found 10. (used today: 11 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 60 searches, same name found for 1; answers: {"200":60,"429":49}).
-More posters: TVmaze 1, AniList 0, Wikipedia 1 (Wikipedia same name 1; answers {"tvmaze200":2,"wikipedia200":101,"wikipedia429":49}).
+Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 59 searches, same name found for 1; answers: {"200":60,"429":50}).
+More posters: TVmaze 1, AniList 0, Wikipedia 0 (Wikipedia same name 4; answers {"tvmaze200":1,"wikipedia429":49,"wikipedia200":100}).
   Wikipedia search sample (candidates only; kept only when the page title is the same name and the page is a film/series):  -> Film [Visual art consisting of moving images] +pic ; List of highest-grossing films [] +pic
   Wikipedia search sample (candidates only; kept only when the page title is the same name and the page is a film/series):  -> Film [Visual art consisting of moving images] +pic ; List of highest-grossing films [] +pic
   Wikipedia search sample (candidates only; kept only when the page title is the same name and the page is a film/series):  -> Film [Visual art consisting of moving images] +pic ; List of highest-grossing films [] +pic
