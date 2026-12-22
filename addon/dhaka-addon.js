@@ -1371,7 +1371,7 @@ async function ownerSamples(repo) {
       const mark = path.join(os.homedir(), '.dhaka-samples2'), sig = require('crypto').createHash('md5').update(lst).digest('hex');
       let had = ''; try { had = fs.readFileSync(mark, 'utf8').trim(); } catch (e) {}
       if (had !== sig) {
-        const get2 = async (u) => { try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile' }, redirect: 'follow', signal: AbortSignal.timeout(15000) }); return { s: r.status + ' ' + (r.headers.get('content-type') || '') + ' -> ' + r.url, t: await r.text() }; } catch (e) { return { s: 'failed ' + e.message, t: '' }; } };
+        const get2 = async (u) => { try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile' }, redirect: 'follow', signal: AbortSignal.timeout(15000) }); return { s: r.status + ' ' + (r.headers.get('content-type') || '') + ' -> ' + r.url, t: await r.text() }; } catch (e) { return { s: 'failed ' + e.message + (e.cause ? ' (' + (e.cause.code || e.cause.message || '') + ')' : ''), t: '' }; } };
         const slim = (t) => t.replace(/<(style|svg)[\s\S]*?<\/\1>/gi, '').replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, (x, b) => /fetch|ajax|api|\.php|\.json|m3u8|mp4|mkv|video|source|player/i.test(b) ? '<script>' + b.slice(0, 3000) + '</script>' : '').replace(/\s+/g, ' ');
         let out = 'Samples2 ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
         for (const line of lst.split('\n')) {
@@ -2940,7 +2940,7 @@ if (process.argv[2] === 'crawl') {
         // v4: Flixhub (series pages show one episode only; series list stops at 86): list, page 2, a series page,
         // its episode links, and search pages
         const pickF = (txt) => txt.split('\n').filter((l) => /watch\/|episode|season|stream\/|page=|search|<source|\.m3u8|\.mp4|\.mkv|data-|onclick|fetch\(|ajax|api\//i.test(l) && !/<link|stylesheet|<meta/i.test(l)).slice(0, 200).map((l) => l.trim().slice(0, 500)).join('\n');
-        const gotF = async (u) => { try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) }); return { s: r.status, t: await r.text() }; } catch (e) { return { s: 'failed ' + e.message, t: '' }; } };
+        const gotF = async (u) => { try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) }); return { s: r.status, t: await r.text() }; } catch (e) { return { s: 'failed ' + e.message + (e.cause ? ' (' + (e.cause.code || e.cause.message || '') + ')' : ''), t: '' }; } };
         let outF = 'Samples v5 ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
         // v5: how to list ALL series (the TV page is rails, not paged): sitemap, robots, category / genre pages,
         // and the script addresses the search box and "load more" use
@@ -2968,7 +2968,7 @@ if (process.argv[2] === 'crawl') {
         const pick = (txt) => txt.split('\n').filter((l) => /watch\/|page|<source|\.m3u8|\.mp4|\.mkv|file\s*[:=]|sources|episode|season|prime|premium|subscri|player|<video|iframe|data-/i.test(l) && !/<link|stylesheet|<meta/i.test(l))
           .slice(0, 160).map((l) => l.trim().slice(0, 400)).join('\n');
         let out2 = 'Samples v3 ' + new Date().toISOString() + ' on ' + (process.env.DHAKA_NET || '?') + '\n';
-        const got = async (u) => { try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) }); return { s: r.status, t: await r.text() }; } catch (e) { return { s: 'failed ' + e.message, t: '' }; } };
+        const got = async (u) => { try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) }); return { s: r.status, t: await r.text() }; } catch (e) { return { s: 'failed ' + e.message + (e.cause ? ' (' + (e.cause.code || e.cause.message || '') + ')' : ''), t: '' }; } };
         const list2 = ['http://jatrapala.com/movies.html', 'http://jatrapala.com/tv-series.html', 'http://jatrapala.com/watch/garividi-lakshmi-2026-movie.html'];
         let tvList = '';
         try { const r = await fetch('http://jatrapala.com/filter_tvseries/1', { method: 'POST', headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' }, body: 'action=fetch_data&minimum_rating=0&maximum_rating=10&category=&country=&language=&sort=&page=1', signal: AbortSignal.timeout(12000) }); tvList = (await r.text()).replace(/\\\//g, '/'); } catch (e) {}
@@ -3568,7 +3568,8 @@ if (process.argv[2] === 'crawl') {
     process.exit(0);
   })();
 } else if (process.argv[2] === 'samples') {
-  ownerSamples(path.resolve(process.argv[3] || 'repo')).then(() => process.exit(0));
+  (async () => { try { await installLocalDns(); } catch (e) { console.log('Local DNS fallback skipped: ' + e.message); }
+    await ownerSamples(path.resolve(process.argv[3] || 'repo')); process.exit(0); })();
 } else {
   server.listen(CFG.port, '0.0.0.0', () => {
     console.log('Dhaka Movie addon on port ' + CFG.port);

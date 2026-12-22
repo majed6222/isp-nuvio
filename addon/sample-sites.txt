@@ -1,4 +1,4 @@
-# v10 (2026-12-21): servers the owner sees playing on Chittagong Telecom -> status/site-samples2.txt (one-minute job)
+# v11 (2026-12-22): same list again, now with the router-DNS fallback (v10 all "fetch failed") + Cineplex lists
 http://www.ctghall.com/
 http://ctghall.com/
 http://172.16.50.4/
@@ -7,3 +7,5 @@ https://ctghut.com/
 http://khulnaplex.net/
 http://172.16.50.7/DHAKA-FLIX-7/
 http://172.16.50.14/DHAKA-FLIX-14/
+http://cineplexbd.net/category.php?category=1
+https://fmftp.net/api/tv-shows/9422/episodes
