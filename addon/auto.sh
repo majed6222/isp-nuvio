@@ -19,8 +19,11 @@ if [ -z "$AUTO_FRESH" ]; then
   # and when even the id cannot be read, pull anyway (the old way)
   REMOTE=$(cd "$HOME/repo" && timeout 60 gitx ls-remote origin refs/heads/main 2>/dev/null | cut -c1-40)
   if [ -z "$REMOTE" ] || [ "$REMOTE" != "$(cd "$HOME/repo" && git rev-parse HEAD 2>/dev/null)" ]; then
-    (cd "$HOME/repo" && { timeout 120 gitx pull -q --no-rebase --no-edit || { timeout 120 gitx fetch -q origin main \
-      && ! git merge-base HEAD FETCH_HEAD >/dev/null 2>&1 && git reset -q --hard FETCH_HEAD; }; }) >/dev/null 2>&1
+    # a pull that cannot merge (local changes, a conflict in a status file) used to leave the phone on old code for
+    # days (2026-12-23/24): then GitHub's copy is taken; the phone's own files are made again by the next run
+    (cd "$HOME/repo" && { timeout 120 gitx pull -q --no-rebase --no-edit || { git merge --abort; git rebase --abort; \
+      timeout 120 gitx fetch -q origin main && git reset -q --hard FETCH_HEAD \
+      && echo "$(date '+%m-%d %H:%M') pull failed: took GitHub's copy" >> "$HOME/dhaka-auto.log"; }; }) >/dev/null 2>&1
   fi
   AUTO_FRESH=1 exec bash "$HOME/repo/addon/auto.sh" "$@"
 fi
