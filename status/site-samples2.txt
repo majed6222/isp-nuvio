@@ -1,33 +1,670 @@
-Samples2 2026-12-21T18:52:37.078Z on AS132298 Antaranga Dot Com Ltd
+Samples2 2026-12-23T08:44:49.984Z on AS64037 First n Fast IT Ltd
 
-===== http://www.ctghall.com/ -> failed fetch failed (0 chars)
-
-
-
-===== http://ctghall.com/ -> failed fetch failed (0 chars)
+===== http://www.ctghall.com/ -> failed fetch failed (ETIMEDOUT) (0 chars)
 
 
 
-===== http://172.16.50.4/ -> failed fetch failed (0 chars)
+===== http://ctghall.com/ -> failed fetch failed (ETIMEDOUT) (0 chars)
 
 
 
-===== https://fs.plus.net.bd/ -> failed fetch failed (0 chars)
+===== http://172.16.50.4/ -> failed fetch failed (ETIMEDOUT) (0 chars)
 
 
 
-===== https://ctghut.com/ -> failed fetch failed (0 chars)
+===== https://fs.plus.net.bd/ -> failed fetch failed (ETIMEDOUT) (0 chars)
 
 
 
-===== http://khulnaplex.net/ -> failed fetch failed (0 chars)
+===== https://ctghut.com/ -> failed fetch failed (ETIMEDOUT) (0 chars)
 
 
 
-===== http://172.16.50.7/DHAKA-FLIX-7/ -> failed fetch failed (0 chars)
+===== http://khulnaplex.net/ -> 200 text/html; charset=UTF-8 -> http://khulnaplex.net/ (195994 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Khulnaplex - Watch Movies & TV Shows Online</title> <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin> <link rel="preconnect" href="https://image.tmdb.org" crossorigin> <link rel="dns-prefetch" href="https://image.tmdb.org"> <link rel="stylesheet" href="assets/css/style.css?v=46.4"> <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> <script> function openMovie(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=movie'; } function openSeries(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=series&season=1&episode=1'; } </script> <!-- PWA Setup --> <link rel="manifest" href="manifest.json"> <meta name="theme-color" content="#e50914"> <link rel="apple-touch-icon" href="assets/images/icon-192.png"> </head> <body> <!-- Navigation --> <nav class="navbar"> <div class="nav-container"> <div class="nav-logo"> <a href="index.php"> <h2><i class="fas fa-play-circle"></i> Khulnaplex</h2> </a> </div> <div class="nav-menu"> <a href="index.php" class="nav-link active"> <i class="fas fa-home"></i> Home </a> <div class="nav-item dropdown"> <a href="#" class="nav-link dropdown-toggle"> <i class="fas fa-film"></i> Movies <i class="fas fa-chevron-down"></i> </a> <div class="dropdown-menu"> <a href="movies.php" class="dropdown-ite
+… f="https://image.tmdb.org"> <link rel="stylesheet" href="assets/css/style.css?v=46.4"> <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> <script> function openMovie(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=movie'; } function openSeries(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=series&season=1&episode=1'; } </script> <!-- PWA Setup --> <link rel="manifest" href="manifest.json"> <meta name="theme-color" content="#e50914"> <link rel="apple-touch-icon" href="assets/images/icon-192.png"> </head> <body> <!-- Navigation --> <nav class="navbar"> <div class="nav-container"> <div class="nav-logo"> <a href="index.php"> <h2><i class="fas fa-play-circle"></i> Khulnaplex</h2> </a> </div> <div class="nav-menu"> <a href="index.php" class="nav-link active"> <i class="fas fa-home"></i> Home </a> <div class="nav-item dropdown"> <a href="#" class="nav-link dropdown-toggle"> <i class="fas fa-film"></i> Movies <i class="fas fa-chevron-down"></i> </a> <div class="dropdown-menu"> <a href="movies.php" class="dropdown-item">All Movies</a> <a href="movies.php?category=bangla" class="dropdown-item">Bangla Movies</a> <a href="movies.php?category=english" class="dropdown-item">English Movies</a> <a href="movies.php?category=hindi" class="dropdown-item">Hindi Movies</a> <a href="movies.php?category=animation" class="dropdown-item
+… function heroMaybePlayTrailer(slide) { if (!slide) return; const contentId = slide.dataset.contentId; const contentType = slide.dataset.contentType; if (!contentId) return; const myToken = heroTrailerToken; heroTrailerTimer = setTimeout(function() { fetch('ajax-trailer.php?id=' + encodeURIComponent(contentId) + '&type=' + encodeURIComponent(contentType)) .then(function(r) { return r.json(); }) .then(function(data) { if (myToken !== heroTrailerToken) return; if (!slide.classList.contains('active')) return; if (!data || !data.success || !data.trailer_key) return; const box = slide.querySelector('.hero-slide-bg-video'); if (!box) return; const key = data.trailer_key; const originParam = window.location.origin ? '&origin=' + encodeURIComponent(window.location.origin) : ''</script> <!-- TV Channel Player Modal --> <div id="playerModal" class="modal"> <div class="modal-content"> <div class="modal-header"> <h3 id="channelName"></h3> <span class="close" onclick="closePlayer()">&times;</span> </div> <div class="modal-body"> <div class="video-container"> <video id="videoPlayer" controls autoplay muted> <source id="videoSource" src="" type="application/x-mpegURL"> Your browser does not support the video tag. </video> </div> <div class="player-info"> <p id="channelDescription"></p> <div class="player-controls"> <button onclick="document.getElementById('videoPlayer').muted = !document.getElementById('videoPlayer').muted" class="btn btn-sec
+… in=' + encodeURIComponent(window.location.origin) : ''</script> <!-- TV Channel Player Modal --> <div id="playerModal" class="modal"> <div class="modal-content"> <div class="modal-header"> <h3 id="channelName"></h3> <span class="close" onclick="closePlayer()">&times;</span> </div> <div class="modal-body"> <div class="video-container"> <video id="videoPlayer" controls autoplay muted> <source id="videoSource" src="" type="application/x-mpegURL"> Your browser does not support the video tag. </video> </div> <div class="player-info"> <p id="channelDescription"></p> <div class="player-controls"> <button onclick="document.getElementById('videoPlayer').muted = !document.getElementById('videoPlayer').muted" class="btn btn-secondary"> <i class="fas fa-volume-mute"></i> Toggle Mute </button> <button onclick="document.getElementById('videoPlayer').requestFullscreen()" class="btn btn-secondary"> <i class="fas fa-expand"></i> Fullscreen </button> </div> </div> </div> </div> </div> <script> // Play channel function function playChannel(id, name, m3uUrl) { console.log('Playing channel:', name, m3uUrl); // Check if elements exist const channelNameEl = document.getElementById('channelName'); const videoPlayer = document.getElementById('videoPlayer'); const playerModal = document.getElementById('playerModal'); if (!channelNameEl || !videoPlayer || !playerModal) { console.error('Required elements not found'); alert('Video player not available'); 
+
+----- script http://khulnaplex.net/assets/js/script.js?v=46.2 -> 200 text/javascript -> http://khulnaplex.net/assets/js/script.js?v=46.2 (71929 chars)
+…               window.location.pathname.endsWith('/htdocs/') || 
+                   window.location.pathname.endsWith('/htdocs');
+
+    if (isHome) {
+        initContinueWatchingWidget();
+    } else {
+        // Clean up on all other pages (especially watch.php)
+        const oldFloatBtn = document.getElementById('kpCwFloatingBtn');
+        if (oldFloatBtn) oldFloatBtn.remove();
+        const oldCwPanel = document.getElementById('kpCwPopupPanel');
+        if (oldCwPanel) oldCwPanel.remove();
+    }
+
+    const oldResumePrompt = document.getElementById('playerResumePrompt');
+    if (oldResumePrompt) oldResumePrompt.remove();
+    const oldModal = document.getElementById('kp-shortcuts-modal');
+    if (oldModal) oldModal.remove();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+} else {
+    initApp();
+}
+
+/* ========================================================
+   1. NAVIGATION & MOBILE MENU
+   ======================================================== */
+function initNavigation() {
+    const navToggles = document.querySelectorAll('.nav-toggle, .hamburger, #navToggle');
+    const navMenus = document.querySelectorAll('.nav-menu, #navMenu');
+
+    if (!navToggles.length || !navMenus.length) return;
+
+    navToggles.forEach(toggle => {
+        // Direct onclick assignment ensures no duplicate listeners toggle on/off
+        toggle.onclick = function (e) {
+            e.preventDefault(
+… .href = `search.php?q=${encodeURIComponent(query)}`;
+            viewAllEl.innerHTML = `View all results for "<strong>${escapeHtml(query)}</strong>" <i class="fas fa-arrow-right"></i>`;
+
+            debounceTimer = setTimeout(() => {
+                fetch(`ajax-search.php?q=${encodeURIComponent(query)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (!data.success || !data.results || data.results.length === 0) {
+                            listEl.innerHTML = `
+                                <div class="live-search-empty">
+                                    No results found for "${escapeHtml(query)}"
+                                </div>
+                            `;
+                            return;
+                        }
+
+                        renderSearchResults(data.results, query, listEl);
+                        activeIndex = -1;
+                    })
+                    .catch(err => {
+                        console.error('Search error:', err);
+                        listEl.innerHTML = `<div class="live-search-empty">Search unavailable.</div>`;
+                    });
+            }, 200);
+        });
+
+        input.addEventListener('keydown', function (e) {
+            const items = listEl.querySelectorAll('.live-search-item');
+            if (!dropdown.classList.contains('show') || items.length === 0) {
+                if (e.key === 'Enter') {
+ 
+… equestMovieForm');
+        if (form) form.reset();
+        const msg = document.getElementById('requestMessage');
+        if (msg) msg.style.display = 'none';
+    }
+}
+
+// Global open handlers
+function openMovie(movieId) {
+    window.location.href = `watch.php?id=${movieId}&type=movie`;
+}
+
+function openSeries(seriesId) {
+    window.location.href = `watch.php?id=${seriesId}&type=series&season=1&episode=1`;
+}
+
+/* ========================================================
+   5. CINEMA PLAYER ENHANCEMENTS (watch.php)
+   ======================================================== */
+document.addEventListener('DOMContentLoaded', function () {
+    initCinemaPlayer();
+    initWatchedEpisodes();
+});
+
+function initCinemaPlayer() {
+    const player = document.getElementById('moviePlayer');
+    if (!player) return;
+
+    initAmbientGlow(player);
+    initTheaterMode();
+    initSmartCast(player);
+    initPictureInPicture(player);
+    initAutoNextEpisode(player);
+    initContinueWatchingTracker(player);
+}
+
+/* --- 5.1 Real-time Cinema Ambient Glow --- */
+function initAmbientGlow(player) {
+    const canvas = document.getElementById('ambientCanvas');
+    const toggleBtn = document.getElementById('toggleAmbientBtn');
+    const wrapper = document.getElementById('videoAmbientWrapper');
+    if (!canvas || !wrapper) return;
+
+    const ctx = canvas.getContext('2d', { willReadFrequently: false });
+    let isAmbientEnabled = localStorage.getItem('khulnaplex_a
+… ider.value : 1990;
+        const sort = sortSelect ? sortSelect.value : 'rating_desc';
+
+        const url = `ajax-discover.php?rating=${rating}&year_min=${yearMin}&type=${currentType}&genre=${encodeURIComponent(currentGenre)}&sort=${sort}`;
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                if (spinner) spinner.style.display = 'none';
+                if (!data.success || !data.items || data.items.length === 0) {
+                    if (countEl) countEl.textContent = '0 Titles Found';
+                    grid.innerHTML = `
+                        <div class="no-content" style="grid-column: 1/-1; padding: 3rem 1rem; text-align: center;">
+                            <i class="fas fa-search" style="font-size: 3rem; color: #c82333; margin-bottom: 1rem; display: block;"></i>
+                            <h3 style="color: #fff; margin-bottom: 0.5rem;">No content found</h3>
+                            <p style="color: #ccc;">Try lowering the minimum rating or broadening the year range.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (countEl) countEl.textContent = `${data.count} Titles Found`;
+                grid.innerHTML = data.items.map(item => `
+                    <div class="movie-card" onclick="open${item.type === 'series' ? 'Series' : 'Movie'}(${item.id})">
+                        <div class="movie-post
+…             `).join('');
+            })
+            .catch(err => {
+                if (spinner) spinner.style.display = 'none';
+                if (countEl) countEl.textContent = 'Error loading matches';
+            });
+    }
+
+    function debouncedFetch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(fetchResults, 200);
+    }
+
+    if (ratingSlider) {
+        ratingSlider.addEventListener('input', () => {
+            if (ratingBadge) ratingBadge.textContent = `${parseFloat(ratingSlider.value).toFixed(1)}+`;
+            debouncedFetch();
+        });
+    }
+
+    if (yearMinSlider) {
+        yearMinSlider.addEventListener('input', () => {
+            const currentYear = new Date().getFullYear();
+            if (yearBadge) yearBadge.textContent = `${yearMinSlider.value} - ${currentYear}`;
+            debouncedFetch();
+        });
+    }
+
+    typeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            typeBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentType = btn.getAttribute('data-type');
+            fetchResults();
+        });
+    });
+
+    genreChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            genreChips.forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            currentGenre = chip.getAttribute('data-genre');
+            fetchResults();
+        });
+
+… if (yearMinSlider) {
+        yearMinSlider.addEventListener('input', () => {
+            const currentYear = new Date().getFullYear();
+            if (yearBadge) yearBadge.textContent = `${yearMinSlider.value} - ${currentYear}`;
+            debouncedFetch();
+        });
+    }
+
+    typeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            typeBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentType = btn.getAttribute('data-type');
+            fetchResults();
+        });
+    });
+
+    genreChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            genreChips.forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            currentGenre = chip.getAttribute('data-genre');
+            fetchResults();
+        });
+    });
+
+    if (sortSelect) {
+        sortSelect.addEventListener('change', fetchResults);
+    }
+
+    // Initial load
+    fetchResults();
+}
+
+/* Toast notification helper */
+function showToast(msg) {
+    let toast = document.getElementById('kpToast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'kpToast';
+        toast.style.cssText = 'position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.95); color: #fff; padding: 12px 24px; border-radius: 30px; border: 1px solid rgba(239,68,68,0.5); box-shadow: 0 10px 3
+…  = new FormData();
+            formData.append('page_type', pageType);
+            formData.append('content_id', contentId);
+            formData.append('content_type', contentType);
+            formData.append('page_title', pageTitle);
+
+            fetch('ajax-heartbeat.php', {
+                method: 'POST',
+                body: formData
+            }).catch(() => { });
+        } catch (e) { }
+    }
+
+    // Ping every 30 seconds while active on page
+    setInterval(sendHeartbeat, 30000);
+})();
+
+/* ========================================================
+   7.1 AUTOMATIC DOWNLOAD TRACKER
+   ======================================================== */
+(function initDownloadTracker() {
+    document.addEventListener('click', function (e) {
+        const dlBtn = e.target.closest('a.download-btn, a.dl-quality-btn, a[download], a.play-episode-btn[title*="Download"], a[href*="download.php"]');
+        if (!dlBtn) return;
+
+        try {
+            const params = new URLSearchParams(window.location.search);
+            let title = document.title ? document.title.replace(' - Khulnaplex', '').trim() : '';
+            let contentId = params.get('id') || '';
+            let contentType = params.get('type') || (window.location.pathname.includes('software') ? 'software' : 'movie');
+
+            // If inside software card
+            const softwareCard = dlBtn.closest('.software-card');
+            if (softwareCard) {
+                const 
+… Id);
+            fd.append('content_type', contentType);
+            fd.append('file_name', fileName);
+
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon('ajax-download-track.php', fd);
+            } else {
+                fetch('ajax-download-track.php', { method: 'POST', body: fd, keepalive: true }).catch(() => { });
+            }
+        } catch (err) { }
+    });
+})();
+
+/* ========================================================
+   8. NETFLIX-STYLE TRAILER PREVIEW ON HOVER ENGINE
+   ======================================================== */
+(function initNetflixHoverTrailer() {
+    let previewCard = null;
+    let hoverTimer = null;
+    let hideTimer = null;
+    let currentCard = null;
+    let isMuted = true;
+    const trailerCache = {};
+
+    function createPreviewElement() {
+        if (previewCard) return;
+        previewCard = document.createElement('div');
+        previewCard.className = 'netflix-preview-card';
+        previewCard.id = 'netflixTrailerPreview';
+        document.body.appendChild(previewCard);
+
+        previewCard.addEventListener('mouseenter', () => {
+            clearTimeout(hideTimer);
+        });
+
+        previewCard.addEventListener('mouseleave', () => {
+            scheduleHide();
+        });
+    }
+
+    function scheduleHide() {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+            hidePreview();
+        }, 180);
+    }
+
+    function hidePreview
+…    let typeMatch = onclickStr.match(/type=([a-zA-Z0-9_]+)/);
+                return { id: watchMatch[1], type: typeMatch ? typeMatch[1] : 'movie' };
+            }
+        }
+
+        // 3. Anchor tags
+        const link = card.querySelector('a[href*="watch.php"]') || (card.tagName === 'A' ? card : null);
+        if (link) {
+            const href = link.getAttribute('href') || '';
+            const params = new URLSearchParams(href.split('?')[1] || '');
+            if (params.get('id')) {
+                return { id: params.get('id'), type: params.get('type') || 'movie' };
+            }
+        }
+
+        return null;
+    }
+
+    async function showPreview(card) {
+        const info = extractCardInfo(card);
+        if (!info || !info.id) return;
+
+        createPreviewElement();
+        clearTimeout(hideTimer);
+        currentCard = card;
+
+        const contentId = info.id;
+        const contentType = info.type;
+
+        // Position preview card centered over the hovered element
+        const rect = card.getBoundingClientRect();
+        const cardWidth = 320;
+        let left = rect.left + (rect.width / 2) - (cardWidth / 2);
+        let top = rect.top - 15;
+
+        // Viewport bounds checking
+        if (left < 10) left = 10;
+        if (left + cardWidth > window.innerWidth - 10) left = window.innerWidth - cardWidth - 10;
+        if (top < 65) top = rect.bottom + 10;
+
+        previewCard.style.top = `${top}px`;
+        previewCa
+… ewCard.style.top = `${top}px`;
+        previewCard.style.left = `${left}px`;
+
+        // Fetch or get from cache
+        let data = trailerCache[`${contentType}_${contentId}`];
+        if (!data) {
+            try {
+                const res = await fetch(`ajax-trailer.php?id=${contentId}&type=${contentType}`);
+                data = await res.json();
+                if (data && data.success) {
+                    trailerCache[`${contentType}_${contentId}`] = data;
+                }
+            } catch (e) {
+                return;
+            }
+        }
+
+        if (!data || !data.success || currentCard !== card) return;
+
+        // Get poster/backdrop
+        const posterImg = card.querySelector('img');
+        const posterSrc = posterImg ? posterImg.src : (data.backdrop_path || data.poster_path || '');
+        const backdropSrc = data.backdrop_path ? (data.backdrop_path.startsWith('http') ? data.backdrop_path : data.backdrop_path) : posterSrc;
+
+        let mediaHtml = '';
+        const originParam = window.location.origin ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
+        if (data.trailer_key) {
+            mediaHtml = `
+                <iframe class="np-iframe" src="https://www.youtube.com/embed/${encodeURIComponent(data.trailer_key)}?autoplay=1&mute=${isMuted ? 1 : 0}&controls=0&modestbranding=1&loop=1&playlist=${encodeURIComponent(data.trailer_key)}&rel=0&playsinline=1&enablejsapi=1${originParam}" r
+… ata.backdrop_path) : posterSrc;
+
+        let mediaHtml = '';
+        const originParam = window.location.origin ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
+        if (data.trailer_key) {
+            mediaHtml = `
+                <iframe class="np-iframe" src="https://www.youtube.com/embed/${encodeURIComponent(data.trailer_key)}?autoplay=1&mute=${isMuted ? 1 : 0}&controls=0&modestbranding=1&loop=1&playlist=${encodeURIComponent(data.trailer_key)}&rel=0&playsinline=1&enablejsapi=1${originParam}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            `;
+        } else if (data.trailer_query) {
+            mediaHtml = `
+                <iframe class="np-iframe" src="https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(data.trailer_query)}&autoplay=1&mute=${isMuted ? 1 : 0}&controls=0&modestbranding=1&loop=1${originParam}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            `;
+        }
+
+        previewCard.innerHTML = `
+            <div class="np-media-wrapper">
+                <img class="np-backdrop" src="${backdropSrc}" alt="${escapeHtml(data.title)}" />
+                ${mediaHtml}
+                <div class="np-media-overlay"></div>
+                <button class="np-sound-toggle" onclick="togglePreviewSound(event)" 
+… en-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            `;
+        } else if (data.trailer_query) {
+            mediaHtml = `
+                <iframe class="np-iframe" src="https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(data.trailer_query)}&autoplay=1&mute=${isMuted ? 1 : 0}&controls=0&modestbranding=1&loop=1${originParam}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            `;
+        }
+
+        previewCard.innerHTML = `
+            <div class="np-media-wrapper">
+                <img class="np-backdrop" src="${backdropSrc}" alt="${escapeHtml(data.title)}" />
+                ${mediaHtml}
+                <div class="np-media-overlay"></div>
+                <button class="np-sound-toggle" onclick="togglePreviewSound(event)" title="Toggle sound">
+                    <i class="fas ${isMuted ? 'fa-volume-mute' : 'fa-volume-up'}"></i>
+                </button>
+            </div>
+            <div class="np-body">
+                <div class="np-actions">
+                    <a href="watch.php?id=${data.id}&type=${data.type}" class="np-btn-play">
+                        <i class="fas fa-play"></i> Watch Now
+                    </a>
+                    <button class="np-btn-icon" onclick="toggleWatchlist(event, ${data.id}, '${data.type}', '${escapeHtml(data.title)}', '${po
+… oggle sound">
+                    <i class="fas ${isMuted ? 'fa-volume-mute' : 'fa-volume-up'}"></i>
+                </button>
+            </div>
+            <div class="np-body">
+                <div class="np-actions">
+                    <a href="watch.php?id=${data.id}&type=${data.type}" class="np-btn-play">
+                        <i class="fas fa-play"></i> Watch Now
+                    </a>
+                    <button class="np-btn-icon" onclick="toggleWatchlist(event, ${data.id}, '${data.type}', '${escapeHtml(data.title)}', '${posterSrc}')" title="Add to Watchlist">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="np-title">${escapeHtml(data.title)}</div>
+                <div class="np-meta">
+                    <span class="np-rating"><i class="fas fa-star"></i> ${data.rating}</span>
+                    <span>${data.year}</span>
+                    <span class="np-badge-hd">HD</span>
+                </div>
+                <div class="np-genres">${escapeHtml(data.genre)}</div>
+            </div>
+        `;
+
+        previewCard.classList.add('active');
+    }
+
+    function attachHoverListeners() {
+        const cards = document.querySelectorAll('.movie-card, .trending-card, .top10-poster-wrap, .carousel-slide > div');
+        cards.forEach(card => {
+            if (card._hasHoverPreview) return;
+            card._hasHoverPreview = true;
+
+
+… createElement('div');
+        container.id = 'kp-activity-toast-container';
+        document.body.appendChild(container);
+    }
+
+    let isDismissed = false;
+    let liveQueue = [];
+    let queueIndex = 0;
+
+    function fetchLiveActivity() {
+        fetch('ajax-live-activity.php')
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.success && Array.isArray(data.activities) && data.activities.length > 0) {
+                    liveQueue = data.activities;
+                    queueIndex = 0;
+                }
+            })
+            .catch(() => {
+                // Fallback will activate if API fails
+            });
+    }
+
+    // Fetch initial real-time activity immediately
+    fetchLiveActivity();
+    // Refresh real-time data every 2.5 minutes
+    setInterval(fetchLiveActivity, 150000);
+
+    function showNextToast() {
+        if (isDismissed) return;
+
+        if (liveQueue.length > 0) {
+            item = liveQueue[queueIndex % liveQueue.length];
+            queueIndex++;
+        } else {
+            // Only show toast if real live activity exists
+            return;
+        }
+
+        if (!item) return;
+
+        const toast = document.createElement('div');
+        toast.className = 'kp-activity-toast';
+        toast.innerHTML = `
+            <img class="kp-activity-poster" src="${item.poster}" alt="${item.title}" onerror="this.src='assets/images/default-poster.jpg'">
+          
+… )) return;
+    localStorage.removeItem(CW_STORAGE_KEY);
+    initContinueWatchingWidget();
+    if (typeof showToast === 'function') {
+        showToast('Continue Watching history cleared');
+    }
+}
+
+// 8.1 Track Player Progress and Resume Playback in watch.php (Silent, No UI on video)
+function initContinueWatchingTracker(player) {
+    if (!player) return;
+
+    // Ensure no floating continue watching button or panel appears on watch.php
+    const oldFloatBtn = document.getElementById('kpCwFloatingBtn');
+    if (oldFloatBtn) oldFloatBtn.remove();
+    const oldCwPanel = document.getElementById('kpCwPopupPanel');
+    if (oldCwPanel) oldCwPanel.remove();
+    const oldResumePrompt = document.getElementById('playerResumePrompt');
+    if (oldResumePrompt) oldResumePrompt.remove();
+
+    const contentId = player.dataset.contentId;
+    const contentType = player.dataset.contentType || 'movie';
+    const contentTitle = player.dataset.contentTitle;
+    const contentPoster = player.dataset.contentPoster;
+    const season = player.dataset.season ? parseInt(player.dataset.season) : null;
+    const episode = player.dataset.episode ? parseInt(player.dataset.episode) : null;
+    const epTitle = player.dataset.epTitle || null;
+
+    if (!contentId || !contentTitle) return;
+
+    const itemKey = contentType === 'series' && season && episode 
+        ? `series_${contentId}_s${season}_e${episode}` 
+        : `movie_${contentId}`;
+
+    function saveProg
+… rent / duration) * 100;
+
+        let list = getContinueWatchingList().filter(item => item.key !== itemKey);
+
+        // Save if played at least 5 seconds and not finished (>95%)
+        if (current >= 5 && percent < 95) {
+            let watchUrl = `watch.php?id=${contentId}&type=${contentType}`;
+            if (contentType === 'series' && season && episode) {
+                watchUrl += `&season=${season}&episode=${episode}`;
+            }
+            watchUrl += `&t=${Math.floor(current)}`;
+
+            const entry = {
+                key: itemKey,
+                id: contentId,
+                type: contentType,
+                title: contentTitle,
+                poster: contentPoster,
+                season: season,
+                episode: episode,
+                epTitle: epTitle,
+                currentTime: Math.floor(current),
+                duration: Math.floor(duration),
+                percentage: Math.min(100, Math.max(1, Math.round(percent))),
+                url: watchUrl,
+                updatedAt: Date.now()
+            };
+
+            list.unshift(entry);
+            if (list.length > 20) list = list.slice(0, 20);
+            saveContinueWatchingList(list);
+        } else if (percent >= 95) {
+            saveContinueWatchingList(list);
+        }
+    }
+
+    // Seamless silent resume (without any popups on video player)
+    const urlParams = new URLSearchParams(window.location.search);
+    const resumeTime = 
+----- quoted words in it about series / api
+'series' `watch.php?id=${seriesId}&type=series&season=1&episode=1` 'Series' `series_${contentId}_s${season}_e${episode}`
+
+----- http://khulnaplex.net/movies.php -> 200 text/html; charset=UTF-8 -> http://khulnaplex.net/movies.php (39904 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>All Movies - Khulnaplex</title> <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin> <link rel="preconnect" href="https://image.tmdb.org" crossorigin> <link rel="dns-prefetch" href="https://image.tmdb.org"> <link rel="stylesheet" href="assets/css/style.css?v=46.2"> <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> <script> function openMovie(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=movie'; } </script> <!-- PWA Setup --> <link rel="manifest" href="manifest.json"> <meta name="theme-color" content="#e50914"> <link rel="apple-touch-icon" href="a
+… f="https://image.tmdb.org"> <link rel="stylesheet" href="assets/css/style.css?v=46.2"> <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> <script> function openMovie(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=movie'; } </script> <!-- PWA Setup --> <link rel="manifest" href="manifest.json"> <meta name="theme-color" content="#e50914"> <link rel="apple-touch-icon" href="assets/images/icon-192.png"> </head> <body> <!-- Navigation --> <nav class="navbar"> <div class="nav-container"> <div class="nav-logo"> <a href="index.php"> <h2><i class="fas fa-play-circle"></i> Khulnaplex</h2> </a> </div> <div class="nav-menu"> <a href="index.php" class="nav-link"> <i class="fas fa-home"></i> Home </a> <div class="nav-item dropdown"> <a href="movies.php" class="nav-link active"> <i class="fas fa-film"></i> Movies <i class="fas fa-chevron-down"></i> </a> <div class="dropdown-menu"> <a href="movies.php">All Movies</a> <a href="movies.php?category=bangla">Bangla Movies</a> <a href="movies.php?category=english">English Movies</a> <a href="movies.php?category=hindi">Hindi Movies</a> <a href="movies.php?category=animation">Animation</a> <a href="movies.php?category=tamil">Tamil Movies</a> <a href="movies.php?category=dub">Dubbed Movies</a> </div> </div> <a href="series.php" class="nav-link"> <i class="fas fa-tv"></i> TV Shows </a> <a href="tv/" class="nav-link"> 
+…  '<i class="fas fa-spinner fa-spin"></i> Sending...'; messageDiv.style.display = 'none'; const formData = new FormData(); formData.append('client_id', clientId); formData.append('movie_name', movieName); formData.append('user_message', userMessage); fetch('request-movie.php', { method: 'POST', body: formData }) .then(response => response.json()) .then(data => { if (data.success) { messageDiv.style.color = '#4ade80'; messageDiv.textContent = data.message; messageDiv.style.display = 'block'; form.reset(); setTimeout(() => { closeRequestModal(); }, 2500); } else { messageDiv.style.color = '#f87171'; messageDiv.textContent = data.message; messageDiv.style.display = 'block'; } }) .catch(error => { messageDiv.style.color = '#f87171'; messageDiv.textContent = 'An error occurred. Please try again later.'; messageDiv.style.display = 'block'; }) .finally(() => { submitBtn.disabled = false; submitBtn.innerHTML</script> </body> </html> 
+
+----- http://khulnaplex.net/movies.php?category=bangla -> 200 text/html; charset=UTF-8 -> http://khulnaplex.net/movies.php?category=bangla (39414 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Bangla Movies - Khulnaplex</title> <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin> <link rel="preconnect" href="https://image.tmdb.org" crossorigin> <link rel="dns-prefetch" href="https://image.tmdb.org"> <link rel="stylesheet" href="assets/css/style.css?v=46.2"> <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> <script> function openMovie(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=movie'; } </script> <!-- PWA Setup --> <link rel="manifest" href="manifest.json"> <meta name="theme-color" content="#e50914"> <link rel="apple-touch-icon" href
+… f="https://image.tmdb.org"> <link rel="stylesheet" href="assets/css/style.css?v=46.2"> <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> <script> function openMovie(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=movie'; } </script> <!-- PWA Setup --> <link rel="manifest" href="manifest.json"> <meta name="theme-color" content="#e50914"> <link rel="apple-touch-icon" href="assets/images/icon-192.png"> </head> <body> <!-- Navigation --> <nav class="navbar"> <div class="nav-container"> <div class="nav-logo"> <a href="index.php"> <h2><i class="fas fa-play-circle"></i> Khulnaplex</h2> </a> </div> <div class="nav-menu"> <a href="index.php" class="nav-link"> <i class="fas fa-home"></i> Home </a> <div class="nav-item dropdown"> <a href="movies.php" class="nav-link active"> <i class="fas fa-film"></i> Movies <i class="fas fa-chevron-down"></i> </a> <div class="dropdown-menu"> <a href="movies.php">All Movies</a> <a href="movies.php?category=bangla">Bangla Movies</a> <a href="movies.php?category=english">English Movies</a> <a href="movies.php?category=hindi">Hindi Movies</a> <a href="movies.php?category=animation">Animation</a> <a href="movies.php?category=tamil">Tamil Movies</a> <a href="movies.php?category=dub">Dubbed Movies</a> </div> </div> <a href="series.php" class="nav-link"> <i class="fas fa-tv"></i> TV Shows </a> <a href="tv/" class="nav-link"> 
+…  '<i class="fas fa-spinner fa-spin"></i> Sending...'; messageDiv.style.display = 'none'; const formData = new FormData(); formData.append('client_id', clientId); formData.append('movie_name', movieName); formData.append('user_message', userMessage); fetch('request-movie.php', { method: 'POST', body: formData }) .then(response => response.json()) .then(data => { if (data.success) { messageDiv.style.color = '#4ade80'; messageDiv.textContent = data.message; messageDiv.style.display = 'block'; form.reset(); setTimeout(() => { closeRequestModal(); }, 2500); } else { messageDiv.style.color = '#f87171'; messageDiv.textContent = data.message; messageDiv.style.display = 'block'; } }) .catch(error => { messageDiv.style.color = '#f87171'; messageDiv.textContent = 'An error occurred. Please try again later.'; messageDiv.style.display = 'block'; }) .finally(() => { submitBtn.disabled = false; submitBtn.innerHTML</script> </body> </html> 
+
+----- http://khulnaplex.net/movies.php?category=english -> 200 text/html; charset=UTF-8 -> http://khulnaplex.net/movies.php?category=english (40058 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>English Movies - Khulnaplex</title> <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin> <link rel="preconnect" href="https://image.tmdb.org" crossorigin> <link rel="dns-prefetch" href="https://image.tmdb.org"> <link rel="stylesheet" href="assets/css/style.css?v=46.2"> <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> <script> function openMovie(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=movie'; } </script> <!-- PWA Setup --> <link rel="manifest" href="manifest.json"> <meta name="theme-color" content="#e50914"> <link rel="apple-touch-icon" hre
+… f="https://image.tmdb.org"> <link rel="stylesheet" href="assets/css/style.css?v=46.2"> <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> <script> function openMovie(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=movie'; } </script> <!-- PWA Setup --> <link rel="manifest" href="manifest.json"> <meta name="theme-color" content="#e50914"> <link rel="apple-touch-icon" href="assets/images/icon-192.png"> </head> <body> <!-- Navigation --> <nav class="navbar"> <div class="nav-container"> <div class="nav-logo"> <a href="index.php"> <h2><i class="fas fa-play-circle"></i> Khulnaplex</h2> </a> </div> <div class="nav-menu"> <a href="index.php" class="nav-link"> <i class="fas fa-home"></i> Home </a> <div class="nav-item dropdown"> <a href="movies.php" class="nav-link active"> <i class="fas fa-film"></i> Movies <i class="fas fa-chevron-down"></i> </a> <div class="dropdown-menu"> <a href="movies.php">All Movies</a> <a href="movies.php?category=bangla">Bangla Movies</a> <a href="movies.php?category=english">English Movies</a> <a href="movies.php?category=hindi">Hindi Movies</a> <a href="movies.php?category=animation">Animation</a> <a href="movies.php?category=tamil">Tamil Movies</a> <a href="movies.php?category=dub">Dubbed Movies</a> </div> </div> <a href="series.php" class="nav-link"> <i class="fas fa-tv"></i> TV Shows </a> <a href="tv/" class="nav-link"> 
+…  '<i class="fas fa-spinner fa-spin"></i> Sending...'; messageDiv.style.display = 'none'; const formData = new FormData(); formData.append('client_id', clientId); formData.append('movie_name', movieName); formData.append('user_message', userMessage); fetch('request-movie.php', { method: 'POST', body: formData }) .then(response => response.json()) .then(data => { if (data.success) { messageDiv.style.color = '#4ade80'; messageDiv.textContent = data.message; messageDiv.style.display = 'block'; form.reset(); setTimeout(() => { closeRequestModal(); }, 2500); } else { messageDiv.style.color = '#f87171'; messageDiv.textContent = data.message; messageDiv.style.display = 'block'; } }) .catch(error => { messageDiv.style.color = '#f87171'; messageDiv.textContent = 'An error occurred. Please try again later.'; messageDiv.style.display = 'block'; }) .finally(() => { submitBtn.disabled = false; submitBtn.innerHTML</script> </body> </html> 
+
+----- http://khulnaplex.net/movies.php?category=hindi -> 200 text/html; charset=UTF-8 -> http://khulnaplex.net/movies.php?category=hindi (39984 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Hindi Movies - Khulnaplex</title> <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin> <link rel="preconnect" href="https://image.tmdb.org" crossorigin> <link rel="dns-prefetch" href="https://image.tmdb.org"> <link rel="stylesheet" href="assets/css/style.css?v=46.2"> <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> <script> function openMovie(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=movie'; } </script> <!-- PWA Setup --> <link rel="manifest" href="manifest.json"> <meta name="theme-color" content="#e50914"> <link rel="apple-touch-icon" href=
+… f="https://image.tmdb.org"> <link rel="stylesheet" href="assets/css/style.css?v=46.2"> <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> <script> function openMovie(id) { window.location.href = 'watch.php?id=' + encodeURIComponent(id) + '&type=movie'; } </script> <!-- PWA Setup --> <link rel="manifest" href="manifest.json"> <meta name="theme-color" content="#e50914"> <link rel="apple-touch-icon" href="assets/images/icon-192.png"> </head> <body> <!-- Navigation --> <nav class="navbar"> <div class="nav-container"> <div class="nav-logo"> <a href="index.php"> <h2><i class="fas fa-play-circle"></i> Khulnaplex</h2> </a> </div> <div class="nav-menu"> <a href="index.php" class="nav-link"> <i class="fas fa-home"></i> Home </a> <div class="nav-item dropdown"> <a href="movies.php" class="nav-link active"> <i class="fas fa-film"></i> Movies <i class="fas fa-chevron-down"></i> </a> <div class="dropdown-menu"> <a href="movies.php">All Movies</a> <a href="movies.php?category=bangla">Bangla Movies</a> <a href="movies.php?category=english">English Movies</a> <a href="movies.php?category=hindi">Hindi Movies</a> <a href="movies.php?category=animation">Animation</a> <a href="movies.php?category=tamil">Tamil Movies</a> <a href="movies.php?category=dub">Dubbed Movies</a> </div> </div> <a href="series.php" class="nav-link"> <i class="fas fa-tv"></i> TV Shows </a> <a href="tv/" class="nav-link"> 
+…  '<i class="fas fa-spinner fa-spin"></i> Sending...'; messageDiv.style.display = 'none'; const formData = new FormData(); formData.append('client_id', clientId); formData.append('movie_name', movieName); formData.append('user_message', userMessage); fetch('request-movie.php', { method: 'POST', body: formData }) .then(response => response.json()) .then(data => { if (data.success) { messageDiv.style.color = '#4ade80'; messageDiv.textContent = data.message; messageDiv.style.display = 'block'; form.reset(); setTimeout(() => { closeRequestModal(); }, 2500); } else { messageDiv.style.color = '#f87171'; messageDiv.textContent = data.message; messageDiv.style.display = 'block'; } }) .catch(error => { messageDiv.style.color = '#f87171'; messageDiv.textContent = 'An error occurred. Please try again later.'; messageDiv.style.display = 'block'; }) .finally(() => { submitBtn.disabled = false; submitBtn.innerHTML</script> </body> </html> 
+
+===== http://172.16.50.7/DHAKA-FLIX-7/ -> failed fetch failed (ETIMEDOUT) (0 chars)
 
 
 
-===== http://172.16.50.14/DHAKA-FLIX-14/ -> failed fetch failed (0 chars)
+===== http://172.16.50.14/DHAKA-FLIX-14/ -> failed fetch failed (ETIMEDOUT) (0 chars)
 
+
+
+===== http://cineplexbd.net/category.php?category=1 -> 200 text/html; charset=UTF-8 -> http://cineplexbd.net/category.php?category=1 (97170 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8" /> <title>1 Movies</title> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css" /> <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/fill/style.css" /> </head> <body class="text-white"> <header id="siteHeader" class="text-white sticky top-0 z-50 shadow-2xl"> <div class="flex flex-wrap items-center justify-between px-4 py-3 lg:px-8"> <div class="flex items-center gap-5 flex-wrap"> <button onclick="toggleMobileMenu()" class="lg:hidden text-slate-300 hover:text-white" aria-label="Open Menu" type="button"> </button> <div class="tubelight"> <a href="/index.php" class="tube" aria-label="CINEPLEX BD"><span>C</span><span>I</span><span>N</span><span>E</span><span>P</span><span>L</span><span>E</span><span>X</span><span>&nbsp;</span><span>B</span><span>D</span></a> </div> <nav class="hidden lg:flex items-center gap-2 flex-wrap"> <a href="/category.php" class="menu-chip "> Home </a> <!-- MOVIE MEGA MENU --> <div id="movieMega" class="mega-wrap"> <button id="movieBtn" class="menu-chip" aria-haspopup="true" aria-expanded="false" type="button"> Movie </button> <div class="mega-dd" id="movieDd"> <div class="mega-inner"> <div class="movie-grid-compact"> <!-- Col 1 --> <div> <div class="modern-header">Categories</div> <ul class="tvs-sublist"> <li><a class="modern-link" href="/category.php?cat
+… ist"> <li><a class="modern-link" href="/tcategory.php?category=AEW+Wrestling">AEW Wrestling</a></li> <li><a class="modern-link" href="/tcategory.php?category=WWE+Wrestling">WWE Wrestling</a></li> </ul> </div> </div> </div> </div> </div> <a href="top_watch.php" class="menu-chip">TOP WATCH</a> <a href="http://software.cineplexbd.net/software/" class="menu-chip">Software</a> <!-- <a href="http://software.cineplexbd.net/software/tutorial.php" class="menu-chip">Tutorial</a> --> </nav> </div> <div class="flex items-center gap-3 mt-3 lg:mt-0 ml-auto w-full lg:w-auto"> <select onchange="window.location.href=this.value" class="bg-slate-900/90 backdrop-blur px-3 py-2 rounded-xl text-xs uppercase border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-sky-500"> <option value="#">Select Year</option> </select> <div class="relative w-full lg:w-72" id="searchWrap"> <form id="topSearchForm" class="relative"> <input type="text" id="searchBar" name="q" class="w-full pr-16 pl-4 py-2 bg-slate-900/80 backdrop-blur border border-white/10 rounded-xl text-white text-sm focus:outline-none transition-all duration-200" placeholder="Search movie / series..." autocomplete="off"> <button type="button" id="advSearchBtn" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 text-[10px] font-bold tracking-wider uppercase border border-sky-500/30 transition-all"> Adv </but
+
+----- http://cineplexbd.net/category.php -> 200 text/html; charset=UTF-8 -> http://cineplexbd.net/index.php (272957 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <title>CinePlex | Largest World</title> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css"> <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/fill/style.css"> <link rel="icon" type="image/png" href="/favicon.png?v=2"> <!-- Instant Preloader Suppressor Script --> </head> <body class="text-white min-h-screen"> <div id="preloader"> <div class="loader-logo">CINEPLEX</div> <div class="loading-dots flex space-x-2"> <div class="w-4 h-4 bg-yellow-500 rounded-full"></div> <div class="w-4 h-4 bg-yellow-500 rounded-full"></div> <div class="w-4 h-4 bg-yellow-500 rounded-full"></div> </div> </div> <d
+… ist"> <li><a class="modern-link" href="/tcategory.php?category=AEW+Wrestling">AEW Wrestling</a></li> <li><a class="modern-link" href="/tcategory.php?category=WWE+Wrestling">WWE Wrestling</a></li> </ul> </div> </div> </div> </div> </div> <a href="top_watch.php" class="menu-chip">TOP WATCH</a> <a href="http://software.cineplexbd.net/software/" class="menu-chip">Software</a> <!-- <a href="http://software.cineplexbd.net/software/tutorial.php" class="menu-chip">Tutorial</a> --> </nav> </div> <div class="flex items-center gap-3 mt-3 lg:mt-0 ml-auto w-full lg:w-auto"> <div class="relative w-full lg:w-72" id="searchWrap"> <form id="topSearchForm" class="relative"> <input type="text" id="searchBar" name="q" class="w-full pr-16 pl-4 py-2 bg-slate-900/80 backdrop-blur border border-white/10 rounded-xl text-white text-sm focus:outline-none transition-all duration-200" placeholder="Search movie / series..." autocomplete="off"> <button type="button" id="advSearchBtn" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 text-[10px] font-bold tracking-wider uppercase border border-sky-500/30 transition-all"> Adv </button> </form> <div id="searchResults" class="absolute left-0 top-full mt-2 w-full rounded-2xl hidden bg-slate-900/95 backdrop-blur-xl border border-white/10 shadow-2xl z-[7000] max-h-[520px] overflow-y-auto p-2"></div> </div> </div> </div> </header> <!-- MOBILE ME
+… "/tvs.php" class="text-xs font-bold px-3 py-1.5 border border-white/20 rounded hover:bg-white/10 transition">SEE ALL</a> </div> <div class="relative group"> <div id="tvRow" class="overflow-x-auto no-scrollbar pr-2"> <div class="flex gap-4"> <a href="watch.php?id=36576&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_132610_0eab84a2.png" alt="Kotha Bondhu" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-yellow-400">0.0
+… class="inline-flex items-center gap-1 text-[11px]"> <i class="ph ph-clock-afternoon text-yellow-300"></i>1 hour ago </span> <span class="text-emerald-400 font-bold text-[12px] sm:text-[13px] tracking-wide"> 9 Hits </span> </div> </div> </a> <a href="watch.php?id=36575&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_125908_77c57113.png" alt="Chachato Boner Pream" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-yellow-
+… lass="inline-flex items-center gap-1 text-[11px]"> <i class="ph ph-clock-afternoon text-yellow-300"></i>2 hours ago </span> <span class="text-emerald-400 font-bold text-[12px] sm:text-[13px] tracking-wide"> 6 Hits </span> </div> </div> </a> <a href="watch.php?id=36574&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_130504_67e0f6ee.png" alt="X Girlfriend Jokhon Bou 2" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-ye
+… lass="inline-flex items-center gap-1 text-[11px]"> <i class="ph ph-clock-afternoon text-yellow-300"></i>3 hours ago </span> <span class="text-emerald-400 font-bold text-[12px] sm:text-[13px] tracking-wide"> 7 Hits </span> </div> </div> </a> <a href="watch.php?id=36573&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_115507_bd24d420.webp" alt="X Girlfriend Jokhon Bou" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-yel
+… lass="inline-flex items-center gap-1 text-[11px]"> <i class="ph ph-clock-afternoon text-yellow-300"></i>3 hours ago </span> <span class="text-emerald-400 font-bold text-[12px] sm:text-[13px] tracking-wide"> 6 Hits </span> </div> </div> </a> <a href="watch.php?id=36572&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_120144_cd3023e7.webp" alt="Valobashi Kono Karon Chara" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-
+… lass="inline-flex items-center gap-1 text-[11px]"> <i class="ph ph-clock-afternoon text-yellow-300"></i>3 hours ago </span> <span class="text-emerald-400 font-bold text-[12px] sm:text-[13px] tracking-wide"> 7 Hits </span> </div> </div> </a> <a href="watch.php?id=36571&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_120151_2363e8fe.webp" alt="Tumi Ami Ar Keu" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-yellow-400"
+… lass="inline-flex items-center gap-1 text-[11px]"> <i class="ph ph-clock-afternoon text-yellow-300"></i>3 hours ago </span> <span class="text-emerald-400 font-bold text-[12px] sm:text-[13px] tracking-wide"> 6 Hits </span> </div> </div> </a> <a href="watch.php?id=36570&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_120519_eb82335b.webp" alt="Sylheti Ghorjamai" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-yellow-40
+… lass="inline-flex items-center gap-1 text-[11px]"> <i class="ph ph-clock-afternoon text-yellow-300"></i>3 hours ago </span> <span class="text-emerald-400 font-bold text-[12px] sm:text-[13px] tracking-wide"> 7 Hits </span> </div> </div> </a> <a href="watch.php?id=36569&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_120342_6fa2f52e.jpg" alt="Shabanar Shongshar" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-yellow-40
+… lass="inline-flex items-center gap-1 text-[11px]"> <i class="ph ph-clock-afternoon text-yellow-300"></i>3 hours ago </span> <span class="text-emerald-400 font-bold text-[12px] sm:text-[13px] tracking-wide"> 6 Hits </span> </div> </div> </a> <a href="watch.php?id=36568&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_120815_71ab63ae.webp" alt="Rong Tulite Ajo Nondita" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-yel
+… lass="inline-flex items-center gap-1 text-[11px]"> <i class="ph ph-clock-afternoon text-yellow-300"></i>3 hours ago </span> <span class="text-emerald-400 font-bold text-[12px] sm:text-[13px] tracking-wide"> 6 Hits </span> </div> </div> </a> <a href="watch.php?id=36567&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_120945_3e815a62.webp" alt="Premika Jokhon Shotru" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-yello
+… lass="inline-flex items-center gap-1 text-[11px]"> <i class="ph ph-clock-afternoon text-yellow-300"></i>3 hours ago </span> <span class="text-emerald-400 font-bold text-[12px] sm:text-[13px] tracking-wide"> 6 Hits </span> </div> </div> </a> <a href="watch.php?id=36566&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_121048_8b9cd92a.webp" alt="Pagli Bou" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-yellow-400">0.0</
+… lass="inline-flex items-center gap-1 text-[11px]"> <i class="ph ph-clock-afternoon text-yellow-300"></i>3 hours ago </span> <span class="text-emerald-400 font-bold text-[12px] sm:text-[13px] tracking-wide"> 5 Hits </span> </div> </div> </a> <a href="watch.php?id=36565&h=" class="flex-shrink-0 w-[140px] sm:w-[180px] md:w-[200px] lg:w-[220px] relative bg-white/5 rounded-lg overflow-hidden group/tv transition duration-300 border border-white/10 hover:border-cyan-500/50"> <div class="aspect-[2/3] overflow-hidden"> <img src="/uploads/posters/20261223_125939_9e2f481f.png" alt="Obujh Maya" class="w-full h-full object-cover group-hover/tv:scale-105 transition duration-500"> </div> <!-- Red Animated Play Button Overlay --> <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tv:opacity-100 transition-all duration-300 pointer-events-none z-20"> <div class="play-btn-glow w-12 h-12 sm:w-14 sm:h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white/30 backdrop-blur-sm"> <i class="ph-fill ph-play text-xl sm:text-2xl ml-1"></i> </div> </div> <div class="absolute top-2 left-2 bg-black/75 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-md z-10 border border-white/10"> <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg" alt="IMDb" class="w-4 h-3 object-contain"> <span class="font-bold text-yellow-400">0.0</
+
+----- http://cineplexbd.net/category.php?category=Animation -> 200 text/html; charset=UTF-8 -> http://cineplexbd.net/category.php?category=Animation (205707 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8" /> <title>Animation Movies</title> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css" /> <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/fill/style.css" /> </head> <body class="text-white"> <header id="siteHeader" class="text-white sticky top-0 z-50 shadow-2xl"> <div class="flex flex-wrap items-center justify-between px-4 py-3 lg:px-8"> <div class="flex items-center gap-5 flex-wrap"> <button onclick="toggleMobileMenu()" class="lg:hidden text-slate-300 hover:text-white" aria-label="Open Menu" type="button"> </button> <div class="tubelight"> <a href="/index.php" class="tube" aria-label=
+… ist"> <li><a class="modern-link" href="/tcategory.php?category=AEW+Wrestling">AEW Wrestling</a></li> <li><a class="modern-link" href="/tcategory.php?category=WWE+Wrestling">WWE Wrestling</a></li> </ul> </div> </div> </div> </div> </div> <a href="top_watch.php" class="menu-chip">TOP WATCH</a> <a href="http://software.cineplexbd.net/software/" class="menu-chip">Software</a> <!-- <a href="http://software.cineplexbd.net/software/tutorial.php" class="menu-chip">Tutorial</a> --> </nav> </div> <div class="flex items-center gap-3 mt-3 lg:mt-0 ml-auto w-full lg:w-auto"> <select onchange="window.location.href=this.value" class="bg-slate-900/90 backdrop-blur px-3 py-2 rounded-xl text-xs uppercase border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-sky-500"> <option value="#">Select Year</option> <option value="/category.php?category=Animation&amp;year=2026" >2026</option> <option value="/category.php?category=Animation&amp;year=2025" >2025</option> <option value="/category.php?category=Animation&amp;year=2024" >2024</option> <option value="/category.php?category=Animation&amp;year=2023" >2023</option> <option value="/category.php?category=Animation&amp;year=2022" >2022</option> <option value="/category.php?category=Animation&amp;year=2021" >2021</option> <option value="/category.php?category=Animation&amp;year=2020" >2020</option> <option value="/category.php?category=Animation&amp;year=2019" >2019</option> <opti
+
+----- http://cineplexbd.net/category.php?category=Anime -> 200 text/html; charset=UTF-8 -> http://cineplexbd.net/category.php?category=Anime (203376 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8" /> <title>Anime Movies</title> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css" /> <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/fill/style.css" /> </head> <body class="text-white"> <header id="siteHeader" class="text-white sticky top-0 z-50 shadow-2xl"> <div class="flex flex-wrap items-center justify-between px-4 py-3 lg:px-8"> <div class="flex items-center gap-5 flex-wrap"> <button onclick="toggleMobileMenu()" class="lg:hidden text-slate-300 hover:text-white" aria-label="Open Menu" type="button"> </button> <div class="tubelight"> <a href="/index.php" class="tube" aria-label="CIN
+… ist"> <li><a class="modern-link" href="/tcategory.php?category=AEW+Wrestling">AEW Wrestling</a></li> <li><a class="modern-link" href="/tcategory.php?category=WWE+Wrestling">WWE Wrestling</a></li> </ul> </div> </div> </div> </div> </div> <a href="top_watch.php" class="menu-chip">TOP WATCH</a> <a href="http://software.cineplexbd.net/software/" class="menu-chip">Software</a> <!-- <a href="http://software.cineplexbd.net/software/tutorial.php" class="menu-chip">Tutorial</a> --> </nav> </div> <div class="flex items-center gap-3 mt-3 lg:mt-0 ml-auto w-full lg:w-auto"> <select onchange="window.location.href=this.value" class="bg-slate-900/90 backdrop-blur px-3 py-2 rounded-xl text-xs uppercase border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-sky-500"> <option value="#">Select Year</option> <option value="/category.php?category=Anime&amp;year=2026" >2026</option> <option value="/category.php?category=Anime&amp;year=2025" >2025</option> <option value="/category.php?category=Anime&amp;year=2024" >2024</option> <option value="/category.php?category=Anime&amp;year=2023" >2023</option> <option value="/category.php?category=Anime&amp;year=2022" >2022</option> <option value="/category.php?category=Anime&amp;year=2021" >2021</option> <option value="/category.php?category=Anime&amp;year=2020" >2020</option> <option value="/category.php?category=Anime&amp;year=2019" >2019</option> <option value="/category.php?category
+
+----- http://cineplexbd.net/category.php?category=Bangla -> 200 text/html; charset=UTF-8 -> http://cineplexbd.net/category.php?category=Bangla (97310 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8" /> <title>Bangla Movies</title> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css" /> <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/fill/style.css" /> </head> <body class="text-white"> <header id="siteHeader" class="text-white sticky top-0 z-50 shadow-2xl"> <div class="flex flex-wrap items-center justify-between px-4 py-3 lg:px-8"> <div class="flex items-center gap-5 flex-wrap"> <button onclick="toggleMobileMenu()" class="lg:hidden text-slate-300 hover:text-white" aria-label="Open Menu" type="button"> </button> <div class="tubelight"> <a href="/index.php" class="tube" aria-label="CI
+… ist"> <li><a class="modern-link" href="/tcategory.php?category=AEW+Wrestling">AEW Wrestling</a></li> <li><a class="modern-link" href="/tcategory.php?category=WWE+Wrestling">WWE Wrestling</a></li> </ul> </div> </div> </div> </div> </div> <a href="top_watch.php" class="menu-chip">TOP WATCH</a> <a href="http://software.cineplexbd.net/software/" class="menu-chip">Software</a> <!-- <a href="http://software.cineplexbd.net/software/tutorial.php" class="menu-chip">Tutorial</a> --> </nav> </div> <div class="flex items-center gap-3 mt-3 lg:mt-0 ml-auto w-full lg:w-auto"> <select onchange="window.location.href=this.value" class="bg-slate-900/90 backdrop-blur px-3 py-2 rounded-xl text-xs uppercase border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-sky-500"> <option value="#">Select Year</option> </select> <div class="relative w-full lg:w-72" id="searchWrap"> <form id="topSearchForm" class="relative"> <input type="text" id="searchBar" name="q" class="w-full pr-16 pl-4 py-2 bg-slate-900/80 backdrop-blur border border-white/10 rounded-xl text-white text-sm focus:outline-none transition-all duration-200" placeholder="Search movie / series..." autocomplete="off"> <button type="button" id="advSearchBtn" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 text-[10px] font-bold tracking-wider uppercase border border-sky-500/30 transition-all"> Adv </but
+
+===== https://fmftp.net/api/tv-shows/9422/episodes -> 500 application/json; charset=utf-8 -> https://fmftp.net/api/tv-shows/9422/episodes (110 chars)
+{"success":false,"name":"InternalServerError","status":500,"message":"Unknown column 'NaN' in 'where clause'"}
 
