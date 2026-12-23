@@ -100,3 +100,26 @@ Never: torrents/debrid of pirated content, international piracy hosts, paid (Pri
   turned into one series per show.
 - DhakaFlix-Searcher: make a VLC playlist (M3U) of a whole season / search result.
 - Nucleus hub: one page listing our addon + plugin with one-tap install and a short guide.
+
+## 9. Ideas from the Yumeiro app (2.7.2, owner sent 2026-12-23; looked inside, ideas only, no code)
+Yumeiro is one player app for many source types. What fits our own app (✅ take, ⚠ later, ❌ no):
+- ✅ One app, many source kinds: Stremio add-ons (our Vercel addon goes in as-is), home/BDIX media servers
+  (Jellyfin, Emby, Plex, DLNA, WebDAV, SMB — Taltola/RoarZone/FTPBD Emby guest users, plain FTP/HTTP folders).
+- ✅ Player: back button → choose picture-in-picture, floating window or close; quality + playback settings in one place;
+  skip intro; resume where stopped (continue watching).
+- ✅ Subtitles: several sources (OpenSubtitles, SubDL, SubSource, Subtitlecat), download per file, and subtitle
+  TRANSLATION (English → Bangla) when no Bangla subtitle exists.
+- ✅ Downloads for offline (not for live streams), with a clear message when a link cannot be downloaded.
+- ✅ Tracking sync: Trakt / Simkl / MyAnimeList / AniList / Kitsu / MyDramaList (watched list, ratings, "up next");
+  sign-ins kept in a backup only with a password.
+- ✅ Backup and restore (also "choose a backup from another app" = import a Nuvio/Stremio library).
+- ✅ Profiles (incl. a private profile) so each family member has their own list.
+- ✅ Library that keeps its titles even when a source is removed.
+- ✅ Built-in ad/popup filter lists for web players (EasyList / AdGuard) — useful for BDIX websites with ads.
+- ✅ Chromecast / cast to TV.
+- ✅ Clear error texts that say what to do ("install an older copy of this extension…", "no add-on returned a stream").
+- ⚠ Extension runtimes (CloudStream 4.8 plugins, Mangayomi/Sora JS sources): powerful, but most public repos are foreign
+  piracy sites; if built, only our own BDIX providers are listed by default.
+- ⚠ Music (YouTube Music, SoundCloud, Bandcamp) and manga/light-novel readers — outside a movie app; maybe never.
+- ⚠ Text from pictures (on-device OCR) — e.g. read a server list from a screenshot the owner takes.
+- ❌ Torrent streaming, TeraBox/Pixeldrain/DiskWala/foreign file hosts — not in our app (rules).
