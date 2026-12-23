@@ -956,7 +956,8 @@ function siteKind(html, url) {
   if (/\/watch\/[a-z0-9][a-z0-9-]*\.html/i.test(html) && /ovoo|oxoo|tv-series\.html/i.test(html)) return 'oxoo';
   if (/dashboard\.php\?session=|player\.php\?session=/i.test(html) || /dashboard\.php/i.test(url)) return 'softin';
   if (/\/watch\/(movie|series|tv)\//i.test(html)) return 'flixhub';
-  if (/load_more_movies\.php|(?:view|tview|watch|twatch)\.php\?id=\d+/i.test(html)) return 'cms';   // watch.php: cineplexbd.net
+  if (/load_more_movies\.php|(?:view|tview|watch|twatch)\.php\?id=\d+/i.test(html)) return 'cms';
+  if (/function openMovie\(id\)[^}]*watch\.php\?id=/i.test(html)) return 'cms';   // khulnaplex.net: cards open watch.php from onclick   // watch.php: cineplexbd.net
   return '';
 }
 async function crawlSiteKind(kind, srv, add, known, first) {
@@ -1128,12 +1129,32 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   } else if (kind === 'cms') {
     const grab = (html, cat) => {
       let n = 0;
-      pageLinks(html, base).forEach((l) => {
+      // cards can be long (cineplexbd: poster, play button, IMDb badge before </a>), so these links are read here
+      // with a wider window than pageLinks; key = page + id (the extra &h= is dropped)
+      const cards = [], cre = /<a\s[^>]*href\s*=\s*["']([^"'#]*(?:t?view|t?watch)\.php\?id=\d+[^"'#]*)["'][^>]*>([\s\S]{0,4000}?)<\/a>/gi;
+      let cm;
+      while ((cm = cre.exec(html))) {
+        let href; try { href = new URL(cm[1].replace(/&amp;/g, '&'), base).href; } catch (e) { continue; }
+        const inner = cm[2];
+        cards.push({ href: href.replace(/&h=[^&]*$/, ''), alt: ((inner.match(/alt\s*=\s*["']([^"']+)["']/i) || [])[1] || '').trim(),
+          text: inner.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim() });
+      }
+      // khulnaplex.net: <div onclick="openMovie(123)"> / openSeries(45) cards -> watch.php?id=…&type=movie|series
+      const ore = /onclick\s*=\s*["']\s*open(Movie|Series)\(\s*['"&#039;]*([\w-]+)['"&#039;]*\s*\)[^>]*>([\s\S]{0,2500}?)(?=onclick\s*=\s*["']\s*open(?:Movie|Series)\(|$)/gi;
+      while ((cm = ore.exec(html))) {
+        const inner = cm[3], tv = /series/i.test(cm[1]);
+        const head = (inner.match(/<h\d[^>]*>([\s\S]*?)<\/h\d>/i) || [])[1] || '';
+        cards.push({ href: new URL('watch.php?id=' + encodeURIComponent(cm[2]) + (tv ? '&type=series&season=1&episode=1' : '&type=movie'), base).href,
+          alt: ((inner.match(/alt\s*=\s*["']([^"']+)["']/i) || [])[1] || '').trim(),
+          text: (head || inner).replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, 150), tv });
+      }
+      cards.forEach((l) => {
+        if (/^(imdb|play|poster)$/i.test(l.alt)) l.alt = '';
         const m = l.href.match(/(t?view|t?watch)\.php\?id=(\d+)/i);
         if (!m || items.has(l.href)) return;
         const title = (l.alt || l.text.replace(/\b(19|20)\d{2}\b.*$/, '').replace(/^\s*#?\d+\s+/, '')).trim();
         if (!title || title.length > 200) return;
-        items.set(l.href, { ref: l.href, title, year: (l.text.match(/\b(19|20)\d{2}\b/) || [])[0] || '', type: /^t(view|watch)$/i.test(m[1]) || /tv|series|show/i.test(cat) ? 'series' : 'movie', cat });
+        items.set(l.href, { ref: l.href, title, year: (l.text.match(/\b(19|20)\d{2}\b/) || [])[0] || '', type: l.tv || /^t(view|watch)$/i.test(m[1]) || /[?&]type=series/i.test(l.href) || /tv|series|show/i.test(cat) ? 'series' : 'movie', cat });
         n++;
       });
       return n;
@@ -1147,7 +1168,7 @@ async function crawlSiteKind(kind, srv, add, known, first) {
       }
     }
     const cats = new Map();
-    pageLinks(first.txt, base).forEach((l) => { if (l.href.indexOf(origin) === 0 && /category|tcategory|genre|type=/i.test(l.href) && l.text && l.text.length < 60) cats.set(l.href, l.text); });
+    pageLinks(first.txt, base).forEach((l) => { if (l.href.indexOf(origin) === 0 && /category|tcategory|genre|type=|\/(movies|series|tvs)\.php$/i.test(l.href) && l.text && l.text.length < 60) cats.set(l.href, l.text); });
     for (const [u, cat] of cats) {
       for (let p = 1; p <= 300 && Date.now() < until; p++) {
         const r = await peekUrl(p === 1 ? u : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'page=' + p, 10000);
@@ -1289,6 +1310,9 @@ async function crawlSiteKind(kind, srv, add, known, first) {
             if (it.type === 'series' && ep && pv[0]) eps.push({ file: safeDecode(pv[0].split('?')[0].split('/').pop()), url: pv[0], season: Number(q.get('season')) || 1, episode: ep });
             else vids = vids.concat(pv);
           }
+          // the title's own page is an episode too (khulnaplex: watch.php?id=…&type=series&season=1&episode=1)
+          { const q0 = new URL(it.ref).searchParams, e0 = Number(q0.get('ep') || q0.get('episode')), own = videosIn(html, it.ref)[0];
+            if (it.type === 'series' && eps.length && e0 && own && !eps.some((x) => x.episode === e0 && x.season === (Number(q0.get('season')) || 1))) eps.push({ file: safeDecode(own.split('?')[0].split('/').pop()), url: own, season: Number(q0.get('season')) || 1, episode: e0 }); }
           vids = Array.from(new Set(vids));
           if (it.type === 'series' && !eps.length) vids.forEach((v) => { const f = safeDecode(v.split('?')[0].split('/').pop()); const pe = parseEpisode(f, v); if (pe.episode != null) eps.push({ file: f, url: v, season: pe.season || 1, episode: pe.episode }); });
           // HLS made from a file (cineplexbd: /hls/tr4/<folder>/<name>.mp4/master.m3u8): the file name is the .mp4 part
@@ -1400,9 +1424,18 @@ async function ownerSamples(repo) {
 // tmdb_id,imdb_id,url:"/data/disk-1/movies/.../file.mp4",Library:{name,type}}]}) — seen on fmftp.net 2026-12-19 ----------
 async function crawlFmApi(srv, add, origin, known) {
   const lim = 100;
-  const get = async (p) => { const r = await peekUrl(origin + '/api/movies?page=' + p + '&limit=' + lim, 15000); try { return r && r.status === 200 ? JSON.parse(r.txt) : null; } catch (e) { return null; } };
+  // whole answers (peekUrl keeps only 300 kB; a page of 100 movies with their overviews can be bigger)
+  let last = '';
+  const getJ = async (u) => {
+    try {
+      const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(30000) });
+      const t = await r.text(); last = r.status + ', ' + t.length + ' chars';
+      return r.status === 200 ? JSON.parse(t) : null;
+    } catch (e) { last = (last ? last + ', ' : '') + (e.name === 'SyntaxError' ? 'not JSON' : e.message + (e.cause ? ' (' + (e.cause.code || '') + ')' : '')); return null; }
+  };
+  const get = (p) => getJ(origin + '/api/movies?page=' + p + '&limit=' + lim);
   const j0 = await get(1);
-  if (!j0 || !Array.isArray(j0.data) || !j0.data.length || !j0.data.some((x) => x && (x.url || x.file_path))) return false;
+  if (!j0 || !Array.isArray(j0.data) || !j0.data.length || !j0.data.some((x) => x && (x.url || x.file_path))) { console.log(srv.label + ': its movie list did not load (' + last + '); titles from last time are kept.'); return false; }
   const per = j0.data.length, pages = Math.ceil((j0.total || per) / per);
   console.log('  ' + srv.label + ': reading its movie list (' + (j0.total || '?') + ' titles, ' + pages + ' pages of ' + per + ')');
   const extra = { src: srv.key, srcLabel: srv.label };
@@ -1432,13 +1465,13 @@ async function crawlFmApi(srv, add, origin, known) {
   // series: /api/tv-shows?page=N&limit=M (same shape, url = show folder), episodes from /api/tv-shows/<id>
   // (any object in the answer with a video url; season/episode from its fields or the file name). Shows already
   // known with episodes are kept as they are; at most 300 shows opened per run.
-  const getS = async (p) => { const r = await peekUrl(origin + '/api/tv-shows?page=' + p + '&limit=' + lim, 15000); try { return r && r.status === 200 ? JSON.parse(r.txt) : null; } catch (e) { return null; } };
+  const getS = (p) => getJ(origin + '/api/tv-shows?page=' + p + '&limit=' + lim);
   const s0 = await getS(1);
   if (s0 && Array.isArray(s0.data)) {
     const shows = []; let sp = 1, sj = s0; const spages = Math.ceil((s0.total || 1) / (s0.data.length || 1));
     for (;;) { (sj.data || []).forEach((x) => { if (x && x.id && x.title && x.status !== 'HIDDEN') shows.push(x); }); if (++sp > spages || Date.now() > until) break; sj = await getS(sp); if (!sj || !Array.isArray(sj.data) || !sj.data.length) break; }
     let opened = 0, sn = 0, epUrl = null;
-    const epsOf = (j) => {
+    const epsOf = (j, defSeason) => {
       const out = [], seen = new Set();
       const walk = (o, season) => {
         if (!o || typeof o !== 'object') return;
@@ -1455,7 +1488,7 @@ async function crawlFmApi(srv, add, origin, known) {
         }
         Object.keys(o).forEach((k) => { if (o[k] && typeof o[k] === 'object') walk(o[k], se); });
       };
-      walk(j, null);
+      walk(j, defSeason != null ? defSeason : null);
       return out.sort((a, b) => a.season - b.season || a.episode - b.episode);
     };
     for (const sh of shows) {
@@ -1464,15 +1497,25 @@ async function crawlFmApi(srv, add, origin, known) {
       if (k && k.eps && k.eps.length && srcOf(k) === srv.key) { add('series', id, k.cat, false, null, () => k); sn++; continue; }
       if (opened >= 300 || Date.now() > until || epUrl === false) continue;
       // the episode list's address is found on the first show (the show's own answer has no episodes: 2026-12-21)
-      const tries = epUrl ? [epUrl] : ['/api/tv-shows/{id}/episodes', '/api/tv-shows/{id}/seasons', '/api/episodes?tv_show_id={id}',
+      // /api/tv-shows/<id>/episodes answers 500 "Unknown column 'NaN'" without a season (2026-12-23): {s} = season number
+      const tries = epUrl ? [epUrl] : ['/api/tv-shows/{id}/episodes?season={s}', '/api/tv-shows/{id}/episodes?season_number={s}',
+        '/api/tv-shows/{id}/episodes?seasonNumber={s}', '/api/tv-shows/{id}/seasons/{s}/episodes', '/api/tv-shows/{id}/season/{s}',
+        '/api/tv-shows/{id}/{s}/episodes', '/api/tv-shows/{id}/episodes', '/api/tv-shows/{id}/seasons', '/api/episodes?tv_show_id={id}',
         '/api/episodes?tvShowId={id}', '/api/episodes?show_id={id}', '/api/seasons?tv_show_id={id}', '/api/tv-shows/{id}?include=episodes', '/api/tv-shows/{id}'];
+      const one = async (t, sNo) => {
+        const r = await peekUrl(origin + t.replace('{id}', sh.id).replace('{s}', sNo), 15000); opened++;
+        let j = null; try { j = r && r.status === 200 ? JSON.parse(r.txt) : null; } catch (e) {}
+        return j ? epsOf(j, /\{s\}/.test(t) ? sNo : null) : [];
+      };
       let eps = [];
       for (const t of tries) {
-        const r = await peekUrl(origin + t.replace('{id}', sh.id), 15000); opened++;
-        let j = null; try { j = r && r.status === 200 ? JSON.parse(r.txt) : null; } catch (e) {}
-        eps = j ? epsOf(j) : [];
-        if (eps.length) { if (!epUrl) { epUrl = t; console.log('  ' + srv.label + ': episodes found at ' + t); } break; }
+        eps = await one(t, 1);
+        if (!eps.length) continue;
+        if (!epUrl) { epUrl = t; console.log('  ' + srv.label + ': episodes found at ' + t); }
+        if (/\{s\}/.test(t)) for (let sNo = 2, miss = 0; sNo <= 40 && miss < 1; sNo++) { const more = await one(t, sNo); if (more.length) eps = eps.concat(more); else miss++; }
+        break;
       }
+      { const seen = new Set(); eps = eps.filter((x) => { const k = x.season + ':' + x.episode; if (seen.has(k)) return false; seen.add(k); return true; }); }
       if (!epUrl) { epUrl = false; console.log('  ' + srv.label + ': no episode list found for its series (tried ' + tries.length + ' addresses)'); }
       if (!eps.length) continue;
       const lib = (sh.Library && sh.Library.name) || '';
@@ -1494,6 +1537,7 @@ async function crawlWebsite(srv, add, rememberRoot, known) {
   console.log('Reading website ' + srv.label + ' ...');
   if (/<div id=["']root["']>\s*<\/div>/i.test(first.txt) || /fmftp/i.test(srv.url)) {
     if (await crawlFmApi(srv, add, origin, known)) return true;
+    if (/fmftp/i.test(srv.url)) return false;   // its pages hold nothing without the list; keep last titles
   }
   if (/circleftp|cyberftp|dflix|dhakaflix/i.test(srv.url + ' ' + srv.label) || /\/api\/v2\//.test(first.txt)) {
     if (await crawlApiV2(srv, add, origin)) return true;

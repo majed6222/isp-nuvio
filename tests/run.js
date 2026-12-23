@@ -41,10 +41,16 @@ setTimeout(async () => {
       const f = it.filter((e) => /127\.0\.0\.8/.test(e.url) && e.type === 'movie');
       assert.ok(f.length === 3 && f.every((e) => e.files && /\/data\/disk-1\/movies\/hollywood\/Fm%20Film%20\d%20\(\d+\)\/Fm\.Film\.\d\.720p%20%5BYTS%5D\.mp4$/.test(e.files[0].url) && e.tmdbHint), JSON.stringify(f.map((e) => [e.name, e.year, e.files && e.files[0].url, e.tmdbHint])));
     });
+    check('khulnaplex-style: onclick cards give movies and a series with episodes', () => {
+      const z = require('zlib'); const it = JSON.parse(z.gunzipSync(fs.readFileSync(path.join(TMP, 'repo/data/crawl.json.gz')))).items;
+      const f = it.filter((e) => /127\.0\.0\.11/.test(e.url));
+      const mv = f.filter((e) => e.files && e.files.length), sr = f.filter((e) => e.eps && e.eps.length);
+      assert.ok(mv.length === 2 && mv.some((e) => /Khulna Film One/.test(e.name)) && sr.length === 1 && sr[0].eps.length >= 2, JSON.stringify(f.map((e) => [e.name, e.type, e.files, e.eps])));
+    });
     check('cineplexbd-style: watch.php pages give HLS links named by their .mp4', () => {
       const z = require('zlib'); const it = JSON.parse(z.gunzipSync(fs.readFileSync(path.join(TMP, 'repo/data/crawl.json.gz')))).items;
       const f = it.filter((e) => /127\.0\.0\.9/.test(e.url));
-      assert.ok(f.length === 2 && f.every((e) => e.files && /master\.m3u8$/.test(e.files[0].url) && /^Cine\.Film\.\d\.1080p\.mp4$/.test(e.files[0].file)), JSON.stringify(f.map((e) => [e.name, e.files])));
+      assert.ok(f.length === 3 && f.some((e) => e.name === "Cine Film Three") && f.every((e) => e.files && /master\.m3u8$/.test(e.files[0].url) && /^Cine\.Film\.\d\.1080p\.mp4$/.test(e.files[0].file)), JSON.stringify(f.map((e) => [e.name, e.files])));
     });
     check('bundle written', () => assert.ok(fs.existsSync(path.join(TMP, 'repo/data/crawl.json.gz'))));
     check('networks.json keeps fingerprints, not addresses', () => {

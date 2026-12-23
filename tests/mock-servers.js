@@ -41,9 +41,17 @@ http.createServer((req,res)=>{
    if(u==='/watch/paid-one-2025-movie.html')return H('<div>Oxoo Prime: subscribe to watch</div>');
    if(u==='/watch/show-b-2021.html')return H(qs.get('ep')==='2'?mount(O+'/v/Show.B.S01E02.mp4/playlist.m3u8'):mount(O+'/v/Show.B.S01E01.mp4/playlist.m3u8')+'<a href="'+O+'/watch/show-b-2021.html?key=k1&ep=1">Episode 1</a><a href="'+O+'/watch/show-b-2021.html?key=k1&ep=2">Episode 2</a>');
    return res.end('VIDEO');}
+ if(host.startsWith('127.0.0.11')){ // khulnaplex-like: onclick="openMovie(N)" cards, watch.php?id=N&type=movie|series
+   const head='<script> function openMovie(id) { window.location.href = \'watch.php?id=\' + encodeURIComponent(id) + \'&type=movie\'; } </script>';
+   if(u==='/'||u==='/index.php')return H(head+'<a href="movies.php">All Movies</a><a href="series.php">TV Shows</a><a href="tv/">Live TV</a>');
+   if(u==='/movies.php')return H(head+(qs.get('page')?'':'<div class="movie-card" onclick="openMovie(501)"><img src="https://image.tmdb.org/t/p/w342/x.jpg" alt="Khulna Film One"><div class="info"><h3>Khulna Film One</h3><span>2022</span></div></div><div class="movie-card" onclick="openMovie(502)"><img alt="Khulna Film Two"><h3>Khulna Film Two</h3></div>'));
+   if(u==='/series.php')return H(head+(qs.get('page')?'':'<div class="series-card" onclick="openSeries(77)"><img alt="Khulna Show"><h3>Khulna Show</h3></div>'));
+   if(u==='/watch.php'){const id=qs.get('id');if(qs.get('type')==='series')return H('<video><source src="/media/series/Khulna Show/S01/Khulna.Show.S01E0'+(qs.get('episode')||1)+'.mkv"></video><a href="watch.php?id=77&type=series&season=1&episode=1">E1</a><a href="watch.php?id=77&type=series&season=1&episode=2">E2</a>');return H('<video><source src="/media/movies/Khulna.Film.'+id+'.2022.1080p.mkv" type="video/x-matroska"></video>');}
+   if(u.startsWith('/media/')){res.setHeader('Content-Type','video/x-matroska');return res.end('VIDEO');}
+ }
  if(host.startsWith('127.0.0.9')){ // cineplexbd-like: category pages -> watch.php?id=N -> <source src="/hls/...mp4/master.m3u8">
    if(u==='/'||u==='/index.php')return H('<a href="category.php?category=English">English</a><a href="watch.php?id=1&h="><img alt="Cine Film One"> 2024</a>');
-   if(u==='/category.php')return H(qs.get('page')?'':'<a href="watch.php?id=2&h="><img alt="Cine Film Two"> 2023</a>');
+   if(u==='/category.php')return H(qs.get('page')?'':'<a href="watch.php?id=2&h="><img alt="Cine Film Two"> 2023</a><a href="watch.php?id=3&h=" class="card"><div class="aspect">'+' '.repeat(900)+'<img src="/p.png" alt="Cine Film Three"></div><div class="badge"><img alt="IMDb"> 0.0</div></a>');
    if(u==='/watch.php')return H('<video id="player"><source src="/hls/tr4/English/Cine%20Film%20'+qs.get('id')+'%20(2024)/Cine.Film.'+qs.get('id')+'.1080p.mp4/master.m3u8" type="application/x-mpegURL"></video>');
    res.setHeader('Content-Type','application/vnd.apple.mpegurl');return res.end('#EXTM3U');
  }
@@ -51,7 +59,8 @@ http.createServer((req,res)=>{
    if(u==='/')return H('<!doctype html><html><head><title>FM</title></head><body><div id="root"></div></body></html>');
    if(u==='/api/movies'){res.setHeader('Content-Type','application/json');const all=[1,2,3].map(i=>({id:900+i,title:'Fm Film '+i,year:2020+i,tmdb_id:String(5000+i),status:'VISIBLE',Library:{name:'Hollywood',type:'MOVIE'},url:'/data/disk-1/movies/hollywood/Fm Film '+i+' ('+(2020+i)+')/Fm.Film.'+i+'.720p [YTS].mp4'}));const lim=+qs.get('limit')||10,pg=+qs.get('page')||1;return res.end(JSON.stringify({total:all.length,pages:Math.ceil(all.length/lim),current_page:pg,limit:lim,data:all.slice((pg-1)*lim,pg*lim)}));}
    if(u==='/api/tv-shows'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({total:1,pages:1,current_page:1,limit:100,data:[{id:77,title:'Fm Show',year:2021,tmdb_id:'95057',status:'VISIBLE',Library:{name:'English tv series',type:'TV_SHOW'},url:'/data/disk-1/tvseries/English/Fm Show'}]}));}
-   if(u==='/api/tv-shows/77'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({id:77,title:'Fm Show',seasons:[{season_number:1,episodes:[{episode_number:1,url:'/data/disk-1/tvseries/English/Fm Show/S01/Fm.Show.S01E01.mp4'},{episode_number:2,url:'/data/disk-1/tvseries/English/Fm Show/S01/Fm.Show.S01E02.mp4'}]},{season_number:2,episodes:[{episode_number:1,url:'/data/disk-1/tvseries/English/Fm Show/S02/Fm.Show.S02E01.mp4'}]}]}));}
+   if(u==='/api/tv-shows/77/episodes'){res.setHeader('Content-Type','application/json');const sn=+qs.get('season');if(!sn){res.statusCode=500;return res.end(JSON.stringify({success:false,message:"Unknown column 'NaN' in 'where clause'"}));}return res.end(JSON.stringify({data:sn>2?[]:[1,2].slice(0,sn===1?2:1).map(e=>({episode_number:e,url:'/data/disk-1/tvseries/English/Fm Show/S0'+sn+'/Fm.Show.S0'+sn+'E0'+e+'.mp4'}))}));}
+   if(u==='/api/tv-shows/77-old'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({id:77,title:'Fm Show',seasons:[{season_number:1,episodes:[{episode_number:1,url:'/data/disk-1/tvseries/English/Fm Show/S01/Fm.Show.S01E01.mp4'},{episode_number:2,url:'/data/disk-1/tvseries/English/Fm Show/S01/Fm.Show.S01E02.mp4'}]},{season_number:2,episodes:[{episode_number:1,url:'/data/disk-1/tvseries/English/Fm Show/S02/Fm.Show.S02E01.mp4'}]}]}));}
    if(u.startsWith('/data/')){res.setHeader('Content-Type','video/mp4');return res.end('VIDEO');}
  }
  if(host.startsWith('127.0.0.3')){ // flixhub

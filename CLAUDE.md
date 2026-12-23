@@ -218,3 +218,9 @@ and `research/README.md` (Janala + AsiaFun findings).
   on the first show (/api/tv-shows/{id}/episodes, /seasons, /api/episodes?tv_show_id=…) and keeps the one that works;
   samples v9 check them too. cineplexbd.net is now a FIRST_SITE (was not reached on First n Fast). auto.sh writes why
   a check did not run to ~/.dhaka-last-check.
+- 2026-12-23: cineplexbd cards are long (poster + IMDb badge before </a>), pageLinks' 600-char window missed them -> cms
+  grab reads watch.php links with its own 4000-char window (key drops &h=). Khulna Plex (khulnaplex.net) = cms too:
+  cards are <div onclick="openMovie(N)"> / openSeries(N) -> watch.php?id=N&type=movie | &type=series&season=1&episode=1;
+  lists movies.php?category=… and series.php (mock 127.0.0.11). fmftp: JSON read whole (peekUrl cuts at 300 kB), a
+  failed list is logged and keeps last titles; /api/tv-shows/<id>/episodes answers 500 "Unknown column 'NaN'" without a
+  season -> tries ?season=N (and other season forms) first, seasons 1..40. Samples mode now uses the router-DNS fallback.

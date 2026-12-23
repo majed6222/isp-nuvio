@@ -7,3 +7,4 @@ http://localhost:7791/site/
 http://127.0.0.3:7791/  # Test Flixhub
 http://127.0.0.8:7791/  # Test FM FTP
 http://127.0.0.9:7791/  # Test Cineplex
+http://127.0.0.11:7791/  # Test Khulnaplex
