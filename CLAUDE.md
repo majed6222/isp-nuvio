@@ -224,3 +224,9 @@ and `research/README.md` (Janala + AsiaFun findings).
   lists movies.php?category=… and series.php (mock 127.0.0.11). fmftp: JSON read whole (peekUrl cuts at 300 kB), a
   failed list is logged and keeps last titles; /api/tv-shows/<id>/episodes answers 500 "Unknown column 'NaN'" without a
   season -> tries ?season=N (and other season forms) first, seasons 1..40. Samples mode now uses the router-DNS fallback.
+- Flixhub search (2026-12-24): GET /search/suggestions?q=<name> = {results:[{tmdb_id,title,year,content_type:"tv"|"movie",
+  is_available,watch_url}]} (found in its frontend.js, samples v12). Its lists showed only 106 series (Narcos missing; owner
+  saw it in Eclipsia). The Flixhub reader now asks the names of titles known from other servers (byId entries with tid),
+  series first, FH_ASK=400 per run (3000 on a full read), 3 at a time, ≤3 min; asked keys in ~/.dhaka-fh-asked.json
+  (again after 30 days); available hits become items with tmdbHint. auto.sh: a pull that cannot merge now fetches and
+  resets to GitHub (the phone sat on old code 2026-12-23/24). Idea for later: the plugin can ask the same search live.

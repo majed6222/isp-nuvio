@@ -15,9 +15,12 @@ setTimeout(async () => {
   try {
     // 1. phone part
     fs.mkdirSync(path.join(TMP, 'repo'));
+    fs.mkdirSync(path.join(TMP, 'phone'), { recursive: true });
+    // a title known from another server (Flixhub search by name finds it on Flixhub)
+    fs.writeFileSync(path.join(TMP, 'phone/dhaka-index.json'), JSON.stringify({ items: [{ id: 'x', url: 'http://10.255.0.1/old/Narco/', type: 'series', name: 'Narco Test', tid: 999, cat: 'TV Series' }] }));
     const phone = node(['-r', path.join(__dirname, 'stub-tmdb.js'), path.join(ROOT, 'addon/dhaka-addon.js'), 'crawl', path.join(TMP, 'repo'), 'nopush'], {
       DHAKA_NET: 'AS64000 Test ISP', BASE: 'http://127.0.0.1:7791/dm/', FS10_FILES: 'http://127.0.0.1:7791/fs/FILE--SERVER/',
-      FS10_EMBY: 'http://127.0.0.1:7791/emby', BDIX_LIST: path.join(__dirname, 'bdix-list.txt'), INDEX_FILE: path.join(TMP, 'phone/dhaka-index.json'), FIRST_SITE_URLS: 'http://127.0.0.7:7791/,http://127.0.0.8:7791/' });
+      FS10_EMBY: 'http://127.0.0.1:7791/emby', BDIX_LIST: path.join(__dirname, 'bdix-list.txt'), INDEX_FILE: path.join(TMP, 'phone/dhaka-index.json'), FIRST_SITE_URLS: 'http://127.0.0.7:7791/,http://127.0.0.8:7791/', FH_ASKED_FILE: path.join(TMP, 'fh-asked.json') });
     check('phone crawl finishes', () => assert.strictEqual(phone.status, 0, phone.stdout.slice(-400) + phone.stderr.slice(-400)));
     if (process.env.DEBUG) console.log(phone.stdout);
     const titles = +((phone.stdout.match(/Titles in list: (\d+)/) || [])[1] || 0);
@@ -40,6 +43,11 @@ setTimeout(async () => {
       assert.ok(sh && sh.type === 'series' && sh.eps && sh.eps.map((x) => x.season + ':' + x.episode).join(',') === '1:1,1:2,2:1', JSON.stringify(sh));
       const f = it.filter((e) => /127\.0\.0\.8/.test(e.url) && e.type === 'movie');
       assert.ok(f.length === 3 && f.every((e) => e.files && /\/data\/disk-1\/movies\/hollywood\/Fm%20Film%20\d%20\(\d+\)\/Fm\.Film\.\d\.720p%20%5BYTS%5D\.mp4$/.test(e.files[0].url) && e.tmdbHint), JSON.stringify(f.map((e) => [e.name, e.year, e.files && e.files[0].url, e.tmdbHint])));
+    });
+    check('Flixhub search by a known name finds a series its lists miss', () => {
+      const z = require('zlib'); const it = JSON.parse(z.gunzipSync(fs.readFileSync(path.join(TMP, 'repo/data/crawl.json.gz')))).items;
+      const n = it.find((e) => /narco-test/.test(decodeURIComponent(e.url)));
+      assert.ok(n && n.eps && n.eps.length === 2 && n.tmdbHint === 999 && /search asked 1 names/.test(phone.stdout), JSON.stringify(n) + ' ' + (phone.stdout.match(/.*search asked.*/) || [''])[0]);
     });
     check('khulnaplex-style: onclick cards give movies and a series with episodes', () => {
       const z = require('zlib'); const it = JSON.parse(z.gunzipSync(fs.readFileSync(path.join(TMP, 'repo/data/crawl.json.gz')))).items;

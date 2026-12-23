@@ -982,7 +982,7 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   const keep = (ref) => { const k = known && known[enc(idFor(ref))]; return k && srcOf(k) === srv.key && ((k.files && k.files.length) || (k.eps && (k.eps.length > 1 || kind !== 'flixhub'))) ? k : null; };
   const putTitle = (it, files, eps) => {
     const name = cleanName(tidyName(it.title)) || it.title;
-    add(it.type, idFor(it.ref), catFor(it.type, (it.cat || '') + ' ' + it.title), false, null, () => Object.assign({}, extra, { name, year: it.year || yearOf(it.title), files: files || undefined, eps: eps || undefined }));
+    add(it.type, idFor(it.ref), catFor(it.type, (it.cat || '') + ' ' + it.title), false, null, () => Object.assign({}, extra, { name, year: it.year || yearOf(it.title), files: files || undefined, eps: eps || undefined, tmdbHint: it.tmdbHint || undefined }));
   };
   const reuse = (it) => { const k = keep(it.ref); if (!k) return false; putTitle(it, k.files, k.eps); reused++; return true; };
   // ---- 1. list the titles
@@ -1015,6 +1015,46 @@ async function crawlSiteKind(kind, srv, add, known, first) {
         items.set(ref, { ref, slug: m[2], title: safeDecode(m[2]).replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()), year: '', type: m[1].toLowerCase() === 'movie' ? 'movie' : 'series', cat: '' });
       });
     } catch (e) {}
+    // Flixhub search (/search/suggestions?q= -> {results:[{tmdb_id,title,year,content_type,is_available,watch_url}]}):
+    // its lists show only part of the site (106 series of many; Narcos missing, 2026-12-24), so the names of titles we
+    // know from other servers are asked here, up to FH_ASK (400) names per run, each name again after 30 days
+    if (fh) {
+      const askedF = process.env.FH_ASKED_FILE || path.join(os.homedir(), '.dhaka-fh-asked.json');
+      let asked = {}; try { asked = JSON.parse(fs.readFileSync(askedF, 'utf8')); } catch (e) {}
+      const today = Math.floor(Date.now() / 864e5), seenT = new Set(), names = [];
+      Object.values(byId || {}).forEach((e) => {
+        if (!e || !e.tid || !e.name) return;
+        const k = (e.type === 'series' ? 'tv:' : 'movie:') + e.tid;
+        if (seenT.has(k)) return; seenT.add(k);
+        if (asked[k] && today - asked[k] < 30) return;
+        names.push({ k, q: String(e.name).replace(/\s*\((19|20)\d{2}\)\s*$/, '').slice(0, 60), tv: e.type === 'series', tid: String(e.tid) });
+      });
+      names.sort((a, b) => (b.tv - a.tv));                          // series first (Flixhub's lists miss them most)
+      const lim = Math.min(names.length, parseInt(process.env.FH_ASK || (full ? '3000' : '400'), 10)), searchUntil = Date.now() + (full ? 12 : 3) * 60000;
+      let i = 0, hits = 0, askedN = 0;
+      const one = async () => {
+        while (i < lim && Date.now() < searchUntil) {
+          const n = names[i++];
+          const r = await peekUrl(origin + '/search/suggestions?q=' + encodeURIComponent(n.q), 10000); askedN++;
+          let j = null; try { j = r && r.status === 200 ? JSON.parse(r.txt) : null; } catch (e) {}
+          if (!j) continue;
+          asked[n.k] = today;
+          (j.results || []).forEach((x) => {
+            if (!x || !x.is_available || !x.watch_url) return;
+            const m = String(x.watch_url).match(/\/watch\/(movie|series|tv)\/([^/?#]+)/i);
+            if (!m) return;
+            const ref = origin + '/watch/' + m[1].toLowerCase() + '/' + m[2];
+            asked[(x.content_type === 'tv' ? 'tv:' : 'movie:') + x.tmdb_id] = today;
+            if (items.has(ref)) return;
+            items.set(ref, { ref, slug: m[2], title: x.title || m[2], year: String(x.year || ''), type: m[1].toLowerCase() === 'movie' ? 'movie' : 'series', cat: '', tmdbHint: parseInt(x.tmdb_id, 10) || undefined });
+            hits++;
+          });
+        }
+      };
+      await Promise.all([one(), one(), one()]);
+      try { fs.writeFileSync(askedF, JSON.stringify(asked)); } catch (e) {}
+      console.log('  ' + srv.label + ': search asked ' + askedN + ' names (' + (names.length - askedN) + ' left), ' + hits + ' titles found that way');
+    }
     for (const [u, cat] of sections) {
       for (let p = 1; p <= 500 && Date.now() < until; p++) {
         const r = await peekUrl(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'page=' + p, 10000);
