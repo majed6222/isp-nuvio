@@ -1,11 +1,7 @@
-# v11 (2026-12-22): same list again, now with the router-DNS fallback (v10 all "fetch failed") + Cineplex lists
-http://www.ctghall.com/
-http://ctghall.com/
-http://172.16.50.4/
-https://fs.plus.net.bd/
-https://ctghut.com/
-http://khulnaplex.net/
-http://172.16.50.7/DHAKA-FLIX-7/
-http://172.16.50.14/DHAKA-FLIX-14/
-http://cineplexbd.net/category.php?category=1
-https://fmftp.net/api/tv-shows/9422/episodes
+# v12 (2026-12-24): Flixhub search address (its frontend.js fetches it) to list every Flixhub series; Narcos page
+https://flixhub.net/js/frontend.js
+https://flixhub.net/watch/series/narcos
+https://flixhub.net/search/suggestions?q=narcos
+https://flixhub.net/api/search?q=narcos
+https://flixhub.net/search-suggestions?q=narcos
+https://flixhub.net/ajax/search?q=narcos

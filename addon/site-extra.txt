@@ -1,3 +1,4 @@
 # Titles the owner found on Flixhub that the lists missed: one address per line (watch or stream address).
 https://flixhub.net/watch/series/prison-break
 https://flixhub.net/watch/movie/avengers-doomsday
+https://flixhub.net/watch/series/narcos
