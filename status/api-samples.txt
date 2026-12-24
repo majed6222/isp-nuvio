@@ -1,9 +1,3 @@
-    </div>
-
-</div>
-
-<script src="js/app.js"></script>
-<!--
 <script src="js/main.js"></script>
 -->
 <script src="js/apps.php"></script>
@@ -297,4 +291,10 @@
 <p>The requested URL /api/v2/movies was not found on this server.</p>
 </body></html>
 
+
+===== 2026-12-24T16:12:16.714Z jatrapala.com http://jatrapala.com/filter_movies/1
+{"movie_list":"<div class=\"col-md-3 col-lg-2 col-4 px-2\">\n  <div class=\"product mb-4\" data-toggle=\"popover\" data-container=\"body\" title=\"The 12 Dates of Christmas\" data-original-title=\"The 12 Dates of Christmas\" data-content=\"\n      <div class='trailer-container' >\n          <div class='trailer-foreground'>\n                          <iframe src='https:\/\/www.youtube.com\/embed\/AGFqDK6CT0U?autoplay=1&loop=1&controls=0&showinfo=0' frameborder='0' allow='autoplay; encrypted-media; fullscreen'><\/iframe>\n                      <\/div>\n      <\/div>\">\n    <div class=\"product-image mb-2 gPoster\" data-rating=\"0\">\n      <div class=\"m-quality\">\n        WEBDL-1080p      <\/div>\n      <a class=\"d-block position-relative stretched-link\" href=\"http:\/\/jatrapala.com\/watch\/the-12-dates-of-christmas-2026-movie.html\"> <img class=\"img-fluid\" src=\"http:\/\/jatrapala.com\/uploads\/resizer.php?file=video_thumb\/23658.jpg&width=208&height=288&action=resize&quality=80\" alt=\"The 12 Dates of Christmas\"> <\/a> <\/div>\n    <div class=\"product-meta font-size-12\"> <span><a href=\"http:\/\/jatrapala.com\/year\/2026.html\" class=\"h-g-primary\" tabindex=\"0\">2026<\/a><\/span>\n            <span><a href=\"http:\/\/jatrapala.com\/genre\/comedy.html\" class=\"h-g-primary\" tabindex=\"0\">Comedy<\/a><\/span>\n            <span><a href=\"http:\/\/jatrapala.com\/genre\/romance.html\" class=\"h-g-primary\" tabindex=\"0\">Romance<\/a><\/span>\n          <\/div>\n    
+
+===== 2026-12-24T16:13:44.887Z jatrapala.com http://jatrapala.com/filter_tvseries/1
+{"movie_list":"<div class=\"col-md-3 col-lg-2 col-4 px-2\">\n  <div class=\"product mb-4\" data-toggle=\"popover\" data-container=\"body\" title=\"Unaccustomed Earth\" data-original-title=\"Unaccustomed Earth\" data-content=\"\n      <div class='trailer-container' >\n          <div class='trailer-foreground'>\n                          <iframe src='https:\/\/www.youtube.com\/embed\/2UUB54kGsKM?autoplay=1&loop=1&controls=0&showinfo=0' frameborder='0' allow='autoplay; encrypted-media; fullscreen'><\/iframe>\n                      <\/div>\n      <\/div>\">\n    <div class=\"product-image mb-2 gPoster\" data-rating=\"5.8\">\n      <div class=\"m-quality\">\n        8 EPISODES      <\/div>\n      <a class=\"d-block position-relative stretched-link\" href=\"http:\/\/jatrapala.com\/watch\/unaccustomed-earth-2026-tv.html\"> <img class=\"img-fluid\" src=\"http:\/\/jatrapala.com\/uploads\/resizer.php?file=video_thumb\/23688.jpg&width=208&height=288&action=resize&quality=80\" alt=\"Unaccustomed Earth\"> <\/a> <\/div>\n    <div class=\"product-meta font-size-12\"> <span><a href=\"http:\/\/jatrapala.com\/year\/2026.html\" class=\"h-g-primary\" tabindex=\"0\">2026<\/a><\/span>\n            <span><a href=\"http:\/\/jatrapala.com\/genre\/drama.html\" class=\"h-g-primary\" tabindex=\"0\">Drama<\/a><\/span>\n          <\/div>\n    <h6 class=\"font-size-1 font-weight-bold mb-0 product-title d-inline-block\"> <a href=\"http:\/\/jatrapala.com\/watch\/unaccustomed-earth-2026-tv.html\">Unaccustomed
 
