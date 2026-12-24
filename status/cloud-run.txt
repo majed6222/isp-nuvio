@@ -1,15 +1,33 @@
 Episode files shown as one series card: 30 series from 576 files.
-Titles from the phone: 236563, known from last time: 236563
-Titles without a poster tried again with cleaned names: 1344, poster now: 2.
+Titles from the phone: 237001, known from last time: 236563
+  posters: 200 / 535
+  posters: 400 / 535
+Titles without a poster tried again with cleaned names: 32, poster now: 1.
 TMDB did not answer for 95 titles: they are asked again next run.
+Jatrapala titles without a match tried again: 4, matched now: 0.
+  still no match: movie | 2021 | delhi 2026
+  still no match: movie | 1947 | batwara 2026
+  still no match: movie | 1998 | pokmon the first movie
+  still no match: movie | 2016 | lego dc comics super heroes justice league gotham city breakout
+  still no match: movie | 2015 | bapjaner
+  still no match: movie | 2023 | buker moddhye agun
+  still no match: movie | 2024 | 362436
+  still no match: movie | 1990 | death of a doctor
+  still no match: movie | 1983 | market place
+  still no match: movie | 1931 | 23rd march shaheed
+  still no match: movie | 2001 | aoka
+  still no match: movie | 2050 | love story
+  still no match: movie | 2009 | devd
+  still no match: movie | 2011 | faltu
+  still no match: movie | 2011 | haunted3d
 Looking again for posters and details of 300 titles...
 Found 0 more.
 OMDb key: from the GitHub secret.
-OMDb: looked for 450 titles without a poster, found 18. OMDb said: Request limit reached! (used today: 900 of 1000)
+OMDb: looked for 0 titles without a poster, found 0. (used today: 900 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 60 searches, same name found for 0; answers: {"200":60,"429":50}).
-More posters: TVmaze 4, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":4,"anilist200":225,"anilist429":53}).
+Wikidata: looked for 500 titles without a poster, found 1 (Wikidata answered 55 searches, same name found for 5; answers: {"200":60,"429":46}).
+More posters: TVmaze 4, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":5,"tvmaze404":6,"anilist200":220,"anilist429":50}).
 Details to fetch: 15
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 60369 titles (6 changed).
-Finished. 236563 titles written to docs
+Links for the Nuvio plugin: 60464 titles (2058 changed).
+Finished. 237001 titles written to docs
