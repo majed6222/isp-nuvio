@@ -1,101 +1,15 @@
 Episode files shown as one series card: 30 series from 576 files.
-Titles from the phone: 236563, known from last time: 207155
-  posters: 200 / 17253
-  posters: 400 / 17253
-  posters: 600 / 17253
-  posters: 800 / 17253
-  posters: 1000 / 17253
-  posters: 1200 / 17253
-  posters: 1400 / 17253
-  posters: 1600 / 17253
-  posters: 1800 / 17253
-  posters: 2000 / 17253
-  posters: 2200 / 17253
-  posters: 2400 / 17253
-  posters: 2600 / 17253
-  posters: 2800 / 17253
-  posters: 3000 / 17253
-  posters: 3200 / 17253
-  posters: 3400 / 17253
-  posters: 3600 / 17253
-  posters: 3800 / 17253
-  posters: 4000 / 17253
-  posters: 4200 / 17253
-  posters: 4400 / 17253
-  posters: 4600 / 17253
-  posters: 4800 / 17253
-  posters: 5000 / 17253
-  posters: 5200 / 17253
-  posters: 5400 / 17253
-  posters: 5600 / 17253
-  posters: 5800 / 17253
-  posters: 6000 / 17253
-  posters: 6200 / 17253
-  posters: 6400 / 17253
-  posters: 6600 / 17253
-  posters: 6800 / 17253
-  posters: 7000 / 17253
-  posters: 7200 / 17253
-  posters: 7400 / 17253
-  posters: 7600 / 17253
-  posters: 7800 / 17253
-  posters: 8000 / 17253
-  posters: 8200 / 17253
-  posters: 8400 / 17253
-  posters: 8600 / 17253
-  posters: 8800 / 17253
-  posters: 9000 / 17253
-  posters: 9200 / 17253
-  posters: 9400 / 17253
-  posters: 9600 / 17253
-  posters: 9800 / 17253
-  posters: 10000 / 17253
-  posters: 10200 / 17253
-  posters: 10400 / 17253
-  posters: 10600 / 17253
-  posters: 10800 / 17253
-  posters: 11000 / 17253
-  posters: 11200 / 17253
-  posters: 11400 / 17253
-  posters: 11600 / 17253
-  posters: 11800 / 17253
-  posters: 12000 / 17253
-  posters: 12200 / 17253
-  posters: 12400 / 17253
-  posters: 12600 / 17253
-  posters: 12800 / 17253
-  posters: 13000 / 17253
-  posters: 13200 / 17253
-  posters: 13400 / 17253
-  posters: 13600 / 17253
-  posters: 13800 / 17253
-  posters: 14000 / 17253
-  posters: 14200 / 17253
-  posters: 14400 / 17253
-  posters: 14600 / 17253
-  posters: 14800 / 17253
-  posters: 15000 / 17253
-  posters: 15200 / 17253
-  posters: 15400 / 17253
-  posters: 15600 / 17253
-  posters: 15800 / 17253
-  posters: 16000 / 17253
-  posters: 16200 / 17253
-  posters: 16400 / 17253
-  posters: 16600 / 17253
-  posters: 16800 / 17253
-  posters: 17000 / 17253
-  posters: 17200 / 17253
-Titles without a poster tried again with cleaned names: 3000, poster now: 0.
-TMDB did not answer for 103 titles: they are asked again next run.
+Titles from the phone: 236563, known from last time: 236563
+Titles without a poster tried again with cleaned names: 1344, poster now: 2.
+TMDB did not answer for 95 titles: they are asked again next run.
 Looking again for posters and details of 300 titles...
 Found 0 more.
 OMDb key: from the GitHub secret.
-OMDb: looked for 444 titles without a poster, found 54. (used today: 756 of 1000)
+OMDb: looked for 450 titles without a poster, found 18. OMDb said: Request limit reached! (used today: 900 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 59 searches, same name found for 1; answers: {"200":60,"429":45}).
-More posters: TVmaze 6, AniList 4, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze404":153,"tvmaze200":58,"anilist200":192,"anilist429":42}).
-Details to fetch: 16
+Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 60 searches, same name found for 0; answers: {"200":60,"429":50}).
+More posters: TVmaze 4, AniList 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":4,"anilist200":225,"anilist429":53}).
+Details to fetch: 15
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 60366 titles (20764 changed).
+Links for the Nuvio plugin: 60369 titles (6 changed).
 Finished. 236563 titles written to docs
