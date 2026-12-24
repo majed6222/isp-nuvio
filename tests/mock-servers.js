@@ -58,9 +58,11 @@ http.createServer((req,res)=>{
    if(u.startsWith('/media/')){res.setHeader('Content-Type','video/x-matroska');return res.end('VIDEO');}
  }
  if(host.startsWith('127.0.0.9')){ // cineplexbd-like: category pages -> watch.php?id=N -> <source src="/hls/...mp4/master.m3u8">
-   if(u==='/'||u==='/index.php')return H('<a href="category.php?category=English">English</a><a href="watch.php?id=1&h="><img alt="Cine Film One"> 2024</a>');
+   if(u==='/'||u==='/index.php')return H('<a href="category.php?category=English">English</a><a href="watch.php?id=1&h="><img alt="Cine Film One"> 2024</a><a href="watch.php?id=4&h="><img alt="Cine Show"></a>');
    if(u==='/category.php')return H(qs.get('page')?'':'<a href="watch.php?id=2&h="><img alt="Cine Film Two"> 2023</a><a href="watch.php?id=3&h=" class="card"><div class="aspect">'+' '.repeat(900)+'<img src="/p.png" alt="Cine Film Three"></div><div class="badge"><img alt="IMDb"> 0.0</div></a>');
-   if(u==='/watch.php')return H('<video id="player"><source src="/hls/tr4/English/Cine%20Film%20'+qs.get('id')+'%20(2024)/Cine.Film.'+qs.get('id')+'.1080p.mp4/master.m3u8" type="application/x-mpegURL"></video>');
+   const rel='<a href="watch.php?id=99&h="><img alt="Other Film"></a>';   // other films linked on every page
+   if(u==='/watch.php'&&qs.get('id')==='4'){const e=qs.get('ep')||1;return H('<video><source src="/hls/tr4/Web/Cine%20Show/Cine%20Show-S1E'+e+'.mp4/master.m3u8"></video><a href="watch.php?id=4&ep=1">E1</a><a href="watch.php?id=4&ep=2">E2</a>'+rel);}
+   if(u==='/watch.php')return H('<video id="player"><source src="/hls/tr4/English/Cine%20Film%20'+qs.get('id')+'%20(2024)/Cine.Film.'+qs.get('id')+'.1080p.mp4/master.m3u8" type="application/x-mpegURL"></video>'+rel);
    res.setHeader('Content-Type','application/vnd.apple.mpegurl');return res.end('#EXTM3U');
  }
  if(host.startsWith('127.0.0.8')){ // fmftp-like: React page + /api/movies?page=N&limit=M

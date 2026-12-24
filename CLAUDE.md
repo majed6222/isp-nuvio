@@ -234,3 +234,9 @@ and `research/README.md` (Janala + AsiaFun findings).
   not used): crawlCircleApi reads http://new.circleftp.net:5000/api/posts?limit=50&page=N (all titles) and
   /api/posts/<id> (content = file link, or seasons [{seasonName, episodes:[{title,link}]}]) once per run when any
   circleftp site answers; ≤1500 new details per run, known ones kept. CIRCLE_API env (test mock 127.0.0.12).
+- 2026-12-24 evening run (Antaranga): cineplexbd listed 32,163 titles but read only 16 (lists used the time, and each
+  film page also opened 4 OTHER films' watch pages linked on it — their videos were added too). Fixed: cms pages open
+  only player/episode links of the same id (none for a film whose page already has its video); a "film" whose video is
+  named SxEy becomes a series (episode links, files named by the .mp4 part); cms lists get 35% of the site time, read
+  pages 1-3 then continue from the page the last run reached (~/.dhaka-cms-pages.json). circleftp/khulnaplex are now
+  FIRST_SITES (Circle and Khulna Plex were not reached). auto.sh report also keeps the search/CircleFTP/episode lines.

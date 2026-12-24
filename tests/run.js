@@ -64,7 +64,7 @@ setTimeout(async () => {
     check('cineplexbd-style: watch.php pages give HLS links named by their .mp4', () => {
       const z = require('zlib'); const it = JSON.parse(z.gunzipSync(fs.readFileSync(path.join(TMP, 'repo/data/crawl.json.gz')))).items;
       const f = it.filter((e) => /127\.0\.0\.9/.test(e.url));
-      assert.ok(f.length === 3 && f.some((e) => e.name === "Cine Film Three") && f.every((e) => e.files && /master\.m3u8$/.test(e.files[0].url) && /^Cine\.Film\.\d\.1080p\.mp4$/.test(e.files[0].file)), JSON.stringify(f.map((e) => [e.name, e.files])));
+      assert.ok(f.filter((e) => e.files && e.files.length === 1).length === 3 && f.some((e) => e.name === "Cine Film Three") && f.some((e) => e.type === 'series' && e.eps && e.eps.length === 2) && f.filter((e) => e.type === 'movie').every((e) => e.files && /master\.m3u8$/.test(e.files[0].url) && /^Cine\.Film\.\d\.1080p\.mp4$/.test(e.files[0].file)) && f.some((e) => e.eps && e.eps.every((x) => /Cine Show-S1E\d\.mp4/.test(x.file))), JSON.stringify(f.map((e) => [e.name, e.type, e.files, e.eps])));
     });
     check('bundle written', () => assert.ok(fs.existsSync(path.join(TMP, 'repo/data/crawl.json.gz'))));
     check('networks.json keeps fingerprints, not addresses', () => {

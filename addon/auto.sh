@@ -167,7 +167,7 @@ fi
 mkdir -p "$HOME/repo/status"
 {
   echo "Run: $(date '+%Y-%m-%d %H:%M')   Network: $ISP   Took: $(( ($(date +%s) - START) / 60 )) minutes (started $(date -d @$START '+%H:%M' 2>/dev/null))"
-  grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|Memory|File lists read|Packed|Uploaded|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
+  grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|Memory|search asked|did not load|episodes found|no episode list|CircleFTP|left for next|File lists read|Packed|Uploaded|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
 } | sed -E 's/(api_key|token|Token)=[^ &"]+/\1=HIDDEN/g' > "$HOME/repo/status/last-run.txt"
 cp "$HOME/repo/status/last-run.txt" "$HOME/repo/status/run-$(date '+%a').txt"
 [ -f "$HOME/dhaka-api-samples.txt" ] && tail -n 300 "$HOME/dhaka-api-samples.txt" > "$HOME/repo/status/api-samples.txt"

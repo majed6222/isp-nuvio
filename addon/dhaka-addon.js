@@ -1209,13 +1209,26 @@ async function crawlSiteKind(kind, srv, add, known, first) {
     }
     const cats = new Map();
     pageLinks(first.txt, base).forEach((l) => { if (l.href.indexOf(origin) === 0 && /category|tcategory|genre|type=|\/(movies|series|tvs)\.php$/i.test(l.href) && l.text && l.text.length < 60) cats.set(l.href, l.text); });
+    // big sites (cineplexbd: 32,000 titles on 2,340 list pages) used all the time on lists, leaving 16 films read
+    // (2026-12-24): lists get 35% of the time; each list reads its first 3 pages (new titles), then goes on from the
+    // page the last run reached (~/.dhaka-cms-pages.json) and starts over once it reaches the end
+    const pagesF = path.join(os.homedir(), '.dhaka-cms-pages.json');
+    let pagesAt = {}; try { pagesAt = JSON.parse(fs.readFileSync(pagesF, 'utf8')); } catch (e) {}
+    const listUntil = Date.now() + Math.max(60000, (until - Date.now()) * (full ? 0.5 : 0.35));
+    const pageUrl = (u, p) => p === 1 ? u : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'page=' + p;
     for (const [u, cat] of cats) {
-      for (let p = 1; p <= 300 && Date.now() < until; p++) {
-        const r = await peekUrl(p === 1 ? u : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'page=' + p, 10000);
-        opened++;
-        if (!r || !grab(r.txt, cat)) break;
+      if (Date.now() > listUntil) break;
+      let end = false;
+      for (let p = 1; p <= 3 && Date.now() < listUntil; p++) { const r = await peekUrl(pageUrl(u, p), 10000); opened++; if (!r || !grab(r.txt, cat)) { end = true; break; } }
+      if (end) { delete pagesAt[u]; continue; }
+      let p = Math.max(4, (pagesAt[u] || 0) + 1);
+      for (; p <= 3000 && Date.now() < listUntil; p++) {
+        const r = await peekUrl(pageUrl(u, p), 10000); opened++;
+        if (!r || !grab(r.txt, cat)) { end = true; break; }
       }
+      if (end) delete pagesAt[u]; else pagesAt[u] = p - 1;
     }
+    try { fs.writeFileSync(pagesF, JSON.stringify(pagesAt)); } catch (e) {}
   } else if (kind === 'softin') {
     // the server gives a session code to its own customers (in its address or page); no password involved
     const sess = ((first.url || '').match(/[?&]session=([A-Za-z0-9]{16,128})/) || first.txt.match(/[?&]session=([A-Za-z0-9]{16,128})/) || [])[1];
@@ -1342,17 +1355,25 @@ async function crawlSiteKind(kind, srv, add, known, first) {
           const r = await peekUrl(it.ref, 10000); opened++;
           const html = (r && r.txt) || '';
           let vids = videosIn(html, it.ref);
-          const players = pageLinks(html, it.ref).map((l) => l.href.split('#')[0]).filter((h) => /player\.php|play\.php|watch|stream/i.test(h) && h.indexOf(origin) === 0 && h !== it.ref);
+          // player / episode links of THIS title only (cineplexbd pages also link other films' watch.php?id=…: those
+          // were opened and their videos added to this film until 2026-12-24)
+          // a "movie" whose video is an episode (cineplexbd web series: Shree-S1E1.mp4) is a series: open its episode links
+          if (it.type === 'movie' && vids.some((v) => /S\d{1,2}[ ._-]*E\d{1,3}/i.test(safeDecode(v.split('?')[0])))) it.type = 'series';
+          const idOf = (h) => { const m = h.match(/(?:t?view|t?watch)\.php\?(?:[^#]*&)?id=([\w-]+)/i); return m ? m[1] : null; };
+          const ownId = idOf(it.ref);
+          const players = it.type === 'movie' && vids.length ? [] : pageLinks(html, it.ref).map((l) => l.href.split('#')[0]).filter((h) => /player\.php|play\.php|watch|stream/i.test(h) && h.indexOf(origin) === 0 && h !== it.ref && (!idOf(h) || idOf(h) === ownId));
           for (const pl of Array.from(new Set(players)).slice(0, it.type === 'series' ? 60 : 4)) {
             const pr = await peekUrl(pl, 10000); opened++;
             const pv = videosIn((pr && pr.txt) || '', pl);
             const q = new URL(pl).searchParams, ep = Number(q.get('ep') || q.get('episode'));
-            if (it.type === 'series' && ep && pv[0]) eps.push({ file: safeDecode(pv[0].split('?')[0].split('/').pop()), url: pv[0], season: Number(q.get('season')) || 1, episode: ep });
+            if (it.type === 'series' && ep && pv[0]) eps.push({ file: (() => { const sg = pv[0].split('?')[0].split('/'); const k = sg.findIndex((x) => /\.(mp4|mkv|avi)$/i.test(safeDecode(x))); return safeDecode(k >= 0 ? sg[k] : sg.pop()); })(), url: pv[0], season: Number(q.get('season')) || 1, episode: ep });
             else vids = vids.concat(pv);
           }
           // the title's own page is an episode too (khulnaplex: watch.php?id=…&type=series&season=1&episode=1)
           { const q0 = new URL(it.ref).searchParams, e0 = Number(q0.get('ep') || q0.get('episode')), own = videosIn(html, it.ref)[0];
             if (it.type === 'series' && eps.length && e0 && own && !eps.some((x) => x.episode === e0 && x.season === (Number(q0.get('season')) || 1))) eps.push({ file: safeDecode(own.split('?')[0].split('/').pop()), url: own, season: Number(q0.get('season')) || 1, episode: e0 }); }
+          if (it.type === 'series' && eps.length) videosIn(html, it.ref).forEach((v) => { const f = safeDecode(v.split('?')[0].split('/').filter((x) => /\.(mp4|mkv|avi)$/i.test(safeDecode(x))).pop() || v.split('?')[0].split('/').pop()); const pe = parseEpisode(f, v);
+            if (pe.episode != null && !eps.some((x) => x.episode === pe.episode && x.season === (pe.season || 1))) eps.push({ file: f, url: v, season: pe.season || 1, episode: pe.episode }); });
           vids = Array.from(new Set(vids));
           if (it.type === 'series' && !eps.length) vids.forEach((v) => { const f = safeDecode(v.split('?')[0].split('/').pop()); const pe = parseEpisode(f, v); if (pe.episode != null) eps.push({ file: f, url: v, season: pe.season || 1, episode: pe.episode }); });
           // HLS made from a file (cineplexbd: /hls/tr4/<folder>/<name>.mp4/master.m3u8): the file name is the .mp4 part
@@ -2035,7 +2056,7 @@ async function buildIndex(incremental, skipPosters) {
       let turn = 0; try { turn = parseInt(fs.readFileSync(turnFile, 'utf8'), 10) || 0; } catch (e) {}
       let ordered = sites.length ? sites.slice(turn % sites.length).concat(sites.slice(0, turn % sites.length)) : [];
       // the owner's favourite sites are read every run, before the others take turns
-      const FIRST_SITES = /jatrapala\.com|flixhub\.net|fmftp\.net|cineplexbd\.net|127\.0\.0\.8/i;
+      const FIRST_SITES = /jatrapala\.com|flixhub\.net|fmftp\.net|cineplexbd\.net|circleftp\.net|khulnaplex\.net|127\.0\.0\.8/i;
       ordered = ordered.filter((x) => FIRST_SITES.test(x.url)).concat(ordered.filter((x) => !FIRST_SITES.test(x.url)));
       // read even when the scan missed it this time (it was unreachable before the local DNS fix)
       (process.env.FIRST_SITE_URLS || 'http://jatrapala.com/,https://flixhub.net/,https://fmftp.net/,http://cineplexbd.net/').split(',').map((x) => x.trim()).filter(Boolean).forEach((u) => {
