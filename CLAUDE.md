@@ -230,3 +230,7 @@ and `research/README.md` (Janala + AsiaFun findings).
   series first, FH_ASK=400 per run (3000 on a full read), 3 at a time, ≤3 min; asked keys in ~/.dhaka-fh-asked.json
   (again after 30 days); available hits become items with tmdbHint. auto.sh: a pull that cannot merge now fetches and
   resets to GitHub (the phone sat on old code 2026-12-23/24). Idea for later: the plugin can ask the same search live.
+- CircleFTP api (2026-12-24, idea from the Marza Stream app the owner sent; its other sources are foreign piracy sites,
+  not used): crawlCircleApi reads http://new.circleftp.net:5000/api/posts?limit=50&page=N (all titles) and
+  /api/posts/<id> (content = file link, or seasons [{seasonName, episodes:[{title,link}]}]) once per run when any
+  circleftp site answers; ≤1500 new details per run, known ones kept. CIRCLE_API env (test mock 127.0.0.12).

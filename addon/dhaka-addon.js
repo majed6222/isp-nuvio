@@ -1568,6 +1568,74 @@ async function crawlFmApi(srv, add, origin, known) {
   return true;
 }
 
+// CircleFTP's public JSON list (new.circleftp.net:5000, no login; the Marza Stream app and our plugin read it too):
+// GET /api/posts?limit=N&page=P = {posts:[{id,name|title,type:"singleVideo"|"series",quality,year}]},
+// GET /api/posts/<id> = {content: "<file link>" | [{seasonName,episodes:[{title,link}]}]}. Read once per run (several
+// Circle hosts are in the list); titles known with files/episodes are kept, ≤1500 new details per run, 10 minutes.
+let circleDone = false;
+async function crawlCircleApi(srv, add, known) {
+  if (circleDone) return true;
+  const api = process.env.CIRCLE_API || 'http://new.circleftp.net:5000/api';
+  let origin; try { origin = new URL(api).origin; } catch (e) { return false; }
+  const getJ = async (u, ms) => {
+    try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(ms || 20000) }); return r.status === 200 ? JSON.parse(await r.text()) : null; } catch (e) { return null; }
+  };
+  const lim = 50, listOf = (j) => (j && (Array.isArray(j.posts) ? j.posts : Array.isArray(j.data) ? j.data : Array.isArray(j) ? j : null));
+  const j0 = await getJ(api + '/posts?limit=' + lim + '&page=1&order=desc');
+  if (!listOf(j0) || !listOf(j0).length) return false;
+  circleDone = true;
+  const label = 'CircleFTP', extra = { src: keyOf(origin + '/'), srcLabel: label };
+  const until = Date.now() + 10 * 60000, posts = [];
+  for (let p = 1, j = j0; p <= 2000 && Date.now() < until; ) {
+    const l = listOf(j); if (!l || !l.length) break;
+    l.forEach((x) => { if (x && x.id != null) posts.push(x); });
+    if (l.length < lim / 2) break;
+    j = await getJ(api + '/posts?limit=' + lim + '&page=' + (++p) + '&order=desc');
+  }
+  const seen = new Set(), todo = [];
+  let reused = 0, fresh = 0;
+  const idFor = (x) => origin + '/#circle=' + x.id;
+  const put = (x, tv, files, eps) => add(tv ? 'series' : 'movie', idFor(x), catFor(tv ? 'series' : 'movie', String(x.categories || x.category || '') + ' ' + (x.name || x.title)), false, null,
+    () => Object.assign({}, extra, { name: cleanName(tidyName(String(x.name || x.title))) || String(x.name || x.title), year: x.year ? String(x.year) : yearOf(String(x.name || x.title)), files, eps,
+      tmdbHint: parseInt(x.tmdbId || x.tmdb_id || x.tmdb, 10) || undefined }));
+  posts.forEach((x) => {
+    if (seen.has(String(x.id))) return; seen.add(String(x.id));
+    const tv = /series/i.test(String(x.type || '')), mv = /single|movie|video/i.test(String(x.type || ''));
+    if (!tv && !mv) return;
+    const k = known && known[enc(idFor(x))];
+    if (k && ((k.files && k.files.length) || (k.eps && k.eps.length))) { put(x, tv, k.files, k.eps); reused++; return; }
+    todo.push({ x, tv });
+  });
+  let i = 0;
+  const maxNew = parseInt(process.env.SITE_NEW || '1500', 10);
+  const one = async () => {
+    while (i < Math.min(todo.length, maxNew) && Date.now() < until) {
+      const { x, tv } = todo[i++];
+      const d = await getJ(api + '/posts/' + x.id, 15000);
+      if (!d) continue;
+      const c = d.content != null ? d.content : d.post && d.post.content;
+      if (!tv && typeof c === 'string' && /^https?:/i.test(c)) { put(x, false, [{ file: safeDecode(c.split('?')[0].split('/').pop()), url: c }], undefined); fresh++; continue; }
+      if (tv && Array.isArray(c)) {
+        const eps = [];
+        c.forEach((sn, si) => {
+          const sNo = parseInt(String(sn.seasonName || sn.season || '').replace(/\D/g, ''), 10) || si + 1;
+          (sn.episodes || []).forEach((ep, ei) => {
+            if (!ep || !ep.link || !/^https?:/i.test(ep.link)) return;
+            const f = safeDecode(String(ep.link).split('?')[0].split('/').pop());
+            const se = (String(ep.title || '') + ' ' + f).match(/S(\d{1,2})\s*E(\d{1,3})|E(?:p(?:isode)?)?[ ._-]*(\d{1,3})/i);
+            const e = se ? parseInt(se[2] || se[3], 10) : ei + 1;
+            eps.push({ file: f, url: ep.link, season: se && se[1] ? parseInt(se[1], 10) : sNo, episode: e });
+          });
+        });
+        if (eps.length) { put(x, true, undefined, eps); fresh++; }
+      }
+    }
+  };
+  await Promise.all([one(), one(), one(), one()]);
+  console.log(label + ': ' + posts.length + ' titles in its list, ' + fresh + ' new read, ' + reused + ' from last time' + (todo.length > i ? ' (' + (todo.length - i) + ' left for next runs)' : ''));
+  return true;
+}
+
 async function crawlWebsite(srv, add, rememberRoot, known) {
   const start = srv.url;
   let origin;
@@ -1579,6 +1647,7 @@ async function crawlWebsite(srv, add, rememberRoot, known) {
     if (await crawlFmApi(srv, add, origin, known)) return true;
     if (/fmftp/i.test(srv.url)) return false;   // its pages hold nothing without the list; keep last titles
   }
+  if (/circleftp/i.test(srv.url) && await crawlCircleApi(srv, add, known)) return true;
   if (/circleftp|cyberftp|dflix|dhakaflix/i.test(srv.url + ' ' + srv.label) || /\/api\/v2\//.test(first.txt)) {
     if (await crawlApiV2(srv, add, origin)) return true;
   }

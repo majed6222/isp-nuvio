@@ -41,6 +41,14 @@ http.createServer((req,res)=>{
    if(u==='/watch/paid-one-2025-movie.html')return H('<div>Oxoo Prime: subscribe to watch</div>');
    if(u==='/watch/show-b-2021.html')return H(qs.get('ep')==='2'?mount(O+'/v/Show.B.S01E02.mp4/playlist.m3u8'):mount(O+'/v/Show.B.S01E01.mp4/playlist.m3u8')+'<a href="'+O+'/watch/show-b-2021.html?key=k1&ep=1">Episode 1</a><a href="'+O+'/watch/show-b-2021.html?key=k1&ep=2">Episode 2</a>');
    return res.end('VIDEO');}
+ if(host.startsWith('127.0.0.12')){ // CircleFTP-like JSON api (/api/posts, /api/posts/<id>)
+   const J=(o)=>{res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(o));};
+   if(u==='/'||u==='/circleftp/')return H('<title>Circle FTP Movies</title><a href="/circleftp/movies">Movies</a> <a href="/circleftp/series">TV Series</a> Watch Movie Download 1080p');
+   if(u==='/api/posts'){const p=+qs.get('page')||1;return J({posts:p>1?[]:[{id:11,name:'Circle Film (2021)',type:'singleVideo',quality:'1080p',year:2021},{id:12,name:'Circle Show',type:'series'},{id:13,name:'Some Game',type:'game'}]});}
+   if(u==='/api/posts/11')return J({id:11,content:'http://127.0.0.12:7791/media/Circle.Film.2021.1080p.mkv'});
+   if(u==='/api/posts/12')return J({id:12,content:[{seasonName:'Season 1',episodes:[{title:'Episode 1',link:'http://127.0.0.12:7791/media/Circle.Show.S01E01.mkv'},{title:'Episode 2',link:'http://127.0.0.12:7791/media/Circle.Show.S01E02.mkv'}]}]});
+   if(u.startsWith('/media/')){res.setHeader('Content-Type','video/x-matroska');return res.end('VIDEO');}
+ }
  if(host.startsWith('127.0.0.11')){ // khulnaplex-like: onclick="openMovie(N)" cards, watch.php?id=N&type=movie|series
    const head='<script> function openMovie(id) { window.location.href = \'watch.php?id=\' + encodeURIComponent(id) + \'&type=movie\'; } </script>';
    if(u==='/'||u==='/index.php')return H(head+'<a href="movies.php">All Movies</a><a href="series.php">TV Shows</a><a href="tv/">Live TV</a>');
