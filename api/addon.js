@@ -291,6 +291,8 @@ async function viewerNet(req) {
   if (!org || Date.now() - org.at > 6 * 3600000) {
     let txt = '';
     try { const r = await fetch('https://ipinfo.io/' + encodeURIComponent(ip) + '/org'); if (r.ok) txt = (await r.text()).trim(); } catch (e) {}
+    // ipinfo can answer 429 (rate limit): ipwho.is (no key) gives the same AS number
+    if (!/^AS\d+/i.test(txt)) { try { const r = await fetch('https://ipwho.is/' + encodeURIComponent(ip) + '?fields=connection'); const j = r.ok ? await r.json() : null; if (j && j.connection && j.connection.asn) txt = 'AS' + j.connection.asn + ' ' + (j.connection.org || j.connection.isp || ''); } catch (e) {} }
     org = { at: Date.now(), txt };
     ipNet.set(ip, org);
   }

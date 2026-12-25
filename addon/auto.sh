@@ -57,6 +57,7 @@ NET=$(curl -s -m 15 https://ipinfo.io/org 2>/dev/null | tr -d '\r\n')
 okNet "$NET" || NET=$(curl -s -m 15 https://ipapi.co/org/ 2>/dev/null | tr -d '\r\n')
 okNet "$NET" || NET=$(curl -s -m 15 'http://ip-api.com/line/?fields=as' 2>/dev/null | tr -d '\r\n')
 okNet "$NET" || NET=$(curl -s -m 15 https://api.ipapi.is/ 2>/dev/null | grep -o '"asn": *[0-9]*\|"org": *"[^"]*"' | head -2 | sed -E 's/.*: *"?([^"]*)"?/\1/' | tr '\n' ' ' | sed -E 's/^([0-9]+) (.*)$/AS\1 \2/;s/ $//')
+okNet "$NET" || NET=$(curl -s -m 15 'https://ipwho.is/?fields=connection' 2>/dev/null | grep -o '"asn": *[0-9]*\|"org": *"[^"]*"' | head -2 | sed -E 's/.*: *"?([^"]*)"?/\1/' | tr '\n' ' ' | sed -E 's/^([0-9]+) (.*)$/AS\1 \2/;s/ $//')
 okNet "$NET" || NET=''
 echo "network: ${NET:-none}" >> "$HOME/.dhaka-auto-check"
 # a short history of every check (time + network), newest last, 200 lines: shows gaps when Android stops the job

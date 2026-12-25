@@ -3458,6 +3458,19 @@ if (process.argv[2] === 'crawl') {
         const m = list.find((x) => [x.title.romaji, x.title.english].concat(x.synonyms || []).some((t) => normT(t) === normT(name)) && (!y || !x.startDate.year || Math.abs(x.startDate.year - y) <= 1));
         if (m && m.coverImage && m.coverImage.large) { e.bigPoster = m.coverImage.large; if (!e.description && m.description) e.description = String(m.description).replace(/<[^>]+>/g, ''); ani++; }
       }
+      // Jikan (unofficial MyAnimeList, no key, ~3 requests/s): anime AniList did not find
+      let jik = 0;
+      for (const e of todo((x) => anime(x) && !x.bigPoster && Date.now() - (x.jikTried || 0) > month).slice(0, 150)) {
+        if (!bigLeft()) break;
+        e.jikTried = Date.now();
+        const name = searchName(e), y = parseInt(e.year, 10) || 0;
+        const j = await ask('https://api.jikan.moe/v4/anime?limit=5&q=' + encodeURIComponent(name), { pause: 700 });
+        const list = (j && Array.isArray(j.data)) ? j.data : [];
+        const m = list.find((x) => [x.title, x.title_english].concat((x.titles || []).map((t) => t.title), x.title_synonyms || []).some((t) => t && normT(t) === normT(name))
+          && (!y || !x.year || Math.abs(x.year - y) <= 1));
+        const pic = m && m.images && ((m.images.jpg && (m.images.jpg.large_image_url || m.images.jpg.image_url)) || (m.images.webp && m.images.webp.large_image_url));
+        if (pic) { e.bigPoster = pic; if (!e.description && m.synopsis) e.description = String(m.synopsis); jik++; }
+      }
       // Wikipedia: the poster shown at the top of the film's / show's own article
       for (const e of todo(() => true).filter((x) => !x.bigPoster).slice(0, 600)) {
         if (!bigLeft()) break;
@@ -3489,7 +3502,7 @@ if (process.argv[2] === 'crawl') {
         }
       }
       index.forEach((e) => { if (!e.poster && e.bigPoster) e.poster = e.bigPoster; });
-      console.log('More posters: TVmaze ' + tvm + ', AniList ' + ani + ', Wikipedia ' + wik + ' (Wikipedia same name ' + wikName + '; answers ' + JSON.stringify(bcodes) + ').');
+      console.log('More posters: TVmaze ' + tvm + ', AniList ' + ani + ', Jikan ' + jik + ', Wikipedia ' + wik + ' (Wikipedia same name ' + wikName + '; answers ' + JSON.stringify(bcodes) + ').');
       wikSample.forEach((x) => console.log('  Wikipedia search sample (candidates only; kept only when the page title is the same name and the page is a film/series): ' + x));
     }
     // KMDb (Korean Film Archive, key: secret KMDB_KEY or addon/kmdb-key.txt): Korean titles still without a poster

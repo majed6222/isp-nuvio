@@ -240,3 +240,7 @@ and `research/README.md` (Janala + AsiaFun findings).
   named SxEy becomes a series (episode links, files named by the .mp4 part); cms lists get 35% of the site time, read
   pages 1-3 then continue from the page the last run reached (~/.dhaka-cms-pages.json). circleftp/khulnaplex are now
   FIRST_SITES (Circle and Khulna Plex were not reached). auto.sh report also keeps the search/CircleFTP/episode lines.
+- Free APIs (2026-12-25, owner asked; list in research/free-apis.md): Jikan (api.jikan.moe/v4, no key) added after
+  AniList in the cloud's extra posters (anime still without a poster, 150 per run, monthly retry, e.jikTried);
+  ipwho.is (no key) is the last network-name fallback in auto.sh and the Vercel viewerNet (when ipinfo gives no AS).
+  Trakt: Nuvio has its own Trakt sign-in (watched list / up next) — nothing to build in the addon.
