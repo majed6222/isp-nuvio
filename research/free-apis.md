@@ -43,3 +43,10 @@ Already used: TMDB, OMDb, OpenSubtitles, TVmaze, AniList, Wikidata/Wikipedia, ip
 - CleanURI / Shrtcode — no key — short links.
 - Telegram Bot — key (from BotFather) — send alerts to the owner's phone (camera app, run reports).
 - Open Library / Gutendex — no key — books and covers.
+
+## Checked 2026-12-25 (owner sent 3 more lists)
+- public-api-lists/public-api-lists (128 entries) and marcelscruz/public-apis (2,593): mostly the same as public-apis.
+  New and useful: LanguageTool (listed there, no key — grammar for Kolom), Canjean (no key, daily rates for 150+
+  currencies in JSON — a second source for taka rates).
+- cporter202/API-mega-list (≈41,700 entries): almost all are paid Apify/RapidAPI scrapers with referral links — nothing
+  to use (TMDB/subtitle "scrapers" there only re-sell what the free TMDB/OpenSubtitles APIs give).
