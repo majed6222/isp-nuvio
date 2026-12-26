@@ -21,9 +21,19 @@ if [ -z "$AUTO_FRESH" ]; then
   if [ -z "$REMOTE" ] || [ "$REMOTE" != "$(cd "$HOME/repo" && git rev-parse HEAD 2>/dev/null)" ]; then
     # a pull that cannot merge (local changes, a conflict in a status file) used to leave the phone on old code for
     # days (2026-12-23/24): then GitHub's copy is taken; the phone's own files are made again by the next run
+    # the phone's own files (data/, status/) are kept and put back on top, so an upload that failed is not lost
     (cd "$HOME/repo" && { timeout 120 gitx pull -q --no-rebase --no-edit || { git merge --abort; git rebase --abort; \
-      timeout 120 gitx fetch -q origin main && git reset -q --hard FETCH_HEAD \
-      && echo "$(date '+%m-%d %H:%M') pull failed: took GitHub's copy" >> "$HOME/dhaka-auto.log"; }; }) >/dev/null 2>&1
+      timeout 120 gitx fetch -q origin main && { rm -rf "$HOME/.dhaka-keep"; mkdir -p "$HOME/.dhaka-keep"; \
+        cp -r data status "$HOME/.dhaka-keep/" 2>/dev/null; git reset -q --hard FETCH_HEAD; \
+        cp "$HOME/.dhaka-keep/data/crawl.json.gz" "$HOME/.dhaka-keep/data/networks.json" data/ 2>/dev/null; \
+        cp "$HOME/.dhaka-keep/status/last-run.txt" "$HOME/.dhaka-keep/status/run-"*.txt status/ 2>/dev/null; \
+        git add data/crawl.json.gz data/networks.json status 2>/dev/null; git commit -q -m "phone crawl" 2>/dev/null; true; } \
+      && echo "$(date '+%m-%d %H:%M') pull failed: took GitHub's copy, kept the phone's data" >> "$HOME/dhaka-auto.log"; }; }) >/dev/null 2>&1
+  fi
+  # an upload that failed at the end of a run (2026-12-25: City Digital run, code 3) is sent at the next check
+  # instead of reading all the servers again
+  if [ -n "$(cd "$HOME/repo" && git rev-list origin/main..HEAD 2>/dev/null | head -1)" ]; then
+    (cd "$HOME/repo" && timeout 180 gitx push -q) >/dev/null 2>&1 && echo "$(date '+%m-%d %H:%M') sent an upload that had failed" >> "$HOME/dhaka-auto.log"
   fi
   AUTO_FRESH=1 exec bash "$HOME/repo/addon/auto.sh" "$@"
 fi
@@ -145,7 +155,8 @@ START=$(date +%s)
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"
   [ $RC -eq 0 ] && [ "$JP_FULL_RUN" = 1 ] && echo "$JPF" > "$HOME/.dhaka-jp-full"
-  if [ $RC -eq 0 ]; then printf '%s\n%s\n%s\n' "$NET" "$NOW" "$CODE" > "$STATE"; { grep -vF "	$NET" "$NETRUNS" 2>/dev/null; printf '%s\t%s\n' "$NOW" "$NET"; } | tail -n 50 > "$NETRUNS.tmp"; mv "$NETRUNS.tmp" "$NETRUNS"; fi
+  # code 3 = everything was read, only the upload failed: it is sent at the next check, so the servers are not read again
+  if [ $RC -eq 0 ] || [ $RC -eq 3 ]; then printf '%s\n%s\n%s\n' "$NET" "$NOW" "$CODE" > "$STATE"; { grep -vF "	$NET" "$NETRUNS" 2>/dev/null; printf '%s\t%s\n' "$NOW" "$NET"; } | tail -n 50 > "$NETRUNS.tmp"; mv "$NETRUNS.tmp" "$NETRUNS"; fi
 } 2>&1 | tee "$RUN" >> "$LOG"      # the log fills while it works
 
 # a phone notification with what happened
