@@ -244,3 +244,7 @@ and `research/README.md` (Janala + AsiaFun findings).
   AniList in the cloud's extra posters (anime still without a poster, 150 per run, monthly retry, e.jikTried);
   ipwho.is (no key) is the last network-name fallback in auto.sh and the Vercel viewerNet (when ipinfo gives no AS).
   Trakt: Nuvio has its own Trakt sign-in (watched list / up next) — nothing to build in the addon.
+- 2026-12-25 City Digital (Chittagong Telecom) run 18:47-21:14 ended with code 3 (upload failed; report not pushed
+  either). auto.sh now: a check whose repo is ahead of origin pushes the waiting commit ("sent an upload that had
+  failed" in the log); code 3 counts as "network read" (no second 2-hour crawl); the pull-failure reset keeps the
+  phone's data/crawl.json.gz, networks.json and status files and commits them back on top.
