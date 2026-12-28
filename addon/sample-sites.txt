@@ -1,0 +1,7 @@
+# v12 (2026-12-24): Flixhub search address (its frontend.js fetches it) to list every Flixhub series; Narcos page
+https://flixhub.net/js/frontend.js
+https://flixhub.net/watch/series/narcos
+https://flixhub.net/search/suggestions?q=narcos
+https://flixhub.net/api/search?q=narcos
+https://flixhub.net/search-suggestions?q=narcos
+https://flixhub.net/ajax/search?q=narcos

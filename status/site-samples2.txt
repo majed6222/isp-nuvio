@@ -1,0 +1,350 @@
+Samples2 2026-12-23T18:30:14.139Z on AS132298 Antaranga Dot Com Ltd
+
+===== https://flixhub.net/js/frontend.js -> 200 application/javascript; charset=utf-8 -> https://flixhub.net/js/frontend.js (16764 chars)
+/** * FlixHub Frontend — Navbar, Search Overlay, Mobile Menu */ (function () { 'use strict'; const navbar = document.getElementById('flixhubNavbar'); const searchOverlay = document.getElementById('searchOverlay'); const searchToggleBtn = document.getElementById('searchToggleBtn'); const searchOverlayClose = document.getElementById('searchOverlayClose'); const searchOverlayBack = document.getElementById('searchOverlayBack'); const searchOverlayClear = document.getElementById('searchOverlayClear'); const searchOverlayBackdrop = document.getElementById('searchOverlayBackdrop'); const searchOverlayInput = document.getElementById('searchOverlayInput'); const searchOverlayResults = document.getElementById('searchOverlayResults'); const mobileMenuToggle = document.getElementById('mobileMenuToggle'); const mobileNavDrawer = document.getElementById('mobileNavDrawer'); const mobileDrawerBackdrop = document.getElementById('mobileDrawerBackdrop'); const mobileDrawerClose = document.getElementById('mobileDrawerClose'); let searchResultsInitialHtml = ''; let searchDebounce = null; let searchRequestId = 0; function syncSearchClearButton() { if (!searchOverlayClear || !searchOverlayInput) return; const hasValue = searchOverlayInput.value.trim().length > 0; if (hasValue) { searchOverlayClear.removeAttribute('hidden'); } else { searchOverlayClear.setAttribute('hidden', ''); } } /* ─── Navbar scroll effect ─── */ function handleNavbarScroll() { if (!navbar) return; if (window.scrollY > 50) { na
+… , '&lt;') .replace(/>/g, '&gt;') .replace(/"/g, '&quot;') .replace(/'/g, '&#39;'); } function escapeHtmlAttr(value) { return escapeHtml(value); } function trackUnavailableDemand(resolveUrl) { if (!resolveUrl) { return Promise.resolve(null); } return fetch(resolveUrl, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', }, credentials: 'same-origin', }) .then(function (response) { if (!response.ok) { throw new Error('resolve failed'); } return response.json(); }) .catch(function () { return null; }); } function popupFromLink(link) { if (link.getAttribute('data-is-bangladeshi') === '1') { return { title: 'দুঃখিত! কন্টেন্টটি পাওয়া যায়নি।', html: 'আমাদের প্ল্যাটফর্মে নীতিগত কারণে কোনো বাংলাদেশি মুভি বা সিরিজ আপলোড করা হয় না। অন্যান্য চমৎকার আন্তর্জাতিক কন্টেন্ট উপভোগ করতে আমাদের সাথেই থাকুন!', }; } if (link.getAttribute('data-is-unreleased') === '1') { var releaseDate = link.getAttribute('data-release-date') || 'নির্ধারিত'; return { title: 'কন্টেন্টটি এখনো রিলিজ হয়নি!', html: 'আপনার খোঁজা মুভি/সিরিজটি এখনো মুক্তি পায়নি। আগামী ' + releaseDate + ' তারিখে রিলিজ হওয়ার পর এটি আমাদের সার্ভারে যুক্ত করার চেষ্টা করা হবে। ধন্যবাদ!', }; } return { title: 'দুঃখিত! কন্টেন্টটি আমাদের সার্ভারে নেই।', html: 'আপনার খোঁজা মুভি/সিরিজটি আমাদের রিকোয়েস্ট বোর্ডে যুক্ত করা হয়েছে। খুব শীঘ্রই এটি আপলোড করার চেষ্টা করা হবে। আমাদের সাথেই থাকুন!', }; } function showUnavailableContentAlert(popup) { var payload = popup || { title: 
+… nsStyling: false, confirmButtonText: 'ঠিক আছে', allowOutsideClick: true, allowEscapeKey: true, focusConfirm: true, }).then(function () { searchOverlayInput?.focus(); }); } function fetchSearchSuggestions(query) { const requestId = ++searchRequestId; fetch('/search/suggestions?q=' + encodeURIComponent(query), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', }, }) .then(function (res) { return res.json(); }) .then(function (data) { if (requestId !== searchRequestId) return; renderSearchResults(data.results || [], 'TMDB suggestions'); }) .catch(function () { if (requestId !== searchRequestId) return; renderSearchResults([], 'TMDB suggestions'); }); } /* ─── Search overlay ─── */ function openSearch() { if (!searchOverlay) return; searchOverlay.classList.add('active'); searchOverlay.setAttribute('aria-hidden', 'false'); document.body.classList.add('search-open'); if (searchOverlayResults && !searchResultsInitialHtml) { searchResultsInitialHtml = searchOverlayResults.innerHTML; } setTimeout(function () { searchOverlayInput?.focus(); }, 100); } function closeSearch() { if (!searchOverlay) return; searchOverlay.classList.remove('active'); searchOverlay.setAttribute('aria-hidden', 'true'); document.body.classList.remove('search-open'); if (searchOverlayInput) { searchOverlayInput.value = ''; } syncSearchClearButton(); if (searchOverlayResults && searchResultsInitialHtml) { searchOverlayResults.innerHTML
+
+===== https://flixhub.net/watch/series/narcos -> 200 text/html; charset=utf-8 -> https://flixhub.net/watch/series/narcos (196713 chars)
+<!DOCTYPE html> <html lang="en" class="is-mobile-device" data-device="mobile"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> <meta name="csrf-token" content="JvNKJWD5PpdDFatJDJ92DA5fioLj7V7HRVE1lv17"> <title>Narcos — Descenso — Watch — FlixHub</title> <meta name="description" content="FlixHub — Stream movies and TV series online."> <link rel="icon" href="https://flixhub.net/favicon.svg?v=1784954879" type="image/svg+xml"> <link rel="icon" href="https://flixhub.net/uploads/favicon-16.png?v=1784788898" sizes="16x16" type="image/png"> <link rel="icon" href="https://flixhub.net/uploads/favicon-32.png?v=1784788898" sizes="32x32" type="image/png"> <link rel="icon" href="https://flixhub.net/uploads/favicon-48.png?v=1784788898" sizes="48x48" type="image/png"> <link rel="icon" href="https://flixhub.net/uploads/favicon-64.png?v=1784788898" sizes="64x64" type="image/png"> <link rel="icon" href="https://flixhub.net/uploads/favicon-128.png?v=1784788898" sizes="128x128" type="image/png"> <link rel="apple-touch-icon" href="https://flixhub.net/uploads/apple-touch-icon.png?v=1784788898" sizes="180x180"> <link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Manrope:wght@200..800&family=Outfit:wght@300;400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="styl
+…  class="player-movie-page player-movie-page--series"> <div class="player-movie-layout"> <div class="player-movie-col player-movie-col--stage"> <div class="player-stage-wrap player-movie-layout__stage"> <div class="theater-player theater-player--page-embed theater-player--series" id="theaterPlayer" data-has-episodes="false" data-has-multiple-seasons="false" data-current-season="1" data-has-subtitles="false" data-is-hls="false" data-stream-url="https://flixhub.net/stream/episode/descenso" data-analytics-content-id="60" data-analytics-content-type="tv" data-episode-slug="descenso" > <div class="theater-stage"> <video id="player" class="theater-video" playsinline autoplay preload="metadata" crossorigin="anonymous" poster="https://image.tmdb.org/t/p/original/y9ekzkPFmWSqUU3Kj0wHmYUM8qu.jpg" > <source src="https://flixhub.net/stream/episode/descenso" type="video/x-matroska"> </video> </div> <button type="button" class="vjs-big-play-button theater-big-play-button" id="theaterPlayPause" aria-label="Play video"> <span class="theater-big-play-icon" aria-hidden="true"></span> </button> <div class="theater-overlay" id="theaterOverlay"> <div class="theater-overlay-top"> <a href="https://flixhub.net" class="theater-back" aria-label="Go back"> <i class="fas fa-arrow-left"></i> </a> </div> <div class="theater-bottom"> <div class="theater-progress-section"> <div class="theater-progress-wrap" id="theaterProgressWrap"> <div class="theater-progre
+… e="tv" data-episode-slug="descenso" > <div class="theater-stage"> <video id="player" class="theater-video" playsinline autoplay preload="metadata" crossorigin="anonymous" poster="https://image.tmdb.org/t/p/original/y9ekzkPFmWSqUU3Kj0wHmYUM8qu.jpg" > <source src="https://flixhub.net/stream/episode/descenso" type="video/x-matroska"> </video> </div> <button type="button" class="vjs-big-play-button theater-big-play-button" id="theaterPlayPause" aria-label="Play video"> <span class="theater-big-play-icon" aria-hidden="true"></span> </button> <div class="theater-overlay" id="theaterOverlay"> <div class="theater-overlay-top"> <a href="https://flixhub.net" class="theater-back" aria-label="Go back"> <i class="fas fa-arrow-left"></i> </a> </div> <div class="theater-bottom"> <div class="theater-progress-section"> <div class="theater-progress-wrap" id="theaterProgressWrap"> <div class="theater-progress-tooltip" id="theaterProgressTooltip" hidden>00:00:00</div> <input type="range" class="theater-progress" id="theaterProgress" min="0" max="100" step="0.1" value="0" aria-label="Seek"> </div> </div> <div class="theater-bottom-row theater-bottom-row--bar"> <div class="theater-bar-controls"> <div class="theater-bar-controls-left"> <button type="button" class="theater-action-btn theater-bar-play-btn" id="theaterBarPlayPause" aria-label="Play video"> <i class="fas fa-play" aria-hidden="true"></i> </button> <div class="theater-volume-wrap" id="the
+
+----- script https://flixhub.net/js/frontend.js?v=1789713347 -> 200 application/javascript; charset=utf-8 -> https://flixhub.net/js/frontend.js?v=1789713347 (16764 chars)
+… ace(/'/g, '&#39;');
+    }
+
+    function escapeHtmlAttr(value) {
+        return escapeHtml(value);
+    }
+
+    function trackUnavailableDemand(resolveUrl) {
+        if (!resolveUrl) {
+            return Promise.resolve(null);
+        }
+
+        return fetch(resolveUrl, {
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            credentials: 'same-origin',
+        })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error('resolve failed');
+                }
+
+                return response.json();
+            })
+            .catch(function () {
+                return null;
+            });
+    }
+
+    function popupFromLink(link) {
+        if (link.getAttribute('data-is-bangladeshi') === '1') {
+            return {
+                title: 'দুঃখিত! কন্টেন্টটি পাওয়া যায়নি।',
+                html: 'আমাদের প্ল্যাটফর্মে নীতিগত কারণে কোনো বাংলাদেশি মুভি বা সিরিজ আপলোড করা হয় না। অন্যান্য চমৎকার আন্তর্জাতিক কন্টেন্ট উপভোগ করতে আমাদের সাথেই থাকুন!',
+            };
+        }
+
+        if (link.getAttribute('data-is-unreleased') === '1') {
+            var releaseDate = link.getAttribute('data-release-date') || 'নির্ধারিত';
+            return {
+                title: 'কন্টেন্টটি এখনো রিলিজ হয়নি!',
+                html: 'আপনার খোঁজা মুভি/সিরিজটি এখনো মুক্তি পায়নি। আগামী ' + releaseDate + ' তারিখে রি
+…       allowEscapeKey: true,
+            focusConfirm: true,
+        }).then(function () {
+            searchOverlayInput?.focus();
+        });
+    }
+
+
+    function fetchSearchSuggestions(query) {
+        const requestId = ++searchRequestId;
+
+        fetch('/search/suggestions?q=' + encodeURIComponent(query), {
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (requestId !== searchRequestId) return;
+                renderSearchResults(data.results || [], 'TMDB suggestions');
+            })
+            .catch(function () {
+                if (requestId !== searchRequestId) return;
+                renderSearchResults([], 'TMDB suggestions');
+            });
+    }
+
+    /* ─── Search overlay ─── */
+    function openSearch() {
+        if (!searchOverlay) return;
+        searchOverlay.classList.add('active');
+        searchOverlay.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('search-open');
+
+        if (searchOverlayResults && !searchResultsInitialHtml) {
+            searchResultsInitialHtml = searchOverlayResults.innerHTML;
+        }
+
+        setTimeout(function () {
+            searchOverlayInput?.focus();
+        }, 100);
+    }
+
+    function closeSearch() {
+        if (!searchOverlay) return;
+  
+----- quoted words in it about series / api
+'series'
+
+----- script https://flixhub.net/js/player.js?v=1789900334 -> 200 application/javascript; charset=utf-8 -> https://flixhub.net/js/player.js?v=1789900334 (49232 chars)
+… r('source');
+        return source ? (source.getAttribute('src') || '') : '';
+    }
+
+    function detectHlsPlayback(root, video, streamUrl) {
+        if (root.dataset.isHls === 'true') {
+            return true;
+        }
+
+        if (streamUrl && /\.m3u8(\?|#|$)/i.test(streamUrl)) {
+            return true;
+        }
+
+        var source = video.querySelector('source');
+        var mime = source ? (source.getAttribute('type') || '') : '';
+
+        return /mpegurl|x-mpegURL/i.test(mime);
+    }
+
+    function attachHlsMedia(video, streamUrl) {
+        // Drop progressive <source> tags so HLS owns the media element.
+        video.querySelectorAll('source').forEach(function (node) {
+            node.remove();
+        });
+
+        if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = streamUrl;
+            return null;
+        }
+
+        if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+            var hls = new Hls({
+                enableWorker: true,
+                lowLatencyMode: false,
+            });
+            hls.loadSource(streamUrl);
+            hls.attachMedia(video);
+            return hls;
+        }
+
+        console.error('[FlixHub] HLS playback is not supported in this browser.');
+        return null;
+    }
+
+    function initTheaterPlayer() {
+        var video = document.getElementById('player');
+        var overlay = document.getElementById('theaterOverlay');
+        var root = docum
+…  });
+            hls.loadSource(streamUrl);
+            hls.attachMedia(video);
+            return hls;
+        }
+
+        console.error('[FlixHub] HLS playback is not supported in this browser.');
+        return null;
+    }
+
+    function initTheaterPlayer() {
+        var video = document.getElementById('player');
+        var overlay = document.getElementById('theaterOverlay');
+        var root = document.getElementById('theaterPlayer');
+
+        if (!video || !overlay || !root || typeof Plyr === 'undefined') {
+            return;
+        }
+
+        var streamUrl = resolveStreamUrl(root, video);
+        var isHls = detectHlsPlayback(root, video, streamUrl);
+
+        window.flixhubHls = null;
+        if (isHls && streamUrl) {
+            window.flixhubHls = attachHlsMedia(video, streamUrl);
+        }
+
+        var hasSubtitles = root.getAttribute('data-has-subtitles') === 'true';
+        // Prefer native HTML5 <track> rendering over Plyr's captions overlay.
+        // Keep CORS mode so remote/same-origin VTT tracks can load with cues.
+        try {
+            video.crossOrigin = 'anonymous';
+        } catch (error) {
+            // Ignore if the browser rejects late crossOrigin changes.
+        }
+
+        var player = new Plyr(video, {
+            autoplay: true,
+            controls: false,
+            clickToPlay: false,
+            hideControls: true,
+            keyboard: {
+                focused: true,
+                glo
+…     mq.addListener(function (event) { apply(event.matches); });
+            }
+        })();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTheaterPlayer);
+    } else {
+        initTheaterPlayer();
+    }
+})();
+
+----- quoted words in it about series / api
+
+
+----- script https://flixhub.net/js/live-playback-tracking.js?v=1791048769 -> 200 application/javascript; charset=utf-8 -> https://flixhub.net/js/live-playback-tracking.js?v=1791048769 (7238 chars)
+… /**
+ * FlixHub live playback tracking
+ *
+ * Heartbeats every 300s while playing. Instant disconnect via sendBeacon.
+ * Independent from page-visit traffic tracking.
+ */
+(function () {
+    'use strict';
+
+    var HEARTBEAT_URL = '/api/analytics/playback/heartbeat';
+    var DISCONNECT_URL = '/api/analytics/playback/disconnect';
+    var HEARTBEAT_MS = 300 * 1000;
+    var DURATION_SEC = 300;
+
+    var root = null;
+    var video = null;
+    var contentId = 0;
+    var contentType = '';
+    var playToken = null;
+    var heartbeatTimer = null;
+    var trackingActive = false;
+    var disconnectSent = false;
+
+    function createPlayToken() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+        }
+
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+            var bytes = new Uint8Array(16);
+            window.crypto.getRandomValues(bytes);
+            bytes[6] = (bytes[6] & 0x0f) | 0x40;
+            bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+            var hex = [];
+            for (var i = 0; i < bytes.length; i++) {
+                hex.push(('0' + bytes[i].toString(16)).slice(-2));
+            }
+
+            return (
+                hex.slice(0, 4).join('') + '-' +
+                hex.slice(4, 6).join('') + '-' +
+                hex.slice(6, 8).join('') + '-' +
+                hex.slice(8, 10).join('') + '-'
+… 2, 12);
+    }
+
+    function ensurePlayToken() {
+        if (!playToken) {
+            playToken = createPlayToken();
+            disconnectSent = false;
+        }
+
+        return playToken;
+    }
+
+    function postJson(url, payload) {
+        return fetch(url, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+            keepalive: true,
+            credentials: 'same-origin',
+        }).catch(function () {});
+    }
+
+    function sendHeartbeat() {
+        if (!contentId || !contentType || !playToken) {
+            return;
+        }
+
+        postJson(HEARTBEAT_URL, {
+            content_id: contentId,
+            content_type: contentType,
+            play_token: playToken,
+            duration_sec: DURATION_SEC,
+        });
+    }
+
+    function sendDisconnect() {
+        if (!playToken || disconnectSent) {
+            return;
+        }
+
+        disconnectSent = true;
+        var payload = { play_token: playToken };
+        var body = JSON.stringify(payload);
+
+        if (navigator.sendBeacon) {
+            try {
+                var blob = new Blob([body], { type: 'application/json' });
+                if (navigator.sendBeacon(DISCONNECT_URL, blob)) {
+                    return;
+                }
+            } catch (e) {
+                // fall through to fetch
+          
+----- quoted words in it about series / api
+'/api/analytics/playback/heartbeat' '/api/analytics/playback/disconnect'
+
+----- https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Manrope:wght@200..800&family=Outfit:wght@300;400;600;700&family=Roboto:wght@400;500;700&display=swap -> 200 text/css; charset=utf-8 -> https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Manrope:wght@200..800&family=Outfit:wght@300;400;600;700&family=Roboto:wght@400;500;700&display=swap (26139 chars)
+/* vietnamese */ @font-face { font-family: 'Lexend'; font-style: normal; font-weight: 400; font-display: swap; src: url(https://fonts.gstatic.com/s/lexend/v26/wlpwgwvFAVdoq2_v9KQU82RHaBBX.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; } /* latin-ext */ @font-face { font-family: 'Lexend'; font-style: normal; font-weight: 400; font-display: swap; src: url(https://fonts.gstatic.com/s/lexend/v26/wlpwgwvFAVdoq2_v9aQU82RHaBBX.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A
+
+
+----- https://flixhub.net/movies -> 200 text/html; charset=utf-8 -> https://flixhub.net/movies (103314 chars)
+<!DOCTYPE html> <html lang="en" class="is-mobile-device" data-device="mobile"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> <meta name="csrf-token" content="peu4W36EmRQZzBjeSA0GHHdtojb8Z9e4zeCHYhGS"> <title>Movies — FlixHub</title> <meta name="description" content="FlixHub — Stream movies and TV series online."> <link rel="icon" href="https://flixhub.net/favicon.svg?v=1784954879" type="image/svg+xml"> <link rel="icon" href="https://flixhub.net/uploads/favicon-16.png?v=1784788898" sizes="16x16" type="image/png"> <link rel="icon" href="https://flixhub.net/uploads/favicon-32.png?v=1784788898" sizes="32x32" type="image/png"> <link rel="icon" href="https://flixhub.net/uploads/favicon-48.png?v=1784788898" sizes="48x48" typ
+
+
+----- https://flixhub.net/movies?category=hollywood -> 200 text/html; charset=utf-8 -> https://flixhub.net/movies?category=hollywood (103821 chars)
+<!DOCTYPE html> <html lang="en" class="is-mobile-device" data-device="mobile"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> <meta name="csrf-token" content="HQ7cpxr19H8wikVDWw6XCwLOE1sysYrZtdlq0fi5"> <title>Movies — FlixHub</title> <meta name="description" content="FlixHub — Stream movies and TV series online."> <link rel="icon" href="https://flixhub.net/favicon.svg?v=1784954879" type="image/svg+xml"> <link rel="icon" href="https://flixhub.net/uploads/favicon-16.png?v=1784788898" sizes="16x16" type="image/png"> <link rel="icon" href="https://flixhub.net/uploads/favicon-32.png?v=1784788898" sizes="32x32" type="image/png"> <link rel="icon" href="https://flixhub.net/uploads/favicon-48.png?v=1784788898" sizes="48x48" typ
+
+
+----- https://flixhub.net/movies?category=bollywood -> 200 text/html; charset=utf-8 -> https://flixhub.net/movies?category=bollywood (101263 chars)
+<!DOCTYPE html> <html lang="en" class="is-mobile-device" data-device="mobile"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> <meta name="csrf-token" content="4rbEzupycqtwMOtRis7vjbPIfg6GjbSSDmrbusTu"> <title>Movies — FlixHub</title> <meta name="description" content="FlixHub — Stream movies and TV series online."> <link rel="icon" href="https://flixhub.net/favicon.svg?v=1784954879" type="image/svg+xml"> <link rel="icon" href="https://flixhub.net/uploads/favicon-16.png?v=1784788898" sizes="16x16" type="image/png"> <link rel="icon" href="https://flixhub.net/uploads/favicon-32.png?v=1784788898" sizes="32x32" type="image/png"> <link rel="icon" href="https://flixhub.net/uploads/favicon-48.png?v=1784788898" sizes="48x48" typ
+
+
+===== https://flixhub.net/search/suggestions?q=narcos -> 200 application/json -> https://flixhub.net/search/suggestions?q=narcos (4085 chars)
+{"results":[{"tmdb_id":"63351","title":"Narcos","type":"TV Series","content_type":"tv","card_type":"series","year":"2015","rating":"8.1","poster":"https:\/\/image.tmdb.org\/t\/p\/w500\/rTmal9fDbwh5F0waol2hq35U4ah.jpg","is_available":true,"is_bangladeshi":false,"is_unreleased":false,"release_date":null,"url":"https:\/\/flixhub.net\/watch\/series\/narcos","watch_url":"https:\/\/flixhub.net\/watch\/series\/narcos"},{"tmdb_id":"80968","title":"Narcos: Mexico","type":"TV Series","content_type":"tv","card_type":"series","year":"2018","rating":"7.9","poster":"https:\/\/image.tmdb.org\/t\/p\/w92\/aXwMx8OvRFMfI1RmkbJm6Bq1jVg.jpg","is_available":false,"is_bangladeshi":false,"is_unreleased":false,"release_date":"16 November 2018","url":"https:\/\/flixhub.net\/search\/resolve?tmdb_id=80968&content_type=tv&title=Narcos%3A%20Mexico&poster_path=%2FaXwMx8OvRFMfI1RmkbJm6Bq1jVg.jpg&release_year=2018&release_date=16%20November%202018","watch_url":null},{"tmdb_id":"298886","title":"Amsterdam Narcos","type":"TV Series","content_type":"tv","card_type":"series","year":"2025","rating":"5.0","poster":"https:\/\/image.tmdb.org\/t\/p\/w92\/mUbQRHvkTpD4kqnSFBJVXuAU3HP.jpg","is_available":false,"is_bangladeshi":false,"is_unreleased":false,"release_date":"13 August 2025","url":"https:\/\/flixhub.net\/search\/resolve?tmdb_id=298886&content_type=tv&title=Amsterdam%20Narcos&poster_path=%2FmUbQRHvkTpD4kqnSFBJVXuAU3HP.jpg&release_year=2025&release_date=13%20August%202025","watch_url":null},{"tmdb_id":"763076",
+
+
+===== https://flixhub.net/api/search?q=narcos -> 404 text/html; charset=utf-8 -> https://flixhub.net/api/search?q=narcos (6603 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>Not Found</title> </head> <body class="antialiased"> <div class="relative flex items-top justify-center min-h-screen bg-gray-100 dark:bg-gray-900 sm:items-center sm:pt-0"> <div class="max-w-xl mx-auto sm:px-6 lg:px-8"> <div class="flex items-center pt-8 sm:justify-start sm:pt-0"> <div class="px-4 text-lg text-gray-500 border-r border-gray-400 tracking-wider"> 404 </div> <div class="ml-4 text-lg text-gray-500 uppercase tracking-wider"> Not Found </div> </div> </div> </div> </body> </html> 
+
+
+===== https://flixhub.net/search-suggestions?q=narcos -> 404 text/html; charset=utf-8 -> https://flixhub.net/search-suggestions?q=narcos (6603 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>Not Found</title> </head> <body class="antialiased"> <div class="relative flex items-top justify-center min-h-screen bg-gray-100 dark:bg-gray-900 sm:items-center sm:pt-0"> <div class="max-w-xl mx-auto sm:px-6 lg:px-8"> <div class="flex items-center pt-8 sm:justify-start sm:pt-0"> <div class="px-4 text-lg text-gray-500 border-r border-gray-400 tracking-wider"> 404 </div> <div class="ml-4 text-lg text-gray-500 uppercase tracking-wider"> Not Found </div> </div> </div> </div> </body> </html> 
+
+
+===== https://flixhub.net/ajax/search?q=narcos -> 404 text/html; charset=utf-8 -> https://flixhub.net/ajax/search?q=narcos (6603 chars)
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>Not Found</title> </head> <body class="antialiased"> <div class="relative flex items-top justify-center min-h-screen bg-gray-100 dark:bg-gray-900 sm:items-center sm:pt-0"> <div class="max-w-xl mx-auto sm:px-6 lg:px-8"> <div class="flex items-center pt-8 sm:justify-start sm:pt-0"> <div class="px-4 text-lg text-gray-500 border-r border-gray-400 tracking-wider"> 404 </div> <div class="ml-4 text-lg text-gray-500 uppercase tracking-wider"> Not Found </div> </div> </div> </div> </body> </html> 
+

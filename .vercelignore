@@ -1,0 +1,5 @@
+# Vercel only needs the addon function (api/) and vercel.json; the movie pages live on GitHub Pages.
+# Without this every push uploaded docs/ (tens of thousands of files) and filled the free 10 GB.
+/*
+!/api
+!/vercel.json

@@ -1,0 +1,25 @@
+Samples v5 2026-12-26T18:35:14.643Z on AS132298 Antaranga Dot Com Ltd
+
+===== scripts and api addresses on /tv-shows
+
+
+===== https://flixhub.net/sitemap.xml -> failed fetch failed (ENOTFOUND) (0 chars)
+
+
+===== https://flixhub.net/robots.txt -> failed fetch failed (ENOTFOUND) (0 chars)
+
+
+===== https://flixhub.net/sitemap_index.xml -> failed fetch failed (ENOTFOUND) (0 chars)
+
+
+===== https://flixhub.net/tv-shows?category=all -> failed fetch failed (ENOTFOUND) (0 chars)
+
+
+===== https://flixhub.net/tv-shows?sort=latest&page=2 -> failed fetch failed (ENOTFOUND) (0 chars)
+
+
+===== https://flixhub.net/browse?type=series -> failed fetch failed (ENOTFOUND) (0 chars)
+
+
+===== https://flixhub.net/?s=prison -> failed fetch failed (ENOTFOUND) (0 chars)
+
