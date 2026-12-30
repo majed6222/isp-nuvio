@@ -17,7 +17,11 @@ setTimeout(async () => {
     fs.mkdirSync(path.join(TMP, 'repo'));
     fs.mkdirSync(path.join(TMP, 'phone'), { recursive: true });
     // a title known from another server (Flixhub search by name finds it on Flixhub)
-    fs.writeFileSync(path.join(TMP, 'phone/dhaka-index.json'), JSON.stringify({ items: [{ id: 'x', url: 'http://10.255.0.1/old/Narco/', type: 'series', name: 'Narco Test', tid: 999, cat: 'TV Series' }] }));
+    const cu = 'http://127.0.0.12:7791/#circle=12', cid = 'dm.' + Buffer.from(cu).toString('base64url');
+    const ckey = 'bx' + require('crypto').createHash('md5').update('http://127.0.0.12:7791/').digest('hex').slice(0, 8);
+    fs.writeFileSync(path.join(TMP, 'phone/dhaka-index.json'), JSON.stringify({ items: [{ id: 'x', url: 'http://10.255.0.1/old/Narco/', type: 'series', name: 'Narco Test', tid: 999, cat: 'TV Series' },
+      // a CircleFTP series known with 1 episode, last asked long ago: asked again, its 2nd episode is added
+      { id: cid, url: cu, type: 'series', name: 'Circle Show', cat: 'TV Series', src: ckey, epAt: 1, eps: [{ file: 'Circle.Show.S01E01.mkv', url: 'http://127.0.0.12:7791/media/Circle.Show.S01E01.mkv', season: 1, episode: 1 }] }] }));
     const phone = node(['-r', path.join(__dirname, 'stub-tmdb.js'), path.join(ROOT, 'addon/dhaka-addon.js'), 'crawl', path.join(TMP, 'repo'), 'nopush'], {
       DHAKA_NET: 'AS64000 Test ISP', BASE: 'http://127.0.0.1:7791/dm/', FS10_FILES: 'http://127.0.0.1:7791/fs/FILE--SERVER/',
       FS10_EMBY: 'http://127.0.0.1:7791/emby', BDIX_LIST: path.join(__dirname, 'bdix-list.txt'), INDEX_FILE: path.join(TMP, 'phone/dhaka-index.json'), FIRST_SITE_URLS: 'http://127.0.0.7:7791/,http://127.0.0.8:7791/', FH_ASKED_FILE: path.join(TMP, 'fh-asked.json'), CIRCLE_API: 'http://127.0.0.12:7791/api' });
@@ -54,6 +58,9 @@ setTimeout(async () => {
       const f = it.filter((e) => /#circle=/.test(decodeURIComponent(e.url)));
       const mv = f.find((e) => e.type === 'movie'), sr = f.find((e) => e.type === 'series');
       assert.ok(f.length === 2 && mv && mv.files && mv.files.length === 1 && sr && sr.eps && sr.eps.length === 2, JSON.stringify(f));
+    });
+    check('CircleFTP: a known running series is asked again and gets its new episode', () => {
+      assert.ok(/1 series checked again, 1 new episodes/.test(phone.stdout), (phone.stdout.match(/CircleFTP:.*/) || [''])[0]);
     });
     check('khulnaplex-style: onclick cards give movies and a series with episodes', () => {
       const z = require('zlib'); const it = JSON.parse(z.gunzipSync(fs.readFileSync(path.join(TMP, 'repo/data/crawl.json.gz')))).items;

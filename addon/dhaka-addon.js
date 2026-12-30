@@ -1545,7 +1545,7 @@ async function crawlFmApi(srv, add, origin, known) {
   if (s0 && Array.isArray(s0.data)) {
     const shows = []; let sp = 1, sj = s0; const spages = Math.ceil((s0.total || 1) / (s0.data.length || 1));
     for (;;) { (sj.data || []).forEach((x) => { if (x && x.id && x.title && x.status !== 'HIDDEN') shows.push(x); }); if (++sp > spages || Date.now() > until) break; sj = await getS(sp); if (!sj || !Array.isArray(sj.data) || !sj.data.length) break; }
-    let opened = 0, sn = 0, epUrl = null;
+    let opened = 0, sn = 0, epUrl = null, refreshed = 0, discoverMiss = 0;
     const epsOf = (j, defSeason) => {
       const out = [], seen = new Set();
       const walk = (o, season) => {
@@ -1569,8 +1569,13 @@ async function crawlFmApi(srv, add, origin, known) {
     for (const sh of shows) {
       const id = origin + '/#fmtv=' + sh.id;
       const k = known && known[enc(id)];
-      if (k && k.eps && k.eps.length && srcOf(k) === srv.key) { add('series', id, k.cat, false, null, () => k); sn++; continue; }
-      if (opened >= 300 || Date.now() > until || epUrl === false) continue;
+      // a known show is opened again once a week (or when the list says it changed): new episodes of running series
+      const upd = Date.parse(sh.updatedAt || sh.updated_at || '') || 0;
+      const stale = k && k.eps && k.eps.length && (Date.now() - (k.listedAt || 0) > 7 * 864e5 || upd > (k.listedAt || 0));
+      const useOld = () => { add('series', id, k.cat, false, null, () => k); sn++; };
+      if (k && k.eps && k.eps.length && srcOf(k) === srv.key && (!stale || refreshed >= 100)) { useOld(); continue; }
+      if (opened >= 300 || Date.now() > until || epUrl === false) { if (k && k.eps && k.eps.length) useOld(); continue; }
+      if (stale) refreshed++;
       // the episode list's address is found on the first show (the show's own answer has no episodes: 2026-12-21)
       // /api/tv-shows/<id>/episodes answers 500 "Unknown column 'NaN'" without a season (2026-12-23): {s} = season number
       const tries = epUrl ? [epUrl] : ['/api/tv-shows/{id}/episodes?season={s}', '/api/tv-shows/{id}/episodes?season_number={s}',
@@ -1591,14 +1596,16 @@ async function crawlFmApi(srv, add, origin, known) {
         break;
       }
       { const seen = new Set(); eps = eps.filter((x) => { const k = x.season + ':' + x.episode; if (seen.has(k)) return false; seen.add(k); return true; }); }
-      if (!epUrl) { epUrl = false; console.log('  ' + srv.label + ': no episode list found for its series (tried ' + tries.length + ' addresses)'); }
-      if (!eps.length) continue;
+      // one show without episodes must not stop the others: the address is looked for on up to 5 shows
+      if (!epUrl && ++discoverMiss >= 5) { epUrl = false; console.log('  ' + srv.label + ': no episode list found for its series (tried ' + tries.length + ' addresses on 5 shows)'); }
+      if (!eps.length) { if (k && k.eps && k.eps.length) useOld(); continue; }
+      if (k && k.eps && eps.length > k.eps.length) console.log('  ' + srv.label + ': ' + sh.title + ': ' + (eps.length - k.eps.length) + ' new episodes');
       const lib = (sh.Library && sh.Library.name) || '';
       add('series', id, catFor('series', lib + ' ' + (sh.url || '')), false, null,
         () => Object.assign({}, extra, { name: sh.title, year: sh.year ? String(sh.year) : '', eps, listedAt: Date.now(), tmdbHint: parseInt(sh.tmdb_id, 10) || undefined }));
       sn++;
     }
-    console.log(srv.label + ': ' + sn + ' series of ' + shows.length + ' (' + opened + ' opened this run)');
+    console.log(srv.label + ': ' + sn + ' series of ' + shows.length + ' (' + opened + ' opened this run, ' + refreshed + ' known series checked for new episodes)');
   }
   return true;
 }
@@ -1632,27 +1639,32 @@ async function crawlCircleApi(srv, add, known) {
     if (l.length < lim / 2) break;
     j = await getJ(api + '/posts?limit=' + lim + '&page=' + (++p) + '&order=desc');
   }
-  const seen = new Set(), todo = [];
-  let reused = 0, fresh = 0;
+  const seen = new Set(), todo = [], recheck = [];
+  let reused = 0, fresh = 0, newEps = 0;
   const idFor = (x) => origin + '/#circle=' + x.id;
-  const put = (x, tv, files, eps) => add(tv ? 'series' : 'movie', idFor(x), catFor(tv ? 'series' : 'movie', String(x.categories || x.category || '') + ' ' + (x.name || x.title)), false, null,
-    () => Object.assign({}, extra, { name: cleanName(tidyName(String(x.name || x.title))) || String(x.name || x.title), year: x.year ? String(x.year) : yearOf(String(x.name || x.title)), files, eps,
+  const put = (x, tv, files, eps, epAt) => add(tv ? 'series' : 'movie', idFor(x), catFor(tv ? 'series' : 'movie', String(x.categories || x.category || '') + ' ' + (x.name || x.title)), false, null,
+    () => Object.assign({}, extra, { name: cleanName(tidyName(String(x.name || x.title))) || String(x.name || x.title), year: x.year ? String(x.year) : yearOf(String(x.name || x.title)), files, eps, epAt: tv ? (epAt || Date.now()) : undefined,
       tmdbHint: parseInt(x.tmdbId || x.tmdb_id || x.tmdb, 10) || undefined }));
   posts.forEach((x) => {
     if (seen.has(String(x.id))) return; seen.add(String(x.id));
     const tv = /series/i.test(String(x.type || '')), mv = /single|movie|video/i.test(String(x.type || ''));
     if (!tv && !mv) return;
     const k = known && known[enc(idFor(x))];
-    if (k && ((k.files && k.files.length) || (k.eps && k.eps.length))) { put(x, tv, k.files, k.eps); reused++; return; }
-    todo.push({ x, tv });
+    // a known series is asked again once a week (or when the list says it changed) for new episodes
+    const upd = Date.parse(x.updatedAt || x.updated_at || '') || 0;
+    const stale = tv && k && k.eps && k.eps.length && (Date.now() - (k.epAt || 0) > 7 * 864e5 || upd > (k.epAt || 0));
+    if (k && ((k.files && k.files.length) || (k.eps && k.eps.length)) && !(stale && recheck.length < 200)) { put(x, tv, k.files, k.eps, k.epAt); reused++; return; }
+    (stale ? recheck : todo).push({ x, tv, k });
   });
   let i = 0;
-  const maxNew = parseInt(process.env.SITE_NEW || '1500', 10);
+  const maxNew = parseInt(process.env.SITE_NEW || '1500', 10) + recheck.length;
+  todo.unshift(...recheck);
   const one = async () => {
     while (i < Math.min(todo.length, maxNew) && Date.now() < until) {
-      const { x, tv } = todo[i++];
+      const { x, tv, k } = todo[i++];
       const d = await getJ(api + '/posts/' + x.id, 15000);
-      if (!d) continue;
+      const keepOld = () => { if (k) { put(x, tv, k.files, k.eps, k.epAt); reused++; } };
+      if (!d) { keepOld(); continue; }
       const c = d.content != null ? d.content : d.post && d.post.content;
       if (!tv && typeof c === 'string' && /^https?:/i.test(c)) { put(x, false, [{ file: safeDecode(c.split('?')[0].split('/').pop()), url: c }], undefined); fresh++; continue; }
       if (tv && Array.isArray(c)) {
@@ -1668,12 +1680,15 @@ async function crawlCircleApi(srv, add, known) {
             eps.push({ file: f, url: ep.link, season: isSE ? parseInt(se[1], 10) : sNo, episode: e });
           });
         });
-        if (eps.length) { put(x, true, undefined, eps); fresh++; }
+        if (eps.length) { if (k && k.eps && eps.length > k.eps.length) newEps += eps.length - k.eps.length; put(x, true, undefined, eps, Date.now()); fresh++; } else keepOld();
+        continue;
       }
+      keepOld();
     }
   };
   await Promise.all([one(), one(), one(), one()]);
-  console.log(label + ': ' + posts.length + ' titles in its list, ' + fresh + ' new read, ' + reused + ' from last time' + (todo.length > i ? ' (' + (todo.length - i) + ' left for next runs)' : ''));
+  for (let r = i; r < todo.length; r++) if (todo[r].k) { const { x, tv, k } = todo[r]; put(x, tv, k.files, k.eps, k.epAt); reused++; }
+  console.log(label + ': ' + posts.length + ' titles in its list, ' + fresh + ' read now (' + recheck.length + ' series checked again, ' + newEps + ' new episodes), ' + reused + ' from last time' + (todo.length > i ? ' (' + (todo.length - i) + ' left for next runs)' : ''));
   return true;
 }
 

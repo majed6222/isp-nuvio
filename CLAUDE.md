@@ -271,3 +271,7 @@ and `research/README.md` (Janala + AsiaFun findings).
   cloud cache, set only after an answer; cms lists take turns being first and a failed page keeps the saved place.
   build.yml packs/deploys Pages only after a real commit; pages/id-token permissions only on the jobs that need them.
   Open: ongoing CircleFTP/fmftp series never re-asked for new episodes; fmftp episode address found on the first show only.
+- New episodes (2026-12-30): CircleFTP series known with episodes are asked again when epAt is 7+ days old or the list's
+  updatedAt is newer (≤200 per run, first in the queue; a failed answer keeps the old episodes); fmftp shows likewise by
+  listedAt (≤100 per run); fmftp looks for its episode address on up to 5 shows. Report: "N series checked again, M new
+  episodes" / "X: N new episodes". Test "CircleFTP: a known running series...".
