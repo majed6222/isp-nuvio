@@ -3220,7 +3220,9 @@ if (process.argv[2] === 'crawl') {
     fs.writeFileSync(path.join(repo, 'data', 'crawl.json.gz'), zlib.gzipSync(JSON.stringify(pack), { level: 6 }));
     console.log('Packed ' + items.length + ' titles (' + Math.round(fs.statSync(path.join(repo, 'data', 'crawl.json.gz')).size / 1048576) + ' MB). Uploading...');
     if (process.argv[4] !== 'nopush') {
-      const run = (c) => { try { execSync(c, { cwd: repo, stdio: 'inherit' }); return true; } catch (err) { return false; } };
+      let lastErr = '';
+      const run = (c) => { try { execSync(c, { cwd: repo, stdio: ['ignore', 'inherit', 'pipe'] }); return true; }
+        catch (err) { const t = String((err.stderr || '') + '').trim().split('\n').filter((x) => x && !/^hint:/.test(x)).slice(-2).join(' | '); if (t) { lastErr = c.replace(/-c http\S+ /, '').split(' ').slice(0, 2).join(' ') + ': ' + t.slice(0, 200); console.error(t); } return false; } };
       ['status/site-samples.txt', 'status/site-samples2.txt'].forEach((f) => { try { if (!fs.existsSync(path.join(repo, f))) { fs.mkdirSync(path.join(repo, 'status'), { recursive: true }); fs.writeFileSync(path.join(repo, f), ''); } } catch (e) {} });
       run('git add data/crawl.json.gz data/networks.json status/site-samples.txt status/site-samples2.txt');
       run('git commit -q -m "phone crawl"');
@@ -3245,10 +3247,13 @@ if (process.argv[2] === 'crawl') {
         // Start again from GitHub's copy and put this run's files on top.
         if (!ok && run('git ' + via + 'fetch -q origin main')) {
           let joined = true; try { execSync('git merge-base HEAD FETCH_HEAD', { cwd: repo, stdio: 'ignore' }); } catch (e) { joined = false; }
-          if (!joined) {
+          // also when the pull could not merge (a conflict or local changes left the repo half-merged: 2026-12-25/27
+          // uploads failed 8 times in a row): start from GitHub's copy and put this run's files on top
+          if (!joined || t >= 1) { try { execSync('git merge --abort', { cwd: repo, stdio: 'ignore' }); } catch (e) {} }
+          if (!joined || t >= 1) {
             const mine = ['data/crawl.json.gz', 'data/networks.json', 'status/site-samples.txt', 'status/site-samples2.txt'], keepB = {};
             mine.forEach((f) => { try { keepB[f] = fs.readFileSync(path.join(repo, f)); } catch (e) {} });
-            console.log('GitHub history was made short: starting again from GitHub and adding this run.');
+            console.log(joined ? 'Upload: the pull could not join GitHub\'s copy; starting again from it and adding this run.' : 'GitHub history was made short: starting again from GitHub and adding this run.');
             if (run('git reset -q --hard FETCH_HEAD')) {
               Object.keys(keepB).forEach((f) => { fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }); fs.writeFileSync(path.join(repo, f), keepB[f]); });
               run('git add ' + Object.keys(keepB).join(' '));
@@ -3258,7 +3263,7 @@ if (process.argv[2] === 'crawl') {
           }
         }
       }
-      console.log(ok ? 'Uploaded. GitHub now makes the posters and pages (about 10-30 minutes).' : 'Upload failed. It tries again in 15 minutes.');
+      console.log(ok ? 'Uploaded. GitHub now makes the posters and pages (about 10-30 minutes).' : 'Upload failed. It tries again in 15 minutes.' + (lastErr ? ' Upload error: ' + lastErr : ''));
       process.exit(ok ? 0 : 3);
     }
     process.exit(0);

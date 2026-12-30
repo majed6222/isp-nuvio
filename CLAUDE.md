@@ -257,3 +257,7 @@ and `research/README.md` (Janala + AsiaFun findings).
   (upload-pages-artifact, retention 1 day) and deploys (deploy job, github-pages environment) — only when
   Settings > Pages > Source = "GitHub Actions" (checked with gh api .../pages build_type; before that it uploads nothing).
   Then Pages is rebuilt only by cloud builds. Owner asked to switch the source and to set a $0 Actions budget.
+- 2026-12-30: phone uploads ended with code 3 on 12-25 and 12-27 ("Upload failed" after 8 tries; data reached GitHub
+  later). The crawl push now: from the 2nd try, when push fails and fetch works, aborts a half-done merge and starts
+  from GitHub's copy with this run's files on top (as after a squash); the last git error is printed in the report
+  line "Upload failed. ... Upload error: <git cmd>: <message>".
