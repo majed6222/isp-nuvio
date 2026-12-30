@@ -7,34 +7,34 @@
 # every run's files were already uploaded)
 # battery (owner 2026-12-19: Termux 37% of the battery): a check first asks GitHub only for the newest commit id
 # (one tiny request); the repository is pulled only when something new is there
+# GITX_T = seconds for each try (a shell function cannot be started by `timeout`, so the time limit is inside:
+# until 2026-12-30 `timeout 120 gitx ...` failed at once and the checks never pulled or re-sent anything)
 gitx() {
-  git "$@" 2>/dev/null && return 0
+  local T="${GITX_T:-180}"
+  timeout "$T" git "$@" 2>/dev/null && return 0
   for IP in $(curl -s -m 10 -H 'accept: application/dns-json' 'https://1.1.1.1/dns-query?name=github.com&type=A' | grep -o '"data":"[0-9.]*"' | cut -d'"' -f4) 140.82.112.3 140.82.113.3 20.205.243.166; do
-    git -c http.curloptResolve=github.com:443:$IP "$@" && return 0
+    timeout "$T" git -c http.curloptResolve=github.com:443:$IP "$@" && return 0
   done
   return 1
 }
+# a run that is still going uses ~/repo itself (its own pull/commit/push): a check then leaves git alone
+RUNPID=$(cat "$HOME/.dhaka-auto.lockdir/pid" 2>/dev/null)
+if [ -n "$RUNPID" ] && kill -0 "$RUNPID" 2>/dev/null; then AUTO_FRESH=1; fi
 if [ -z "$AUTO_FRESH" ]; then
   # 2026-12-21: plain git could not reach GitHub on this ISP, so nothing was pulled for a day: use gitx (DNS fallback),
   # and when even the id cannot be read, pull anyway (the old way)
-  REMOTE=$(cd "$HOME/repo" && timeout 60 gitx ls-remote origin refs/heads/main 2>/dev/null | cut -c1-40)
+  REMOTE=$(cd "$HOME/repo" && GITX_T=60 gitx ls-remote origin refs/heads/main 2>/dev/null | cut -c1-40)
   if [ -z "$REMOTE" ] || [ "$REMOTE" != "$(cd "$HOME/repo" && git rev-parse HEAD 2>/dev/null)" ]; then
     # a pull that cannot merge (local changes, a conflict in a status file) used to leave the phone on old code for
     # days (2026-12-23/24): then GitHub's copy is taken; the phone's own files are made again by the next run
     # the phone's own files (data/, status/) are kept and put back on top, so an upload that failed is not lost
-    (cd "$HOME/repo" && { timeout 120 gitx pull -q --no-rebase --no-edit || { git merge --abort; git rebase --abort; \
-      timeout 120 gitx fetch -q origin main && { rm -rf "$HOME/.dhaka-keep"; mkdir -p "$HOME/.dhaka-keep"; \
+    (cd "$HOME/repo" && { GITX_T=120 gitx pull -q --no-rebase --no-edit || { git merge --abort; git rebase --abort; \
+      GITX_T=120 gitx fetch -q origin main && { rm -rf "$HOME/.dhaka-keep"; mkdir -p "$HOME/.dhaka-keep"; \
         cp -r data status "$HOME/.dhaka-keep/" 2>/dev/null; git reset -q --hard FETCH_HEAD; \
         cp "$HOME/.dhaka-keep/data/crawl.json.gz" "$HOME/.dhaka-keep/data/networks.json" data/ 2>/dev/null; \
-        cp "$HOME/.dhaka-keep/status/last-run.txt" "$HOME/.dhaka-keep/status/run-"*.txt status/ 2>/dev/null; \
+        cp "$HOME/.dhaka-keep/status/last-run.txt" "$HOME/.dhaka-keep/status/run-"*.txt "$HOME/.dhaka-keep/status/site-samples"*.txt status/ 2>/dev/null; \
         git add data/crawl.json.gz data/networks.json status 2>/dev/null; git commit -q -m "phone crawl" 2>/dev/null; true; } \
       && echo "$(date '+%m-%d %H:%M') pull failed: took GitHub's copy, kept the phone's data" >> "$HOME/dhaka-auto.log"; }; }) >/dev/null 2>&1
-  fi
-  # an upload that failed at the end of a run (2026-12-25: City Digital run, code 3) is sent at the next check
-  # instead of reading all the servers again
-  if [ -n "$(cd "$HOME/repo" && git rev-list origin/main..HEAD 2>/dev/null | head -1)" ]; then
-    (cd "$HOME/repo" && timeout 180 gitx push -q) >/dev/null 2>&1 && { echo "$(date '+%m-%d %H:%M') sent an upload that had failed" >> "$HOME/dhaka-auto.log"
-      termux-notification --id 6222 --title "Dhaka Movie updated" --content "The last run's titles reached GitHub now (its upload had failed)." >/dev/null 2>&1; }
   fi
   AUTO_FRESH=1 exec bash "$HOME/repo/addon/auto.sh" "$@"
 fi
@@ -87,6 +87,13 @@ fi
 # mobile data (Grameenphone, Robi/Airtel, Banglalink, Teletalk): BDIX servers do not open there and it costs data
 if echo "$NET" | grep -qiE "grameenphone|robi|axiata|airtel|banglalink|teletalk|orascom"; then
   echo "On mobile data ($NET): no update. It runs again on Wi-Fi."; echo "$(date '+%m-%d %H:%M') mobile data ($NET)" > "$HOME/.dhaka-last-check"; exit 0
+fi
+# an upload that failed at the end of a run (2026-12-25: City Digital run, code 3) is sent at the next check on Wi-Fi
+# (after the lock and the mobile-data check: no second git in the same folder, no 40 MB over mobile data)
+if [ -n "$(cd "$HOME/repo" && git rev-list origin/main..HEAD 2>/dev/null | head -1)" ]; then
+  CRAWLWAIT=$(cd "$HOME/repo" && git diff --name-only origin/main..HEAD 2>/dev/null | grep -c 'crawl.json.gz')
+  (cd "$HOME/repo" && GITX_T=300 gitx push -q) >/dev/null 2>&1 && { echo "$(date '+%m-%d %H:%M') sent a commit that had not reached GitHub" >> "$LOG"
+    [ "${CRAWLWAIT:-0}" -gt 0 ] && termux-notification --id 6222 --title "Dhaka Movie updated" --content "The last run's titles reached GitHub now (its upload had failed)." >/dev/null 2>&1; }
 fi
 LAST_NET=$(sed -n 1p "$STATE" 2>/dev/null)
 LAST_RUN=$(sed -n 2p "$STATE" 2>/dev/null)

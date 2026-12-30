@@ -261,3 +261,13 @@ and `research/README.md` (Janala + AsiaFun findings).
   later). The crawl push now: from the 2nd try, when push fails and fetch works, aborts a half-done merge and starts
   from GitHub's copy with this run's files on top (as after a squash); the last git error is printed in the report
   line "Upload failed. ... Upload error: <git cmd>: <message>".
+- Review 2026-12-30 (two Claude reviewer agents + Context7) — fixed: `timeout N gitx` never ran (timeout cannot start a
+  shell function) → gitx has its own limit (GITX_T); checks leave git alone while a run's pid is alive; the failed-upload
+  resend runs after the lock and the mobile-data check (notification only when crawl.json.gz was waiting); recovery copy
+  also keeps site-samples files. Titles of readers that do not list a whole site every run (Flixhub incl. search hits,
+  cms, fmftp, CircleFTP) are no longer removed by the missing-3-runs rule (KEEP_SRC); CircleFTP's own source key counts as
+  read (EXTRA_DONE, so networks.json gets its hosts). Khulna Plex card regex took digits 0/3/9 off ids and lost the last
+  card; CircleFTP episode numbers came from words like "Game 2021"; Jikan pause 1.1 s (60/min) and jikTried kept in the
+  cloud cache, set only after an answer; cms lists take turns being first and a failed page keeps the saved place.
+  build.yml packs/deploys Pages only after a real commit; pages/id-token permissions only on the jobs that need them.
+  Open: ongoing CircleFTP/fmftp series never re-asked for new episodes; fmftp episode address found on the first show only.

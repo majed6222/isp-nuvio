@@ -1019,6 +1019,7 @@ async function crawlSiteKind(kind, srv, add, known, first) {
     // its lists show only part of the site (106 series of many; Narcos missing, 2026-12-24), so the names of titles we
     // know from other servers are asked here, up to FH_ASK (400) names per run, each name again after 30 days
     if (fh) {
+      KEEP_SRC.add(srv.key);
       const askedF = process.env.FH_ASKED_FILE || path.join(os.homedir(), '.dhaka-fh-asked.json');
       let asked = {}; try { asked = JSON.parse(fs.readFileSync(askedF, 'utf8')); } catch (e) {}
       const today = Math.floor(Date.now() / 864e5), seenT = new Set(), names = [];
@@ -1180,9 +1181,13 @@ async function crawlSiteKind(kind, srv, add, known, first) {
           text: inner.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim() });
       }
       // khulnaplex.net: <div onclick="openMovie(123)"> / openSeries(45) cards -> watch.php?id=…&type=movie|series
-      const ore = /onclick\s*=\s*["']\s*open(Movie|Series)\(\s*['"&#039;]*([\w-]+)['"&#039;]*\s*\)[^>]*>([\s\S]{0,2500}?)(?=onclick\s*=\s*["']\s*open(?:Movie|Series)\(|$)/gi;
+      const ore = /onclick\s*=\s*["']\s*open(Movie|Series)\(\s*(?:['"]|&#0?39;|&quot;)*([\w-]+?)(?:['"]|&#0?39;|&quot;)*\s*\)[^>]*>([\s\S]{0,2500})/gi;
       while ((cm = ore.exec(html))) {
-        const inner = cm[3], tv = /series/i.test(cm[1]);
+        // the card ends where the next card starts (or after 2500 characters); the search goes on from there
+        let inner = cm[3];
+        const cut = inner.search(/onclick\s*=\s*["']\s*open(?:Movie|Series)\(/i);
+        if (cut >= 0) { inner = inner.slice(0, cut); ore.lastIndex = cm.index + cm[0].length - cm[3].length + cut; }
+        const tv = /series/i.test(cm[1]);
         const head = (inner.match(/<h\d[^>]*>([\s\S]*?)<\/h\d>/i) || [])[1] || '';
         cards.push({ href: new URL('watch.php?id=' + encodeURIComponent(cm[2]) + (tv ? '&type=series&season=1&episode=1' : '&type=movie'), base).href,
           alt: ((inner.match(/alt\s*=\s*["']([^"']+)["']/i) || [])[1] || '').trim(),
@@ -1212,19 +1217,27 @@ async function crawlSiteKind(kind, srv, add, known, first) {
     // big sites (cineplexbd: 32,000 titles on 2,340 list pages) used all the time on lists, leaving 16 films read
     // (2026-12-24): lists get 35% of the time; each list reads its first 3 pages (new titles), then goes on from the
     // page the last run reached (~/.dhaka-cms-pages.json) and starts over once it reaches the end
+    KEEP_SRC.add(srv.key);
     const pagesF = path.join(os.homedir(), '.dhaka-cms-pages.json');
     let pagesAt = {}; try { pagesAt = JSON.parse(fs.readFileSync(pagesF, 'utf8')); } catch (e) {}
     const listUntil = Date.now() + Math.max(60000, (until - Date.now()) * (full ? 0.5 : 0.35));
     const pageUrl = (u, p) => p === 1 ? u : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'page=' + p;
-    for (const [u, cat] of cats) {
+    // the lists take turns being first (a big first list used to take all the time every run), and a page that did
+    // not load keeps the saved place (only a page with no new titles counts as the end)
+    const catList = Array.from(cats);
+    const turnKey = '__turn ' + origin, start = catList.length ? (pagesAt[turnKey] || 0) % catList.length : 0;
+    pagesAt[turnKey] = start + 1;
+    for (const [u, cat] of catList.slice(start).concat(catList.slice(0, start))) {
       if (Date.now() > listUntil) break;
-      let end = false;
-      for (let p = 1; p <= 3 && Date.now() < listUntil; p++) { const r = await peekUrl(pageUrl(u, p), 10000); opened++; if (!r || !grab(r.txt, cat)) { end = true; break; } }
+      let end = false, failed = false;
+      for (let p = 1; p <= 3 && Date.now() < listUntil; p++) { const r = await peekUrl(pageUrl(u, p), 10000); opened++; if (!r) { failed = true; break; } if (!grab(r.txt, cat)) { end = true; break; } }
+      if (failed) continue;
       if (end) { delete pagesAt[u]; continue; }
       let p = Math.max(4, (pagesAt[u] || 0) + 1);
       for (; p <= 3000 && Date.now() < listUntil; p++) {
         const r = await peekUrl(pageUrl(u, p), 10000); opened++;
-        if (!r || !grab(r.txt, cat)) { end = true; break; }
+        if (!r) { failed = true; break; }
+        if (!grab(r.txt, cat)) { end = true; break; }
       }
       if (end) delete pagesAt[u]; else pagesAt[u] = p - 1;
     }
@@ -1500,6 +1513,7 @@ async function crawlFmApi(srv, add, origin, known) {
   const per = j0.data.length, pages = Math.ceil((j0.total || per) / per);
   console.log('  ' + srv.label + ': reading its movie list (' + (j0.total || '?') + ' titles, ' + pages + ' pages of ' + per + ')');
   const extra = { src: srv.key, srcLabel: srv.label };
+  KEEP_SRC.add(srv.key);
   const until = Date.now() + 12 * 60000;
   let n = 0, got = 0, p = 1, jx = j0;
   const take = (j) => (j.data || []).forEach((it) => {
@@ -1594,6 +1608,10 @@ async function crawlFmApi(srv, add, origin, known) {
 // GET /api/posts/<id> = {content: "<file link>" | [{seasonName,episodes:[{title,link}]}]}. Read once per run (several
 // Circle hosts are in the list); titles known with files/episodes are kept, ≤1500 new details per run, 10 minutes.
 let circleDone = false;
+// readers that do not list a whole site every run (Flixhub search hits, cms lists resumed across runs, API lists cut by
+// time): their titles are not removed by the "missing 3 runs" rule (2026-12-30 review: found-once titles were deleted
+// after 3 runs). EXTRA_DONE = source keys of titles a reader stored under another key (CircleFTP api) that were read.
+const KEEP_SRC = new Set(), EXTRA_DONE = new Set();
 async function crawlCircleApi(srv, add, known) {
   if (circleDone) return true;
   const api = process.env.CIRCLE_API || 'http://new.circleftp.net:5000/api';
@@ -1606,6 +1624,7 @@ async function crawlCircleApi(srv, add, known) {
   if (!listOf(j0) || !listOf(j0).length) return false;
   circleDone = true;
   const label = 'CircleFTP', extra = { src: keyOf(origin + '/'), srcLabel: label };
+  KEEP_SRC.add(extra.src); EXTRA_DONE.add(extra.src);
   const until = Date.now() + 10 * 60000, posts = [];
   for (let p = 1, j = j0; p <= 2000 && Date.now() < until; ) {
     const l = listOf(j); if (!l || !l.length) break;
@@ -1643,9 +1662,10 @@ async function crawlCircleApi(srv, add, known) {
           (sn.episodes || []).forEach((ep, ei) => {
             if (!ep || !ep.link || !/^https?:/i.test(ep.link)) return;
             const f = safeDecode(String(ep.link).split('?')[0].split('/').pop());
-            const se = (String(ep.title || '') + ' ' + f).match(/S(\d{1,2})\s*E(\d{1,3})|E(?:p(?:isode)?)?[ ._-]*(\d{1,3})/i);
-            const e = se ? parseInt(se[2] || se[3], 10) : ei + 1;
-            eps.push({ file: f, url: ep.link, season: se && se[1] ? parseInt(se[1], 10) : sNo, episode: e });
+            const se = (String(ep.title || '') + ' ' + f).match(/S(\d{1,2})\s*E(\d{1,3})/i) || (String(ep.title || '') + ' ' + f).match(/\b(?:E|EP|Ep(?:isode)?)[ ._-]*(\d{1,3})\b()/i);
+            const isSE = se && /^S/i.test(se[0]);
+            const e = se ? parseInt(isSE ? se[2] : se[1], 10) : ei + 1;
+            eps.push({ file: f, url: ep.link, season: isSE ? parseInt(se[1], 10) : sNo, episode: e });
           });
         });
         if (eps.length) { put(x, true, undefined, eps); fresh++; }
@@ -2090,12 +2110,14 @@ async function buildIndex(incremental, skipPosters) {
         } catch (err) { console.log(srv.label + ': ' + (err.message || err)); }
       }
     }
+    EXTRA_DONE.forEach((k) => done.add(k));
     index.forEach((e) => { if (!done.has(srcOf(e)) && !fresh[e.id]) fresh[e.id] = e; });
     // a title not seen on a server that WAS read is kept until it is missing 3 runs in a row (a folder that did not
     // load, a site read only part way, a server busy for a moment must not wipe titles)
     let kept = 0, gone = 0;
     index.forEach((e) => {
       if (fresh[e.id] || !done.has(srcOf(e))) return;
+      if (KEEP_SRC.has(srcOf(e))) { fresh[e.id] = e; return; }
       e.missing = (e.missing || 0) + 1;
       if (e.missing < 3) { fresh[e.id] = e; kept++; } else gone++;
     });
@@ -3043,7 +3065,7 @@ async function exportSite(outDir) {
 // ---------- phone + cloud split ----------
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
-const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster', 'bigTried2', 'bigPoster', 'tvmTried', 'aniTried', 'oxooRetry', 'prefixRetry'];
+const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster', 'bigTried2', 'bigPoster', 'tvmTried', 'aniTried', 'jikTried', 'oxooRetry', 'prefixRetry'];
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
@@ -3467,9 +3489,10 @@ if (process.argv[2] === 'crawl') {
       let jik = 0;
       for (const e of todo((x) => anime(x) && !x.bigPoster && Date.now() - (x.jikTried || 0) > month).slice(0, 150)) {
         if (!bigLeft()) break;
-        e.jikTried = Date.now();
         const name = searchName(e), y = parseInt(e.year, 10) || 0;
-        const j = await ask('https://api.jikan.moe/v4/anime?limit=5&q=' + encodeURIComponent(name), { pause: 700 });
+        const j = await ask('https://api.jikan.moe/v4/anime?limit=5&q=' + encodeURIComponent(name), { pause: 1100 });   // Jikan: 60/min, 3/s
+        if (!j) continue;                  // no answer / 429: asked again next run
+        e.jikTried = Date.now();
         const list = (j && Array.isArray(j.data)) ? j.data : [];
         const m = list.find((x) => [x.title, x.title_english].concat((x.titles || []).map((t) => t.title), x.title_synonyms || []).some((t) => t && normT(t) === normT(name))
           && (!y || !x.year || Math.abs(x.year - y) <= 1));
