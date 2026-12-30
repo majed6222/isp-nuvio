@@ -33,7 +33,8 @@ if [ -z "$AUTO_FRESH" ]; then
   # an upload that failed at the end of a run (2026-12-25: City Digital run, code 3) is sent at the next check
   # instead of reading all the servers again
   if [ -n "$(cd "$HOME/repo" && git rev-list origin/main..HEAD 2>/dev/null | head -1)" ]; then
-    (cd "$HOME/repo" && timeout 180 gitx push -q) >/dev/null 2>&1 && echo "$(date '+%m-%d %H:%M') sent an upload that had failed" >> "$HOME/dhaka-auto.log"
+    (cd "$HOME/repo" && timeout 180 gitx push -q) >/dev/null 2>&1 && { echo "$(date '+%m-%d %H:%M') sent an upload that had failed" >> "$HOME/dhaka-auto.log"
+      termux-notification --id 6222 --title "Dhaka Movie updated" --content "The last run's titles reached GitHub now (its upload had failed)." >/dev/null 2>&1; }
   fi
   AUTO_FRESH=1 exec bash "$HOME/repo/addon/auto.sh" "$@"
 fi
