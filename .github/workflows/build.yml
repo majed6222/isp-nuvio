@@ -13,10 +13,14 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: write
+  pages: write
+  id-token: write
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    outputs:
+      pages: ${{ steps.pg.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -66,3 +70,28 @@ jobs:
           git commit -q -m "cloud: posters and pages" || exit 0
           for t in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && exit 0; sleep 10; done
           exit 1
+      # Pages from this workflow only (owner sets Settings > Pages > Source = GitHub Actions): a branch-built Pages site
+      # made a new 218 MB "github-pages" artifact on EVERY push (phone reports, code), which filled the free 0.5 GB of
+      # Actions storage (GitHub mail 2026-12-30). Until the source is switched nothing is uploaded here (no double copies).
+      - name: Is Pages published by this workflow?
+        id: pg
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "mode=$(gh api repos/${{ github.repository }}/pages --jq .build_type 2>/dev/null || echo unknown)" >> "$GITHUB_OUTPUT"
+      - name: Pack the pages (kept 1 day)
+        if: steps.pg.outputs.mode == 'workflow'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+          retention-days: 1
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the pages
+        id: deployment
+        uses: actions/deploy-pages@v4

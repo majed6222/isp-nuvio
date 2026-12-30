@@ -252,3 +252,8 @@ and `research/README.md` (Janala + AsiaFun findings).
   "Dhaka Top 10 Movies/Series This Week" are the first rows = TMDB weekly trending order, only titles on our servers,
   "1. Name" in the card name. The big outlined numbers are drawn by the app (not found in NuvioTV's source); an addon
   can only send the list and posters. Possible later: posters with the number drawn in (image endpoint).
+- Actions storage (2026-12-30, GitHub mail: 0.45 of the free 0.5 GB): the branch-built Pages site made a 218 MB
+  "github-pages" artifact on every push to main (phone reports, code commits). build.yml now packs docs/ itself
+  (upload-pages-artifact, retention 1 day) and deploys (deploy job, github-pages environment) — only when
+  Settings > Pages > Source = "GitHub Actions" (checked with gh api .../pages build_type; before that it uploads nothing).
+  Then Pages is rebuilt only by cloud builds. Owner asked to switch the source and to set a $0 Actions budget.
