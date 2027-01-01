@@ -275,3 +275,7 @@ and `research/README.md` (Janala + AsiaFun findings).
   updatedAt is newer (≤200 per run, first in the queue; a failed answer keeps the old episodes); fmftp shows likewise by
   listedAt (≤100 per run); fmftp looks for its episode address on up to 5 shows. Report: "N series checked again, M new
   episodes" / "X: N new episodes". Test "CircleFTP: a known running series...".
+- 2027-01-01: the phone's own title list (addon/dhaka-index.json) was found empty (loadIndex swallowed the error), so a run
+  sent 143,419 of 277,553 titles; the cloud stopped at its 60% check (pages kept). Fixed: save() writes .tmp then renames
+  and keeps .bak; loadIndex falls back to .bak and logs why; crawl mode takes back from repo data/crawl.json.gz every
+  title the phone's list lacks. This session merged the last full pack (277,553) with the new one (new wins): 278,961.

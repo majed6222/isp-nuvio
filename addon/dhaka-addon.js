@@ -614,8 +614,15 @@ async function deepMatch(e, kind, queries, wy) {
   return 0;
 }
 
+// written to a new file first and then renamed, so a run stopped halfway (or a failed write) never leaves a broken list;
+// the list before is kept as .bak (2027-01-01: the phone's list was found empty and a run sent only 143k of 277k titles)
 function save() {
-  try { fs.writeFileSync(CFG.indexFile, JSON.stringify({ at: Date.now(), items: index })); } catch (e) {}
+  try {
+    const tmp = CFG.indexFile + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ at: Date.now(), items: index }));
+    try { if (fs.existsSync(CFG.indexFile)) fs.renameSync(CFG.indexFile, CFG.indexFile + '.bak'); } catch (e) {}
+    fs.renameSync(tmp, CFG.indexFile);
+  } catch (e) { console.log('Could not save the title list: ' + e.message); }
 }
 
 // ---------- Taltola FTP (146.196.48.10) ----------
@@ -2164,7 +2171,12 @@ const audioFor = (url) => audioMap[url] || audioMap['dir:' + String(url).replace
 function loadIndex() {
   loadAudio();
   try {
-    const j = JSON.parse(fs.readFileSync(CFG.indexFile, 'utf8'));
+    let j;
+    try { j = JSON.parse(fs.readFileSync(CFG.indexFile, 'utf8')); }
+    catch (e1) {
+      if (fs.existsSync(CFG.indexFile)) console.log('The title list could not be read (' + e1.message + '); using the copy before it.');
+      j = JSON.parse(fs.readFileSync(CFG.indexFile + '.bak', 'utf8'));
+    }
     index = (j.items || []).filter((e) => !deniedHost(e.url)); byId = {};
     const moved = {};
     index.forEach((e) => { const nid = enc(e.url); if (nid !== e.id) moved[e.id] = nid; e.id = nid; byId[e.id] = e; });
@@ -3087,6 +3099,17 @@ if (process.argv[2] === 'crawl') {
   const repo = path.resolve(process.argv[3] || 'repo');
   fs.mkdirSync(path.dirname(CFG.indexFile), { recursive: true });
   loadIndex();
+  // titles GitHub has (the last pack sent) but the phone's own list lacks are taken back from that pack, so a lost or
+  // half-written list on the phone cannot shrink the site (2027-01-01: 143k sent of 277k; the cloud stopped at its 60% check)
+  try {
+    const pk = path.join(repo, 'data', 'crawl.json.gz');
+    if (fs.existsSync(pk)) {
+      const items = (JSON.parse(zlib.gunzipSync(fs.readFileSync(pk))).items || []);
+      let back = 0;
+      items.forEach((e) => { if (!e || !e.url || deniedHost(e.url)) return; const id = enc(e.url); if (byId[id]) return; e.id = id; index.push(e); byId[id] = e; back++; });
+      if (back) console.log('Took back ' + back + ' titles from the last pack on GitHub (the phone\'s list had ' + (index.length - back) + ').');
+    }
+  } catch (e) { console.log('Last pack not read: ' + e.message); }
   // memory watch: the highest use during the run goes into the report (the phone ran out of memory on 2026-12-16)
   const v8 = require('v8');
   let peakMem = 0;
