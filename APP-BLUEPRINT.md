@@ -123,3 +123,17 @@ Yumeiro is one player app for many source types. What fits our own app (✅ take
 - ⚠ Music (YouTube Music, SoundCloud, Bandcamp) and manga/light-novel readers — outside a movie app; maybe never.
 - ⚠ Text from pictures (on-device OCR) — e.g. read a server list from a screenshot the owner takes.
 - ❌ Torrent streaming, TeraBox/Pixeldrain/DiskWala/foreign file hosts — not in our app (rules).
+
+## 10. Ideas from ARVIO (github.com/ProdigyV21/ARVIO, Apache-2.0, looked at 2027-01-01)
+ARVIO = open-source media hub (Android TV/phone in Kotlin + Compose, Samsung Tizen, web). It plays Stremio-style add-ons,
+so "Dhaka Movie (ISP)" can be installed in it today. Apache-2.0 allows reuse with credit (keep its licence notice).
+- ✅ Expanded-card TV home with trailer preview on focus, clear focus ring, choice of classic layout; accent colours.
+- ✅ Collections: rows of folders made from add-on catalogs / TMDB lists (we can publish a collections JSON of our rows:
+  Dhaka Top 10, Bangla, Hindi, Korean, Anime… for ARVIO users to import).
+- ✅ Release calendar of upcoming episodes for shows you watch (local time).
+- ✅ Emby/Jellyfin/Plex servers as sources (Taltola, RoarZone, FTPBD guest users).
+- ✅ Profiles with PIN and age-filtered kids profiles; optional cloud sync of watch state.
+- ✅ Player: automatic frame-rate matching, audio/subtitle preferences, AI subtitle translation (own key).
+- ✅ Live TV guide with mini-player + Sports hub (for ISP TV: match events to channels).
+- ⚠ Music tab (Navidrome/Subsonic) — outside a movie app.
+- ❌ Debrid, Telegram search and public piracy add-ons — not in our app (rules).
