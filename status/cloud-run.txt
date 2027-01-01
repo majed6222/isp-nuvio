@@ -1,15 +1,15 @@
 Episode files shown as one series card: 31 series from 589 files.
 Titles from the phone: 276995, known from last time: 276995
-Titles without a poster tried again with cleaned names: 59, poster now: 4.
-TMDB did not answer for 143 titles: they are asked again next run.
+Titles without a poster tried again with cleaned names: 60, poster now: 4.
+TMDB did not answer for 140 titles: they are asked again next run.
 Looking again for posters and details of 300 titles...
-Found 0 more.
+Found 1 more.
 OMDb key: from the GitHub secret.
-OMDb: looked for 450 titles without a poster, found 11. (used today: 463 of 1000)
+OMDb: looked for 450 titles without a poster, found 13. (used today: 261 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 13 (Wikidata answered 39 searches, same name found for 22; answers: {"200":60,"429":47}).
-More posters: TVmaze 4, AniList 0, Jikan 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":4,"anilist200":236,"anilist429":51}).
+Wikidata: looked for 500 titles without a poster, found 4 (Wikidata answered 43 searches, same name found for 12; answers: {"200":53,"429":45}).
+More posters: TVmaze 4, AniList 0, Jikan 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":4,"anilist200":198,"anilist429":52}).
 Details to fetch: 17
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 62410 titles (12 changed).
+Links for the Nuvio plugin: 62410 titles (4 changed).
 Finished. 276995 titles written to docs
