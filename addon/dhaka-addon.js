@@ -3115,7 +3115,7 @@ const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'poste
 // only on servers that answer on its network, and sends the new part as a small file in data/delta/. The cloud
 // merges it into data/crawl.json.gz. The phone never loads the 278,000-title list for this.
 const h8 = (s) => require('crypto').createHash('md5').update(String(s).toLowerCase()).digest('hex').slice(0, 8);
-const folderLike = (u) => /^https?:\/\//i.test(u) && u.indexOf('/#') < 0 && !/\/Items\/|\/Videos\/|[?&]|\.html?$|\.php|\/watch\//i.test(u);
+const folderLike = (u) => /^https?:\/\//i.test(u) && u.indexOf('/#') < 0 && !/\/Items\/|\/Videos\/|\?|\.html?$|\.php|\/watch\//i.test(u);
 const parentOf = (u) => String(u).split('?')[0].replace(/\/$/, '').replace(/[^\/]+$/, '');
 function writeDailyPlan(file) {
   const Y = new Date().getFullYear(), par = new Map();
