@@ -1,149 +1,16 @@
 Episode files shown as one series card: 31 series from 589 files.
-Titles from the phone: 278403, known from last time: 276995
-  posters: 200 / 21800
-  posters: 400 / 21800
-  posters: 600 / 21800
-  posters: 800 / 21800
-  posters: 1000 / 21800
-  posters: 1200 / 21800
-  posters: 1400 / 21800
-  posters: 1600 / 21800
-  posters: 1800 / 21800
-  posters: 2000 / 21800
-  posters: 2200 / 21800
-  posters: 2400 / 21800
-  posters: 2600 / 21800
-  posters: 2800 / 21800
-  posters: 3000 / 21800
-  posters: 3200 / 21800
-  posters: 3400 / 21800
-  posters: 3600 / 21800
-  posters: 3800 / 21800
-  posters: 4000 / 21800
-  posters: 4200 / 21800
-  posters: 4400 / 21800
-  posters: 4600 / 21800
-  posters: 4800 / 21800
-  posters: 5000 / 21800
-  posters: 5200 / 21800
-  posters: 5400 / 21800
-  posters: 5600 / 21800
-  posters: 5800 / 21800
-  posters: 6000 / 21800
-  posters: 6200 / 21800
-  posters: 6400 / 21800
-  posters: 6600 / 21800
-  posters: 6800 / 21800
-  posters: 7000 / 21800
-  posters: 7200 / 21800
-  posters: 7400 / 21800
-  posters: 7600 / 21800
-  posters: 7800 / 21800
-  posters: 8000 / 21800
-  posters: 8200 / 21800
-  posters: 8400 / 21800
-  posters: 8600 / 21800
-  posters: 8800 / 21800
-  posters: 9000 / 21800
-  posters: 9200 / 21800
-  posters: 9400 / 21800
-  posters: 9600 / 21800
-  posters: 9800 / 21800
-  posters: 10000 / 21800
-  posters: 10200 / 21800
-  posters: 10400 / 21800
-  posters: 10600 / 21800
-  posters: 10800 / 21800
-  posters: 11000 / 21800
-  posters: 11200 / 21800
-  posters: 11400 / 21800
-  posters: 11600 / 21800
-  posters: 11800 / 21800
-  posters: 12000 / 21800
-  posters: 12200 / 21800
-  posters: 12400 / 21800
-  posters: 12600 / 21800
-  posters: 12800 / 21800
-  posters: 13000 / 21800
-  posters: 13200 / 21800
-  posters: 13400 / 21800
-  posters: 13600 / 21800
-  posters: 13800 / 21800
-  posters: 14000 / 21800
-  posters: 14200 / 21800
-  posters: 14400 / 21800
-  posters: 14600 / 21800
-  posters: 14800 / 21800
-  posters: 15000 / 21800
-  posters: 15200 / 21800
-  posters: 15400 / 21800
-  posters: 15600 / 21800
-  posters: 15800 / 21800
-  posters: 16000 / 21800
-  posters: 16200 / 21800
-  posters: 16400 / 21800
-  posters: 16600 / 21800
-  posters: 16800 / 21800
-  posters: 17000 / 21800
-  posters: 17200 / 21800
-  posters: 17400 / 21800
-  posters: 17600 / 21800
-  posters: 17800 / 21800
-  posters: 18000 / 21800
-  posters: 18200 / 21800
-  posters: 18400 / 21800
-  posters: 18600 / 21800
-  posters: 18800 / 21800
-  posters: 19000 / 21800
-  posters: 19200 / 21800
-  posters: 19400 / 21800
-  posters: 19600 / 21800
-  posters: 19800 / 21800
-  posters: 20000 / 21800
-  posters: 20200 / 21800
-  posters: 20400 / 21800
-  posters: 20600 / 21800
-  posters: 20800 / 21800
-  posters: 21000 / 21800
-  posters: 21200 / 21800
-  posters: 21400 / 21800
-  posters: 21600 / 21800
-  posters: 21800 / 21800
-  posters: 21800 / 21800
-  posters: 21800 / 21800
-  posters: 21800 / 21800
-  posters: 21800 / 21800
-  posters: 21800 / 21800
-  posters: 21800 / 21800
-  posters: 21800 / 21800
-Titles without a poster tried again with cleaned names: 253, poster now: 1.
-TMDB did not answer for 131 titles: they are asked again next run.
-Jatrapala titles without a match tried again: 2, matched now: 0.
-  still no match: movie | 2021 | delhi 2026
-  still no match: movie | 1947 | batwara 2026
-  still no match: movie | 1998 | pokmon the first movie
-  still no match: movie | 2015 | bapjaner
-  still no match: movie | 2023 | buker moddhye agun
-  still no match: movie | 2024 | 362436
-  still no match: movie | 1990 | death of a doctor
-  still no match: movie | 1983 | market place
-  still no match: movie | 1931 | 23rd march shaheed
-  still no match: movie | 2001 | aoka
-  still no match: movie | 2050 | love story
-  still no match: movie | 2009 | devd
-  still no match: movie | 2011 | faltu
-  still no match: movie | 2011 | haunted3d
-  still no match: movie | 2019 | tum hi to ho
-Looking again for posters and details of 193 titles...
+Titles from the phone: 278403, known from last time: 278403
+  posters: 200 / 226
+Titles without a poster tried again with cleaned names: 16, poster now: 1.
+TMDB did not answer for 127 titles: they are asked again next run.
+Looking again for posters and details of 154 titles...
 Found 0 more.
 OMDb key: from the GitHub secret.
-OMDb: looked for 319 titles without a poster, found 33. (used today: 529 of 1000)
+OMDb: looked for 450 titles without a poster, found 24. (used today: 105 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 4 (Wikidata answered 44 searches, same name found for 8; answers: {"200":52,"429":45}).
-More posters: TVmaze 4, AniList 1, Jikan 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":4,"tvmaze404":4,"anilist200":230,"anilist429":51}).
-Details to fetch: 2176
-  details 1000 / 2176
-  details 2000 / 2176
+Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 40 searches, same name found for 12; answers: {"200":51,"429":45}).
+More posters: TVmaze 4, AniList 0, Jikan 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":4,"anilist200":204,"anilist429":52}).
+Details to fetch: 14
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 62670 titles (4135 changed).
+Links for the Nuvio plugin: 62670 titles (0 changed).
 Finished. 278403 titles written to docs
