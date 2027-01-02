@@ -479,7 +479,7 @@ function loadServers() {
   }).then(function (j) { return (j && j.emby) || []; });
 }
 function embyCall(srv, path, token, body) {
-  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.6.4"' + (token ? ', Token="' + token + '"' : '');
+  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.6.5"' + (token ? ', Token="' + token + '"' : '');
   var p = fetch(srv.base + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth, 'Authorization': auth }, body: body ? JSON.stringify(body) : undefined })
     .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   return withTimeout(p, 5000, null);
@@ -712,6 +712,48 @@ function dmStreams(dmId, mediaType, season, episode) {
     });
   });
 }
+// ---------- a new episode not in the list yet (owner 2027-01-02: the phone reads servers only 5 minutes a day) ----------
+// The show's folder is known from its other episodes: it is read now, and the asked episode taken from it. Another
+// season: the show folder (one up) is read and its season folder found. At most 4 folder pages, 6 s each.
+function dirOf(u) { return String(u).split('?')[0].replace(/[^\/]*$/, ''); }
+function liveFolderEps(j, season, episode) {
+  var s = parseInt(season, 10), eps = (j && j.episodes) || {};
+  var same = {}, other = {};
+  Object.keys(eps).forEach(function (k) {
+    var ks = parseInt(k.split(':')[0], 10);
+    (eps[k] || []).forEach(function (st) {
+      var u = st && st.url;
+      if (!u || !/^https?:\/\//i.test(u) || /\/Videos\/|api_key=|\.m3u8/i.test(u)) return;   // folder servers only
+      var d = dirOf(u);
+      if (ks === s) { if (!same[d]) same[d] = st; } else if (!other[d]) other[d] = st;
+    });
+  });
+  var label = function (st) { return String(st.name || '').split('\n')[0] || 'Server'; };
+  var pick = function (html, base, st) {
+    return extractLinks(html, base).filter(function (l) { return l.isVideo && episodeMatches(l.text + ' ' + fileName(l.url), 'tv', season, episode, l.url); })
+      .map(function (l) { var x = linkOf(label(st), l.url); x.name = label(st) + '\n' + (guessQuality(l.text + ' ' + l.url) || '') + '\n' + fileName(l.url); return x; });
+  };
+  var jobs = [];
+  Object.keys(same).slice(0, 3).forEach(function (d) {
+    jobs.push(reachable(originOf(d), d).then(function (ok) { return ok ? getT(d, null, 6000).then(function (h) { return pick(h, d, same[d]); }) : []; }));
+  });
+  if (!jobs.length) {
+    // the new season: the show folder is one up (Show/Season 2/...), or the files sit next to the old season's files
+    Object.keys(other).slice(0, 2).forEach(function (d) {
+      var up = d.replace(/[^\/]+\/$/, '');
+      jobs.push(reachable(originOf(d), d).then(function (ok) {
+        if (!ok) return [];
+        return Promise.all([getT(d, null, 6000), up !== d && /\/(season|s)[ ._-]*0*\d+\/$/i.test(decodeURIComponent_safe(d)) ? getT(up, null, 6000) : Promise.resolve('')]).then(function (r) {
+          var hits = pick(r[0], d, other[d]);
+          if (hits.length || !r[1]) return hits;
+          var sd = extractLinks(r[1], up).filter(function (l) { return l.isDir && new RegExp('(^|[\\/ ._-])(season|s)[ ._-]*0*' + s + '([\\/ ._-]|$)', 'i').test(decodeURIComponent_safe(l.url.replace(/\/$/, '').split('/').pop())); })[0];
+          return sd ? getT(sd.url, null, 6000).then(function (h) { return pick(h, sd.url, other[d]); }) : [];
+        });
+      }));
+    });
+  }
+  return withTimeout(Promise.all(jobs).then(function (l) { return [].concat.apply([], l); }), 12000, []).catch(function () { return []; });
+}
 function getStreams(tmdbId, mediaType, season, episode) {
   LOAD = { pages: '', mirror: '' };
   var raw = String(tmdbId || '');
@@ -723,6 +765,10 @@ function getStreams(tmdbId, mediaType, season, episode) {
       if (j && mediaType === 'tv') list = (j.episodes || {})[season + ':' + episode] || null;
       else if (j) list = j.streams || null;
       list = dropClips(list || [], mediaType === 'tv');
+      var more = mediaType === 'tv' && j && !list.length ? liveFolderEps(j, season, episode) : Promise.resolve([]);
+      return more.then(function (extra) { return { r: r, list: list, live: live.concat(extra || []) }; });
+    }).then(function (o) {
+      var r = o.r, list = o.list, live = o.live;
       var have = {};
       list.forEach(function (st) { have[embyKey(st.url)] = 1; });
       live.forEach(function (st) { if (!have[embyKey(st.url)]) { have[embyKey(st.url)] = 1; list.push(st); } });

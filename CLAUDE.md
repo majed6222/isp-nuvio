@@ -285,3 +285,17 @@ and `research/README.md` (Janala + AsiaFun findings).
   SITE_NEW=600; auto.sh starts a run only with 40%+ battery or while charging (termux-battery-status). Idea taken from the
   other BDIX Nuvio providers (StreamBDIX, Eclipsia BDIX): search live from the device instead of reading whole sites —
   plugin 1.6.4 adds Flixhub search (/search/suggestions, match tmdb_id) to the live sites.
+- Daily job (2027-01-02, owner: "once a day, 5 minutes"; two outside developers' advice): auto.sh runs once per 24 h on
+  any network (Wi-Fi, 40%+ battery or charging) `node dhaka-addon.js daily repo` (DAILY_MIN 5, timeout 420): reads
+  data/daily-plan.json (written by the cloud after each build: ≤1500 folders where new titles land = parents with 2+
+  titles from the last 3 years, each with md5[0:8] of every known name; ≤3000 running series = TMDB status returning /
+  in production, or year ≥ this year-2 without details) only on hosts that answered on this network (~/dhaka-net-<md5>.json
+  or ~/.dhaka-daily-hosts-<md5>.json), in turn (~/.dhaka-daily-turn.json); new names → items, longer episode lists →
+  shows, written to data/delta/<time>-<net>.json; auto.sh sends it with the report (one push). The phone never loads the
+  278k list for this. Cloud (build.yml, also on data/delta/**) merges deltas into data/crawl.json.gz first (mergeDeltas),
+  deletes them, commits pack + plan. No plan yet → exit 5 (tried again next check). Full `crawl` runs only when
+  addon/rerun.txt changes (FULL=1). Websites (Flixhub, Cineplex, Jatrapala, fmftp, Khulna Plex) are NOT read by the daily
+  job: Flixhub/CircleFTP come from the plugin's live search; the others only in a full crawl.
+- Plugin 1.6.5: an episode missing from links/tv/<tmdb>.json is looked up live in the show's folder (liveFolderEps: the
+  same season's folder, else the old season folder and its parent's "Season N" folder; ≤4 pages, 6 s each, folder servers
+  only). Test tests/plugin-episode.js.

@@ -1,9 +1,10 @@
 # Makes posters, details and all the addon pages on GitHub's servers, so the phone only has to read the BDIX servers.
-# Runs when the phone uploads data/crawl.json.gz (or by hand from the Actions tab).
+# Runs when the phone uploads data/crawl.json.gz or a daily file in data/delta/ (or by hand from the Actions tab).
+# The daily files are merged into data/crawl.json.gz, and data/daily-plan.json (what the phone reads tomorrow) is written.
 name: Build Dhaka Movie pages
 on:
   push:
-    paths: ['data/crawl.json.gz']
+    paths: ['data/crawl.json.gz', 'data/delta/**']
   workflow_dispatch:
   # once a day even without a phone upload, so the poster search (OMDb, Wikidata, Wikipedia...) keeps going
   schedule:
@@ -70,6 +71,8 @@ jobs:
           git config user.name "dhaka-cloud"
           git config user.email "actions@users.noreply.github.com"
           git add -A docs status/cloud-run.txt
+          git add -A data/delta 2>/dev/null || true
+          git add data/crawl.json.gz data/daily-plan.json 2>/dev/null || true
           git commit -q -m "cloud: posters and pages" || exit 0
           for t in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && { echo "committed=1" >> "$GITHUB_OUTPUT"; exit 0; }; sleep 10; done
           exit 1

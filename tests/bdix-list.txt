@@ -9,3 +9,4 @@ http://127.0.0.8:7791/  # Test FM FTP
 http://127.0.0.9:7791/  # Test Cineplex
 http://127.0.0.11:7791/  # Test Khulnaplex
 http://127.0.0.12:7791/circleftp/  # Test CircleFTP
+http://localhost:7791/dy/  # Test daily server

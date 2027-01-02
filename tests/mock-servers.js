@@ -8,6 +8,8 @@ const tree={
      'Awards & TV Shows':{'Show A (2020)':{'Season 1':{'Show.A.S01E01.1080p.mkv':1,'Show.A.S01E02.1080p.mkv':1}}},
      'Bangla Collection':{'BANGLA':{'Web Series':{'Charitraheen (2018)':{'Season 1':{'Charitraheen.S01E01.mp4':1}}},'Kolkata Bangla Movies':{}}}}}}
 };
+// a server that changes during the test (daily job): /dy-add puts a new film and a new episode on it
+tree.dy={'Movies':{'2026':{'Film One (2026)':{'Film.One.2026.1080p.mkv':1},'Film Two (2026)':{'Film.Two.2026.720p.mkv':1}}},'Series':{'Run Show (2026)':{'Season 1':{'Run.Show.S01E01.mkv':1,'Run.Show.S01E02.mkv':1}}}};
 function node(root,parts){let n=tree[root];for(const p of parts){if(!n||typeof n!=='object')return null;n=n[p];}return n;}
 const esc=(s)=>s.replace(/&/g,'&amp;');
 const items=[
@@ -145,6 +147,7 @@ http.createServer((req,res)=>{
    if(u==='/emby/Users/u1/Items'){const st=+new URL(req.url,'http://x').searchParams.get('StartIndex');return res.end(JSON.stringify({Items:st?[]:items,TotalRecordCount:items.length}));}
    res.statusCode=404;return res.end('{}');
  }
+ if(u==='/dy-add'){tree.dy.Movies['2026']['Film Three (2026)']={'Film.Three.2026.1080p.mkv':1};tree.dy.Series['Run Show (2026)']['Season 1']['Run.Show.S01E03.mkv']=1;return res.end('ok');}
  const parts=u.split('/').filter(Boolean);const root=parts.shift();
  const n=node(root,parts);
  if(n===1){res.end('VIDEO');return;}

@@ -89,6 +89,37 @@ setTimeout(async () => {
       assert.ok(idx.length >= 5, 'search index has ' + idx.length);
       assert.ok(fs.readdirSync(path.join(TMP, 'docs/links/movie')).length > 0, 'no links files');
     });
+    // 2b. daily phone job: the cloud's plan -> only the new film and the new episode -> small file -> merged by the cloud
+    check('cloud writes the daily plan (year folder + running series)', () => {
+      const pl = JSON.parse(fs.readFileSync(path.join(TMP, 'repo/data/daily-plan.json'), 'utf8'));
+      assert.ok(pl.folders.some((f) => /\/dy\/Movies\/2026\/$/.test(f.u)), 'no 2026 folder: ' + pl.folders.map((f) => f.u).join(' '));
+      assert.ok(pl.shows.some((x) => /Run%20Show/.test(x.u) && x.n === 2), 'no running series: ' + JSON.stringify(pl.shows));
+    });
+    await fetch('http://localhost:7791/dy-add');
+    const daily = node([path.join(ROOT, 'addon/dhaka-addon.js'), 'daily', path.join(TMP, 'repo')], { DAILY_MIN: '1', INDEX_FILE: path.join(TMP, 'phone/dhaka-index.json') });
+    const dd = path.join(TMP, 'repo/data/delta');
+    const dfiles = fs.existsSync(dd) ? fs.readdirSync(dd) : [];
+    check('daily job: only the new film and the new episode are sent', () => {
+      assert.strictEqual(daily.status, 0, daily.stdout.slice(-400) + daily.stderr.slice(-400));
+      assert.strictEqual(dfiles.length, 1, daily.stdout);
+      const d = JSON.parse(fs.readFileSync(path.join(dd, dfiles[0]), 'utf8'));
+      assert.deepStrictEqual(d.items.map((x) => x.name), ['Film Three'], JSON.stringify(d.items.map((x) => x.url)));
+      assert.ok(d.shows.length === 1 && d.shows[0].eps.length === 3, JSON.stringify(d.shows.map((x) => [x.url, x.eps.length])));
+      assert.ok(/\(1 new episodes\)/.test(daily.stdout), daily.stdout);
+    });
+    const cloud2 = node(['-r', path.join(__dirname, 'stub-tmdb.js'), path.join(ROOT, 'addon/dhaka-addon.js'), 'cloud', path.join(TMP, 'repo/data/crawl.json.gz'), path.join(TMP, 'docs')], {
+      CLOUD: '1', EXTRA_POSTERS: '0', OMDB_KEY: '', KMDB_KEY: '', INDEX_FILE: path.join(TMP, 'cloud/dhaka-index.json') });
+    check('cloud merges the daily file into the pack and removes it', () => {
+      assert.strictEqual(cloud2.status, 0, cloud2.stdout.slice(-400) + cloud2.stderr.slice(-400));
+      assert.ok(/1 new titles, 1 series with new episodes/.test(cloud2.stdout), (cloud2.stdout.match(/.*merged.*/) || [''])[0]);
+      assert.strictEqual(fs.readdirSync(dd).length, 0);
+      const pk = JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(TMP, 'repo/data/crawl.json.gz'))));
+      assert.ok(pk.items.some((e) => e.name === 'Film Three'), 'Film Three not in the pack');
+      const sh = pk.items.find((e) => /Run%20Show/.test(e.url)); assert.ok(sh && sh.eps.length === 3, 'Run Show episodes: ' + (sh && sh.eps.length));
+      // the test TMDB knows none of the Film names, so they are in the cloud's list but not on the pages
+      const ci = JSON.parse(fs.readFileSync(path.join(TMP, 'cloud/dhaka-index.json'), 'utf8')).items;
+      assert.ok(ci.some((e) => e.name === 'Film Three' && e.added > 0), 'Film Three not in the cloud list');
+    });
     // 3. blocked host: never contacted, also not through a redirect
     const deny = node(['-e', `
       const src = require('fs').readFileSync(${JSON.stringify(path.join(ROOT, 'addon/dhaka-addon.js'))}, 'utf8');
@@ -110,6 +141,8 @@ setTimeout(async () => {
     check('plugin keeps only servers that answer', () => assert.strictEqual(pl.status, 0, pl.stdout + pl.stderr));
     const pl2 = node([path.join(__dirname, 'plugin-live.js')]);
     check('plugin live search (CircleFTP, DhakaFlix, FTPBD guest)', () => assert.strictEqual(pl2.status, 0, pl2.stdout + pl2.stderr));
+    const pl3 = node([path.join(__dirname, 'plugin-episode.js')]);
+    check('plugin reads the show folder for an episode not listed yet', () => assert.strictEqual(pl3.status, 0, pl3.stdout + pl3.stderr));
   } catch (e) { failed++; console.log('FAIL ' + e.message); }
   mock.kill();
   fs.rmSync(TMP, { recursive: true, force: true });

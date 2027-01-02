@@ -3109,6 +3109,60 @@ async function exportSite(outDir) {
 // crawl (phone): read the BDIX servers only, store file / episode lists, send a small packed file to GitHub.
 // cloud (GitHub Actions): posters, details and the 100,000+ page files, so the phone stays light.
 const TMDB_FIELDS = ['tid', 'poster', 'background', 'description', 'det', 'posterTried', 'retryAt', 'matchedBy', 'complete', 'mirDone', 'mv', 'omdbTried2', 'omdbPoster', 'wdTried3', 'wdPoster', 'kmTried', 'kmPoster', 'bigTried2', 'bigPoster', 'tvmTried', 'aniTried', 'jikTried', 'oxooRetry', 'prefixRetry'];
+// ---------- daily phone job (owner 2027-01-02: Termux took 79% of the battery; now once a day, 5 minutes) ----------
+// The cloud writes data/daily-plan.json: the folders where new films land (year folders and the like, with a short
+// fingerprint of every name already known there) and the running series (show folders). The phone reads only those,
+// only on servers that answer on its network, and sends the new part as a small file in data/delta/. The cloud
+// merges it into data/crawl.json.gz. The phone never loads the 278,000-title list for this.
+const h8 = (s) => require('crypto').createHash('md5').update(String(s).toLowerCase()).digest('hex').slice(0, 8);
+const folderLike = (u) => /^https?:\/\//i.test(u) && u.indexOf('/#') < 0 && !/\/Items\/|\/Videos\/|[?&]|\.html?$|\.php|\/watch\//i.test(u);
+const parentOf = (u) => String(u).split('?')[0].replace(/\/$/, '').replace(/[^\/]+$/, '');
+function writeDailyPlan(file) {
+  const Y = new Date().getFullYear(), par = new Map();
+  index.forEach((e) => {
+    if (!e || !folderLike(e.url) || deniedHost(e.url) || !(/\/$/.test(e.url) || e.isFile)) return;   // copies (dup) too: their names are known
+    const p = parentOf(e.url);
+    if (!/^https?:\/\/[^\/]+\/.+/.test(p)) return;          // never a whole server's front folder
+    let r = par.get(p); if (!r) { r = { u: p, s: srcOf(e), l: e.srcLabel || '', cats: {}, recent: 0, h: [] }; par.set(p, r); }
+    r.h.push(h8(lastSeg(e.url))); r.cats[e.cat || 'Other'] = (r.cats[e.cat || 'Other'] || 0) + 1;
+    if (!e.dup && (parseInt(e.year, 10) || 0) >= Y - 2) r.recent++;   // this year and the two before (late uploads)
+  });
+  const folders = Array.from(par.values()).filter((r) => r.recent >= 2 && r.h.length <= 6000)
+    .sort((a, b) => b.recent - a.recent).slice(0, 1500)
+    .map((r) => ({ u: r.u, s: r.s, l: r.l, c: Object.keys(r.cats).sort((a, b) => r.cats[b] - r.cats[a])[0], h: r.h }));
+  const running = (e) => { const st = (e.det && e.det.status) || ''; return st ? /returning|production|planned|pilot/i.test(st) : (parseInt(e.year, 10) || 0) >= Y - 2; };
+  const shows = index.filter((e) => e && e.type === 'series' && !e.dup && folderLike(e.url) && /\/$/.test(e.url) && !deniedHost(e.url) && Array.isArray(e.eps) && e.eps.length && running(e))
+    .sort((a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0)).slice(0, 3000)
+    .map((e) => ({ u: e.url, s: srcOf(e), l: e.srcLabel || '', n: e.eps.length }));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ at: Date.now(), folders, shows }));
+  console.log('Daily plan for the phone: ' + folders.length + ' folders where new titles land, ' + shows.length + ' running series.');
+}
+// the phone's small files (data/delta/*.json) into the big pack; returns the merged file names
+function mergeDeltas(pack, dir) {
+  let files = []; try { files = fs.readdirSync(dir).filter((f) => /\.json$/.test(f)).sort(); } catch (e) { return []; }
+  if (!files.length) return [];
+  const map = new Map(); (pack.items = pack.items || []).forEach((e) => { if (e && e.url) map.set(enc(e.url), e); });
+  let added = 0, grew = 0, bad = 0;
+  files.forEach((f) => {
+    let d; try { d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { bad++; return; }
+    (d.items || []).forEach((x) => {
+      if (!x || !x.url || deniedHost(x.url)) return;
+      const id = enc(x.url), o = map.get(id);
+      if (!o) { x.id = id; pack.items.push(x); map.set(id, x); added++; return; }
+      delete o.missing;
+      if (x.files && x.files.length && !(o.files && o.files.length)) o.files = x.files;
+      if (Array.isArray(x.eps) && x.eps.length > (o.eps || []).length) { o.eps = x.eps; o.listedAt = x.listedAt; grew++; }
+    });
+    (d.shows || []).forEach((x) => {
+      const o = x && x.url && map.get(enc(x.url));
+      if (o && Array.isArray(x.eps) && x.eps.length > (o.eps || []).length) { o.eps = x.eps; o.listedAt = x.listedAt || d.at; o.epAt = d.at; grew++; }
+    });
+  });
+  console.log('Phone daily updates merged: ' + files.length + ' file(s), ' + added + ' new titles, ' + grew + ' series with new episodes' + (bad ? ', ' + bad + ' file(s) could not be read' : '') + '.');
+  return files;
+}
+
 if (process.argv[2] === 'crawl') {
   const zlib = require('zlib');
   const { execSync } = require('child_process');
@@ -3122,7 +3176,12 @@ if (process.argv[2] === 'crawl') {
     if (fs.existsSync(pk)) {
       const items = (JSON.parse(zlib.gunzipSync(fs.readFileSync(pk))).items || []);
       let back = 0;
-      items.forEach((e) => { if (!e || !e.url || deniedHost(e.url)) return; const id = enc(e.url); if (byId[id]) return; e.id = id; index.push(e); byId[id] = e; back++; });
+      items.forEach((e) => {
+        if (!e || !e.url || deniedHost(e.url)) return; const id = enc(e.url);
+        // a series the daily job found new episodes for keeps the longer list
+        if (byId[id]) { const o = byId[id]; if (Array.isArray(e.eps) && e.eps.length > (o.eps || []).length) { o.eps = e.eps; o.listedAt = e.listedAt; } return; }
+        e.id = id; index.push(e); byId[id] = e; back++;
+      });
       if (back) console.log('Took back ' + back + ' titles from the last pack on GitHub (the phone\'s list had ' + (index.length - back) + ').');
     }
   } catch (e) { console.log('Last pack not read: ' + e.message); }
@@ -3344,9 +3403,119 @@ if (process.argv[2] === 'crawl') {
     }
     process.exit(0);
   })();
+} else if (process.argv[2] === 'daily') {
+  // node dhaka-addon.js daily repo  -> repo/data/delta/<time>-<net>.json (nothing is uploaded here: auto.sh sends it
+  // with the run report, one upload)
+  const repo = path.resolve(process.argv[3] || 'repo');
+  const MIN = parseFloat(process.env.DAILY_MIN || '5');
+  const t0 = Date.now(), END = t0 + MIN * 60000 - 20000;
+  const home = path.dirname(CFG.indexFile);
+  let plan = null; try { plan = JSON.parse(fs.readFileSync(path.join(repo, 'data', 'daily-plan.json'), 'utf8')); } catch (e) {}
+  if (!plan) { console.log('Daily: no plan from the cloud yet (data/daily-plan.json). Nothing read; tried again at the next check.'); process.exit(5); }
+  const net = process.env.DHAKA_NET || '';
+  const netKey = net ? require('crypto').createHash('md5').update(net).digest('hex').slice(0, 10) : 'none';
+  const hostOf = (u) => { try { return new URL(u).host.toLowerCase(); } catch (e) { return ''; } };
+  // hosts that answered on this network: the full crawl's list, plus what this job learned before
+  const known = new Set(), dead = new Set();
+  try { (JSON.parse(fs.readFileSync(path.join(home, 'dhaka-net-' + netKey + '.json'), 'utf8')).alive || []).forEach((u) => known.add(hostOf(u))); } catch (e) {}
+  const hf = path.join(home, '.dhaka-daily-hosts-' + netKey + '.json');
+  let hmem = {}; try { hmem = JSON.parse(fs.readFileSync(hf, 'utf8')); } catch (e) {}
+  const turnF = path.join(home, '.dhaka-daily-turn.json');
+  let turn = { f: 0, s: 0 }; try { turn = Object.assign(turn, JSON.parse(fs.readFileSync(turnF, 'utf8'))); } catch (e) {}
+  const rot = (a, k) => a.length ? a.slice(k % a.length).concat(a.slice(0, k % a.length)) : a;
+  const items = [], shows = [];
+  let foldersRead = 0, showsRead = 0, hostsUp = 0, newEps = 0;
+  const alive = async (u) => {
+    const h = hostOf(u); if (!h || dead.has(h)) return false;
+    if (known.has(h) || hmem[h] === 1) return true;
+    if (hmem[h] === 0 && known.size) return false;        // did not answer here before
+    const r = await peekUrl(u, 3500);
+    const ok = !!(r && r.status && r.status < 500);
+    hmem[h] = ok ? 1 : 0; if (ok) { known.add(h); hostsUp++; } else dead.add(h);
+    return ok;
+  };
+  (async () => {
+    try { await installLocalDns(); } catch (e) {}
+    const folders = rot((plan.folders || []).filter((f) => !deniedHost(f.u)), turn.f);
+    const showL = rot((plan.shows || []).filter((s) => !deniedHost(s.u)), turn.s);
+    // folders first (new films and new shows), at most half the time unless the series are done
+    let fi = 0, si = 0;
+    const half = t0 + (END - t0) / 2;
+    const folderWork = async () => {
+      while (fi < folders.length && Date.now() < (si >= showL.length ? END : half)) {
+        const f = folders[fi++];
+        if (!(await alive(f.u))) continue;
+        const have = new Set(f.h || []);
+        const l = await list(f.u); foldersRead++;
+        if (!l.dirs.length && !l.files.length) continue;
+        const extra = { src: f.s, srcLabel: f.l, added: Date.now() };
+        const put = (type, url, isFile, files) => {
+          if (deniedHost(url)) return;
+          const seg = lastSeg(url);
+          const x = Object.assign({ id: enc(url), type, url, cat: f.c || 'Other', name: cleanName(seg), year: yearOf(seg), isFile: !!isFile }, extra);
+          if (files && files.length) x.files = files.map((v) => Object.assign({ file: v.name, url: v.url }, sizeOf.get(v.url) ? { size: sizeOf.get(v.url) } : {}));
+          items.push(x); return x;
+        };
+        for (const v of l.files) if (!have.has(h8(v.name)) && !EP_FILE.test(v.name)) put('movie', v.url, true);
+        for (const d of l.dirs) {
+          if (Date.now() > END) break;
+          const nm = safeDecode(d.name).trim();
+          if (have.has(h8(d.name)) || JUNK_DIR.test(nm) || CONTAINER_NAME.test(nm)) continue;
+          const c = await list(d.url);
+          if (c.dirs.some((x) => SEASON_DIR.test(x.name)) || c.files.filter((x) => EP_FILE.test(x.name)).length >= 2) {
+            const x = put('series', d.url, false);
+            if (x) { const eps = await showEpisodes({ id: x.id, url: d.url, name: x.name }); if (eps.length) { x.eps = eps.map((v) => ({ file: v.file, url: v.url, season: v.season, episode: v.episode, size: sizeOf.get(v.url) || undefined })); x.listedAt = Date.now(); } }
+          } else if (c.files.length && c.files.length <= 8) put('movie', d.url, false, c.files);
+        }
+      }
+    };
+    const showWork = async () => {
+      while (si < showL.length && Date.now() < END) {
+        const s = showL[si++];
+        if (!(await alive(s.u))) continue;
+        const id = enc(s.u); showCache.delete(id);
+        const eps = await showEpisodes({ id, url: s.u, name: lastSeg(s.u) }); showsRead++;
+        if (eps.length > (s.n || 0)) newEps += eps.length - (s.n || 0);
+        if (eps.length > (s.n || 0)) shows.push({ url: s.u, listedAt: Date.now(), eps: eps.map((v) => ({ file: v.file, url: v.url, season: v.season, episode: v.episode, size: sizeOf.get(v.url) || undefined, subs: (v.subs || []).length ? v.subs : undefined })) });
+      }
+    };
+    const par = parseInt(process.env.PARALLEL || '3', 10);
+    await Promise.all(Array.from({ length: par }, folderWork));
+    await Promise.all(Array.from({ length: par }, showWork));
+    if (fi < folders.length && Date.now() < END) await Promise.all(Array.from({ length: par }, folderWork));   // series done early
+    turn.f += fi; turn.s += si;
+    try { fs.writeFileSync(turnF, JSON.stringify(turn)); fs.writeFileSync(hf, JSON.stringify(hmem)); } catch (e) {}
+    console.log('Daily job on ' + (net || '?') + ': ' + foldersRead + ' of ' + folders.length + ' folders and ' + showsRead + ' of ' + showL.length + ' running series read in ' + Math.round((Date.now() - t0) / 1000) + ' s.');
+    console.log('New since last time: ' + items.length);
+    console.log('Series with new episodes: ' + shows.length + ' (' + newEps + ' new episodes)');
+    if (items.length || shows.length) {
+      const dd = path.join(repo, 'data', 'delta'); fs.mkdirSync(dd, { recursive: true });
+      const name = new Date().toISOString().replace(/[-:]/g, '').slice(0, 13) + '-' + netKey + '.json';
+      fs.writeFileSync(path.join(dd, name), JSON.stringify({ at: Date.now(), net, items, shows }));
+      console.log('Saved data/delta/' + name + ' (' + Math.round(fs.statSync(path.join(dd, name)).size / 1024) + ' KB) for GitHub.');
+    }
+    // the addon's list of servers answering on this network: hosts seen answering now are added (never removed here)
+    if (net && hostsUp) {
+      const nf = path.join(repo, 'data', 'networks.json');
+      let nets = {}; try { nets = JSON.parse(fs.readFileSync(nf, 'utf8')); } catch (e) {}
+      const hash = (h) => require('crypto').createHash('sha256').update(h).digest('hex').slice(0, 16);
+      const cur = nets[net] || { at: Date.now(), hashed: true, hosts: [] };
+      const set = new Set(cur.hosts || []); Object.keys(hmem).filter((h) => hmem[h] === 1).forEach((h) => set.add(hash(h)));
+      nets[net] = { at: Date.now(), hashed: true, hosts: Array.from(set).sort() };
+      fs.writeFileSync(nf, JSON.stringify(nets));
+    }
+    process.exit(0);
+  })();
 } else if (process.argv[2] === 'cloud') {
   const zlib = require('zlib');
   const pack = JSON.parse(zlib.gunzipSync(fs.readFileSync(process.argv[3] || 'data/crawl.json.gz')).toString());
+  // the phone's daily files go into the pack first (and the pack is saved, so they are kept)
+  const deltaDir = path.join(path.dirname(process.argv[3] || 'data/crawl.json.gz'), 'delta');
+  const merged = mergeDeltas(pack, deltaDir);
+  if (merged.length) {
+    fs.writeFileSync(process.argv[3] || 'data/crawl.json.gz', zlib.gzipSync(JSON.stringify(pack), { level: 6 }));
+    merged.forEach((f) => { try { fs.unlinkSync(path.join(deltaDir, f)); } catch (e) {} });
+  }
   const out = process.argv[4] || 'docs';
   const dir = path.dirname(CFG.indexFile);
   fs.mkdirSync(dir, { recursive: true });
@@ -3618,6 +3787,7 @@ if (process.argv[2] === 'crawl') {
     linkMirrors(); save();
     await exportSite(out);
     save();
+    try { writeDailyPlan(path.join(path.dirname(process.argv[3] || 'data/crawl.json.gz'), 'daily-plan.json')); } catch (e) { console.log('Daily plan not written: ' + e.message); }
     process.exit(0);
   })();
 } else if (process.argv[2] === 'why') {

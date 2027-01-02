@@ -32,15 +32,17 @@ if [ -z "$AUTO_FRESH" ]; then
       GITX_T=120 gitx fetch -q origin main && { rm -rf "$HOME/.dhaka-keep"; mkdir -p "$HOME/.dhaka-keep"; \
         cp -r data status "$HOME/.dhaka-keep/" 2>/dev/null; git reset -q --hard FETCH_HEAD; \
         cp "$HOME/.dhaka-keep/data/crawl.json.gz" "$HOME/.dhaka-keep/data/networks.json" data/ 2>/dev/null; \
+        mkdir -p data/delta; cp "$HOME/.dhaka-keep/data/delta/"*.json data/delta/ 2>/dev/null; \
         cp "$HOME/.dhaka-keep/status/last-run.txt" "$HOME/.dhaka-keep/status/run-"*.txt "$HOME/.dhaka-keep/status/site-samples"*.txt status/ 2>/dev/null; \
-        git add data/crawl.json.gz data/networks.json status 2>/dev/null; git commit -q -m "phone crawl" 2>/dev/null; true; } \
+        git add data/crawl.json.gz data/networks.json data/delta status 2>/dev/null; git commit -q -m "phone crawl" 2>/dev/null; true; } \
       && echo "$(date '+%m-%d %H:%M') pull failed: took GitHub's copy, kept the phone's data" >> "$HOME/dhaka-auto.log"; }; }) >/dev/null 2>&1
   fi
   AUTO_FRESH=1 exec bash "$HOME/repo/addon/auto.sh" "$@"
 fi
-# It checks which internet provider (network) the phone is on. When the network changed,
-# or 48 hours passed on this network, it runs the full update: finds the BDIX servers that answer here,
-# reads them, and uploads the result to GitHub. Nothing to type.
+# It checks which internet provider (network) the phone is on. Once a day (owner 2027-01-02: Termux took 79% of
+# the battery) it runs the 5-minute daily job: only the folders where new titles land and the running series, on the
+# servers that answer here (list made by the cloud: data/daily-plan.json); the new part goes to GitHub as a small file.
+# The full read of every server runs only when addon/rerun.txt changes. Nothing to type.
 
 LOG="$HOME/dhaka-auto.log"
 # git that still works when the network cannot look up the name github.com (DNS): GitHub's address is asked
@@ -110,12 +112,13 @@ if [ ${#LAST_CODE} -eq 32 ]; then LAST_CODE="$CODE"; [ -f "$STATE" ] && sed -i "
 # a LOWER rerun number (Claude taking a forced run back) never starts a run (2026-12-19: going 23 -> 22 started one)
 if [ -n "$CODE" ] && [ -n "$LAST_CODE" ] && [ "$CODE" -lt "$LAST_CODE" ] 2>/dev/null; then LAST_CODE="$CODE"; [ -f "$STATE" ] && sed -i "3s/.*/$CODE/" "$STATE"; fi
 
-# battery: each network is read at most once every 48 hours (home <-> office every day no longer means 2 runs a day);
-# a network never seen before is read right away (its servers are learned), new code with rerun.txt too
+# battery (owner 2027-01-02: "once a day, 5 minutes"): one run a day on any network; new code with rerun.txt runs
+# the full read at once
 NETRUNS="$HOME/.dhaka-net-runs"
-NET_LAST=$(grep -F "	$NET" "$NETRUNS" 2>/dev/null | tail -1 | cut -f1)
-[ -z "$NET_LAST" ] && [ "$NET" = "$LAST_NET" ] && NET_LAST=$LAST_RUN
-if [ "$CODE" = "$LAST_CODE" ] && [ -n "$NET_LAST" ] && [ $((NOW - NET_LAST)) -lt 172800 ]; then
+ANY_LAST=$(cut -f1 "$NETRUNS" 2>/dev/null | sort -n | tail -1)
+[ -z "$ANY_LAST" ] && ANY_LAST=$LAST_RUN
+FULL=0; [ "$CODE" != "$LAST_CODE" ] && FULL=1
+if [ $FULL = 0 ] && [ -n "$ANY_LAST" ] && [ $((NOW - ANY_LAST)) -lt 86400 ]; then
   # new site samples asked (addon/sample-sites.txt changed): a one-minute job instead of a whole run
   SS=$(md5sum "$HOME/repo/addon/sample-sites.txt" 2>/dev/null | cut -d' ' -f1)
   if [ -n "$SS" ] && [ "$SS" != "$(cat "$HOME/.dhaka-samples2" 2>/dev/null)" ]; then
@@ -124,7 +127,7 @@ if [ "$CODE" = "$LAST_CODE" ] && [ -n "$NET_LAST" ] && [ $((NOW - NET_LAST)) -lt
     (cd "$HOME" && DHAKA_NET="$NET" nice -n 19 timeout 300 node dhaka-addon.js samples repo) >> "$LOG" 2>&1
     (cd "$HOME/repo" && git add status/site-samples2.txt && git commit -q -m "site samples" && gitx pull -q --no-rebase --no-edit && gitx push -q) >/dev/null 2>&1
   fi
-  echo "Nothing to do: this network was read less than 48 hours ago, same code."; echo "$(date '+%m-%d %H:%M') nothing to do ($NET read <48 h ago)" > "$HOME/.dhaka-last-check"; exit 0
+  echo "Nothing to do: the daily job ran less than 24 hours ago."; echo "$(date '+%m-%d %H:%M') nothing to do (daily job ran <24 h ago; $NET)" > "$HOME/.dhaka-last-check"; exit 0
 fi
 
 # owner 2026-12-19: "the phone is very slow". Do not start while the phone is busy (load above 70% of its cores):
@@ -150,7 +153,7 @@ RUN="$HOME/.dhaka-auto-run.txt"
 START=$(date +%s)
 {
   echo
-  echo "===== $(date '+%Y-%m-%d %H:%M')  network: $NET  (before: ${LAST_NET:-none})"
+  echo "===== $(date '+%Y-%m-%d %H:%M')  network: $NET  (before: ${LAST_NET:-none})  $([ $FULL = 1 ] && echo 'full read (rerun.txt changed)' || echo 'daily job, 5 minutes')"
   termux-wake-lock 2>/dev/null
   # right after a network change the internet (DNS) may need a minute: wait for GitHub up to 3 minutes
   for i in 1 2 3; do (cd "$HOME/repo" && gitx pull -q --no-rebase --no-edit) && break; echo "GitHub not reachable yet, waiting 30 s..."; sleep 30; done
@@ -166,7 +169,11 @@ START=$(date +%s)
   # 40% of RAM (was 60%), 1.5-2.5 GB: runs used at most ~1.2 GB, and a smaller limit leaves room for the phone's apps
   HEAP_MB=$((RAM_MB * 40 / 100)); [ $HEAP_MB -gt 2560 ] && HEAP_MB=2560; [ $HEAP_MB -lt 1536 ] && HEAP_MB=1536
   echo "Memory: phone RAM $RAM_MB MB, Node default limit $(node -e 'console.log(Math.round(require("v8").getHeapStatistics().heap_size_limit/1048576))') MB, now $HEAP_MB MB" | tee -a "$HOME/.dhaka-mem.txt"
+  if [ $FULL = 0 ]; then
+    cd "$HOME" && DHAKA_NET="$NET" DAILY_MIN=${DAILY_MIN:-5} PARALLEL=3 nice -n 19 $(command -v ionice >/dev/null 2>&1 && echo ionice -c 3) timeout 420 node dhaka-addon.js daily repo
+  else
   cd "$HOME" && NODE_OPTIONS=--max-old-space-size=$HEAP_MB JP_FULL_RUN=$JP_FULL_RUN DHAKA_NET="$NET" PARALLEL=3 SCAN_PAR=32 RUN_MIN=${RUN_MIN:-20} FIRST_PER_RUN=${FIRST_PER_RUN:-2} FH_ASK=${FH_ASK:-150} SITE_NEW=${SITE_NEW:-600} nice -n 19 $(command -v ionice >/dev/null 2>&1 && echo ionice -c 3) node dhaka-addon.js crawl repo
+  fi
   RC=$?
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"
@@ -177,6 +184,7 @@ START=$(date +%s)
 
 # a phone notification with what happened
 NEWT=$(grep -o 'New since last time: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
+NEWE=$(grep -o '([0-9]* new episodes)' "$RUN" | grep -o '[0-9]*' | tail -1)
 FOLD=$(grep -o 'Open folder listings with videos: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
 EMBY=$(grep -o 'Emby / Jellyfin servers with a public user: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
 SITE=$(grep -o 'Movie websites to read: [0-9]*' "$RUN" | grep -o '[0-9]*$' | tail -1)
@@ -184,7 +192,7 @@ SERV=$(( ${FOLD:-0} + ${EMBY:-0} + ${SITE:-0} ))
 ISP=$(echo "$NET" | sed 's/^AS[0-9]* //')
 if grep -q 'finished (code 0)' "$RUN"; then
   termux-notification --id 6222 --title "Dhaka Movie updated" \
-    --content "Network: $ISP. New titles: ${NEWT:-0}. BDIX servers read here: $SERV." >/dev/null 2>&1
+    --content "Network: $ISP. New titles: ${NEWT:-0}.$([ $FULL = 0 ] && echo " New episodes: ${NEWE:-0}." || echo " BDIX servers read here: $SERV.")" >/dev/null 2>&1
 else
   termux-notification --id 6222 --title "Dhaka Movie update stopped" \
     --content "Network: $ISP. It will try again in 15 minutes." >/dev/null 2>&1
@@ -195,7 +203,7 @@ fi
 mkdir -p "$HOME/repo/status"
 {
   echo "Run: $(date '+%Y-%m-%d %H:%M')   Network: $ISP   Took: $(( ($(date +%s) - START) / 60 )) minutes (started $(date -d @$START '+%H:%M' 2>/dev/null))"
-  grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|Memory|search asked|did not load|episodes found|no episode list|CircleFTP|left for next|new episodes|checked for new|File lists read|Packed|Uploaded|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
+  grep -E "not reachable|Answering here|Open folder|Emby / Jellyfin|Movie websites|Found [0-9]+ more|File servers found|Reading |: [0-9]+ titles|pages, [0-9]+ video|Live TV:|Taltola FTP movies:|Titles in list|Looking again|Found [0-9]+ more\.|Links for the Nuvio|Finished|Memory|search asked|did not load|episodes found|no episode list|CircleFTP|left for next|new episodes|checked for new|File lists read|Packed|Uploaded|Daily|Series with new|Saved data/delta|finished \(code|Error|error|failed|ECONN|ETIMEDOUT" "$RUN" | grep -v "still working" | tail -n 150
 } | sed -E 's/(api_key|token|Token)=[^ &"]+/\1=HIDDEN/g' > "$HOME/repo/status/last-run.txt"
 cp "$HOME/repo/status/last-run.txt" "$HOME/repo/status/run-$(date '+%a').txt"
 [ -f "$HOME/dhaka-api-samples.txt" ] && tail -n 300 "$HOME/dhaka-api-samples.txt" > "$HOME/repo/status/api-samples.txt"
@@ -207,12 +215,13 @@ if [ ! -f "$GCMARK" ] || [ -n "$(find "$GCMARK" -mtime +6 2>/dev/null)" ]; then
 fi
 echo "Phone storage: repo $(du -sh "$HOME/repo" 2>/dev/null | cut -f1), its git folder $(du -sh "$HOME/repo/.git" 2>/dev/null | cut -f1), all files $(du -sh "$HOME" 2>/dev/null | cut -f1), free $(df -h "$HOME" 2>/dev/null | awk 'NR==2{print $4}')" >> "$HOME/repo/status/last-run.txt"
 echo "Phone script: history-safe" >> "$HOME/repo/status/last-run.txt"
-(cd "$HOME/repo" && git add status && git commit -q -m "auto run report"
+(cd "$HOME/repo" && git add status data/networks.json && { [ -d data/delta ] && git add -A data/delta; true; } && git commit -q -m "auto run report"
  if ! { gitx pull -q --no-rebase --no-edit && gitx push -q; }; then
    # GitHub's history was made short meanwhile: start again from it and put this report on top
    if gitx fetch -q origin main && ! git merge-base HEAD FETCH_HEAD >/dev/null 2>&1; then
-     rm -rf "$HOME/.dhaka-status-keep"; cp -r status "$HOME/.dhaka-status-keep" && git reset -q --hard FETCH_HEAD \
-       && cp -r "$HOME/.dhaka-status-keep/." status/ && git add status && git commit -q -m "auto run report" && gitx push -q
+     rm -rf "$HOME/.dhaka-status-keep" "$HOME/.dhaka-delta-keep"; cp -r status "$HOME/.dhaka-status-keep" && { cp -r data/delta "$HOME/.dhaka-delta-keep" 2>/dev/null; true; } && git reset -q --hard FETCH_HEAD \
+       && cp -r "$HOME/.dhaka-status-keep/." status/ && { [ -d "$HOME/.dhaka-delta-keep" ] && mkdir -p data/delta && cp "$HOME/.dhaka-delta-keep/"*.json data/delta/ 2>/dev/null; true; } \
+       && git add status && { [ -d data/delta ] && git add -A data/delta; true; } && git commit -q -m "auto run report" && gitx push -q
    fi
  fi) >/dev/null 2>&1
 
