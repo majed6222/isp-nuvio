@@ -302,5 +302,5 @@ and `research/README.md` (Janala + AsiaFun findings).
 - New network button (2027-01-02, owner asked for a one-tap run on a new network): when the daily job already ran today
   and the current network was never read (or not for 7 days), auto.sh shows ONE notification a day per network (id 6223,
   ~/.dhaka-net-asked) with the button "এখন চালাও" → `bash ~/repo/addon/auto.sh now` (NOWRUN=1: skips the 24 h rule, the
-  busy check and the 40% battery rule; never on mobile data). auto.sh also writes ~/.shortcuts/Dhaka-Movie-update (the
+  busy check and the 40% battery rule; never on mobile data). auto.sh also writes ~/.shortcuts/tasks/Dhaka-Movie-update (tasks/ = background, no overlay permission) (the
   same "now" run) for the Termux:Widget home-screen widget, used only if the owner installs that app.

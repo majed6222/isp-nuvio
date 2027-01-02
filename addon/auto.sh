@@ -86,8 +86,11 @@ if [ ! -f "$HOME/.dhaka-light-repo" ]; then
     && git sparse-checkout set addon api providers data status research && touch "$HOME/.dhaka-light-repo") >/dev/null 2>&1
 fi
 # one-tap shortcut for the Termux:Widget home-screen widget (does nothing unless that app is installed)
-if [ ! -f "$HOME/.shortcuts/Dhaka-Movie-update" ]; then
-  mkdir -p "$HOME/.shortcuts" && printf '#!/data/data/com.termux/files/usr/bin/bash\nbash "$HOME/repo/addon/auto.sh" now\n' > "$HOME/.shortcuts/Dhaka-Movie-update" && chmod +x "$HOME/.shortcuts/Dhaka-Movie-update"
+# in ~/.shortcuts/tasks/ it runs in the background (no terminal window, so no "Display over other apps" needed;
+# the first version in ~/.shortcuts/ asked for that permission on 2027-01-02)
+rm -f "$HOME/.shortcuts/Dhaka-Movie-update"
+if [ ! -f "$HOME/.shortcuts/tasks/Dhaka-Movie-update" ]; then
+  mkdir -p "$HOME/.shortcuts/tasks" && printf '#!/data/data/com.termux/files/usr/bin/bash\nbash "$HOME/repo/addon/auto.sh" now\n' > "$HOME/.shortcuts/tasks/Dhaka-Movie-update" && chmod +x "$HOME/.shortcuts/tasks/Dhaka-Movie-update"
 fi
 # check every 30 minutes (battery, 2026-12-19; each network is read at most once in 48 h anyway)
 if [ ! -f "$HOME/.dhaka-auto-30min" ]; then
