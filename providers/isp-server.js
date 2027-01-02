@@ -479,7 +479,7 @@ function loadServers() {
   }).then(function (j) { return (j && j.emby) || []; });
 }
 function embyCall(srv, path, token, body) {
-  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.6.3"' + (token ? ', Token="' + token + '"' : '');
+  var auth = 'MediaBrowser Client="ISP Local Server", Device="Nuvio", DeviceId="nuvio-isp-local", Version="1.6.4"' + (token ? ', Token="' + token + '"' : '');
   var p = fetch(srv.base + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Emby-Authorization': auth, 'Authorization': auth }, body: body ? JSON.stringify(body) : undefined })
     .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   return withTimeout(p, 5000, null);
@@ -649,11 +649,31 @@ function siteIcc(info, tv) {
     });
   });
 }
+// Flixhub: its own search (/search/suggestions?q= → tmdb_id, watch_url), so a title shows here even before the phone
+// has read it (2027-01-02: phone runs cut to save battery). Movie file /stream/movie/<slug>; a series page lists its
+// episodes (data-season-number + /watch/episode/<slug> + alt="Episode K"), file /stream/episode/<slug>.
+function siteFlixhub(info, tv, season, episode, tid) {
+  var base = 'https://flixhub.net';
+  return getT(base + '/search/suggestions?q=' + encodeURIComponent(info.title)).then(function (txt) {
+    var res = []; try { res = JSON.parse(txt).results || []; } catch (e) {}
+    var hit = res.filter(function (x) { return x && x.is_available && x.watch_url && (tv ? x.content_type === 'tv' : x.content_type === 'movie') && String(x.tmdb_id) === String(tid); })[0];
+    if (!hit) return [];
+    var m = String(hit.watch_url).match(/\/watch\/(movie|series|tv)\/([^\/?#]+)/i);
+    if (!m) return [];
+    if (!tv) return [linkOf('Flixhub', base + '/stream/movie/' + m[2])];
+    return getT(base + '/watch/' + m[1] + '/' + m[2], null, 8000).then(function (html) {
+      var re = /data-season-number=["'](\d+)["'][\s\S]{0,600}?href=["'][^"']*\/watch\/episode\/([^"'?#\/]+)["'][\s\S]{0,800}?alt=["']Episode\s*0*(\d+)["']/gi, x;
+      while ((x = re.exec(html))) if (Number(x[1]) === Number(season) && Number(x[3]) === Number(episode)) return [linkOf('Flixhub', base + '/stream/episode/' + x[2])];
+      return [];
+    });
+  });
+}
 var LIVE_SITES = [
   { origin: 'http://new.circleftp.net:5000', probe: 'http://new.circleftp.net:5000/api/posts?searchTerm=a', fn: siteCircle },
   { origin: 'https://movies.discoveryftp.net', probe: 'https://movies.discoveryftp.net/', fn: siteDflix },
   { origin: 'http://172.16.50.14', probe: 'http://172.16.50.14/', fn: siteDhakaFlix },
-  { origin: 'http://10.16.100.244', probe: 'http://10.16.100.244/', fn: siteIcc }
+  { origin: 'http://10.16.100.244', probe: 'http://10.16.100.244/', fn: siteIcc },
+  { origin: 'https://flixhub.net', probe: 'https://flixhub.net/', fn: siteFlixhub }
 ];
 function liveSites(tid, mediaType, season, episode) {
   if (!CONFIG.liveSites) return Promise.resolve([]);
@@ -662,7 +682,7 @@ function liveSites(tid, mediaType, season, episode) {
     var tv = mediaType === 'tv';
     var jobs = LIVE_SITES.map(function (s) {
       var probe = tv && s.fn === siteDhakaFlix ? 'http://172.16.50.12/' : s.probe;
-      return reachable(originOf(probe), probe).then(function (ok) { return ok ? withTimeout(s.fn(info, tv, season, episode).catch(function () { return []; }), 9000, []) : []; });
+      return reachable(originOf(probe), probe).then(function (ok) { return ok ? withTimeout(s.fn(info, tv, season, episode, tid).catch(function () { return []; }), 9000, []) : []; });
     }).concat(BUILTIN_EMBY.map(function (srv) {
       return reachable(originOf(srv.base), srv.base + '/System/Info/Public').then(function (ok) { return ok ? embySearch(srv, info, tid, mediaType, season, episode) : []; });
     }));

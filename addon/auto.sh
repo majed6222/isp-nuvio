@@ -138,6 +138,14 @@ if awk -v l="$LOAD" -v c="$CORES" 'BEGIN{exit !(l > c*0.7)}'; then
 fi
 rm -f "$BUSYF"
 
+# owner 2027-01-02: Termux used 79% of the battery in 4 days. A run starts only with 40%+ battery or while charging.
+BAT=$(timeout 15 termux-battery-status 2>/dev/null)
+PCT=$(echo "$BAT" | grep -o '"percentage": *[0-9]*' | grep -o '[0-9]*$')
+PLUG=$(echo "$BAT" | grep -o '"plugged": *"[A-Z_]*"' | grep -o '"[A-Z_]*"$' | tr -d '"')
+if [ -n "$PCT" ] && [ "$PCT" -lt 40 ] && [ "${PLUG:-UNPLUGGED}" = "UNPLUGGED" ]; then
+  echo "$(date '+%m-%d %H:%M') battery $PCT% and not charging: run postponed" > "$HOME/.dhaka-last-check"; exit 0
+fi
+
 RUN="$HOME/.dhaka-auto-run.txt"
 START=$(date +%s)
 {
@@ -158,7 +166,7 @@ START=$(date +%s)
   # 40% of RAM (was 60%), 1.5-2.5 GB: runs used at most ~1.2 GB, and a smaller limit leaves room for the phone's apps
   HEAP_MB=$((RAM_MB * 40 / 100)); [ $HEAP_MB -gt 2560 ] && HEAP_MB=2560; [ $HEAP_MB -lt 1536 ] && HEAP_MB=1536
   echo "Memory: phone RAM $RAM_MB MB, Node default limit $(node -e 'console.log(Math.round(require("v8").getHeapStatistics().heap_size_limit/1048576))') MB, now $HEAP_MB MB" | tee -a "$HOME/.dhaka-mem.txt"
-  cd "$HOME" && NODE_OPTIONS=--max-old-space-size=$HEAP_MB JP_FULL_RUN=$JP_FULL_RUN DHAKA_NET="$NET" PARALLEL=3 SCAN_PAR=32 nice -n 19 $(command -v ionice >/dev/null 2>&1 && echo ionice -c 3) node dhaka-addon.js crawl repo
+  cd "$HOME" && NODE_OPTIONS=--max-old-space-size=$HEAP_MB JP_FULL_RUN=$JP_FULL_RUN DHAKA_NET="$NET" PARALLEL=3 SCAN_PAR=32 RUN_MIN=${RUN_MIN:-20} FIRST_PER_RUN=${FIRST_PER_RUN:-2} FH_ASK=${FH_ASK:-150} SITE_NEW=${SITE_NEW:-600} nice -n 19 $(command -v ionice >/dev/null 2>&1 && echo ionice -c 3) node dhaka-addon.js crawl repo
   RC=$?
   termux-wake-unlock 2>/dev/null
   echo "===== finished (code $RC) $(date '+%H:%M')"

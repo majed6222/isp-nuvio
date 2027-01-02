@@ -279,3 +279,9 @@ and `research/README.md` (Janala + AsiaFun findings).
   sent 143,419 of 277,553 titles; the cloud stopped at its 60% check (pages kept). Fixed: save() writes .tmp then renames
   and keeps .bak; loadIndex falls back to .bak and logs why; crawl mode takes back from repo data/crawl.json.gz every
   title the phone's list lacks. This session merged the last full pack (277,553) with the new one (new wins): 278,961.
+- Battery (2027-01-02, owner: Termux 79% of the battery in 4 days, phone crashing; runs had grown to 87-96 min; TV not
+  possible: 2 GB RAM). Phone runs are now light: RUN_MIN=20 (engine RUN_END: every reader and the site loop stop there,
+  lists at most 5 min after), FIRST_PER_RUN=2 (favourite sites take turns, dhaka-first-turn.txt), FH_ASK=150,
+  SITE_NEW=600; auto.sh starts a run only with 40%+ battery or while charging (termux-battery-status). Idea taken from the
+  other BDIX Nuvio providers (StreamBDIX, Eclipsia BDIX): search live from the device instead of reading whole sites —
+  plugin 1.6.4 adds Flixhub search (/search/suggestions, match tmdb_id) to the live sites.

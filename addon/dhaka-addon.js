@@ -981,8 +981,8 @@ async function crawlSiteKind(kind, srv, add, known, first) {
   const full = (kind === 'oxoo' && process.env.JP_FULL_RUN === '1') || ((kind === 'oxoo' || fh) && !!jpFlag && jpFlag !== jpDone);
   if (full) console.log('  ' + srv.label + ': full read this run (all pages, all titles)');
   const maxNew = full ? 30000 : parseInt(process.env.SITE_NEW || '1500', 10);
-  const until = Date.now() + (full ? 40 : parseInt(process.env.SITE_MAX_MIN || (kind === 'oxoo' ? '6' : fh ? '10' : '5'), 10)) * 60000;
-  const listUntil = full ? Date.now() + 15 * 60000 : kind === 'oxoo' ? Date.now() + (until - Date.now()) / 2 : until;   // oxoo: half the time for listing, half for the new titles' players
+  const until = capEnd(Date.now() + (full ? 40 : parseInt(process.env.SITE_MAX_MIN || (kind === 'oxoo' ? '6' : fh ? '10' : '5'), 10)) * 60000);
+  const listUntil = full ? capEnd(Date.now() + 15 * 60000) : kind === 'oxoo' ? Date.now() + (until - Date.now()) / 2 : until;   // oxoo: half the time for listing, half for the new titles' players
   const items = new Map();      // ref -> { ref, title, year, type, cat }
   let opened = 0, reused = 0, fresh = 0;
   const idFor = (ref) => origin + '/#' + kind + '=' + encodeURIComponent(ref);
@@ -1521,7 +1521,7 @@ async function crawlFmApi(srv, add, origin, known) {
   console.log('  ' + srv.label + ': reading its movie list (' + (j0.total || '?') + ' titles, ' + pages + ' pages of ' + per + ')');
   const extra = { src: srv.key, srcLabel: srv.label };
   KEEP_SRC.add(srv.key);
-  const until = Date.now() + 12 * 60000;
+  const until = capEnd(Date.now() + 12 * 60000);
   let n = 0, got = 0, p = 1, jx = j0;
   const take = (j) => (j.data || []).forEach((it) => {
     const u = it.url || String(it.file_path || '').replace(/^\/var\/www\/html/, '');
@@ -1626,6 +1626,11 @@ let circleDone = false;
 // time): their titles are not removed by the "missing 3 runs" rule (2026-12-30 review: found-once titles were deleted
 // after 3 runs). EXTRA_DONE = source keys of titles a reader stored under another key (CircleFTP api) that were read.
 const KEEP_SRC = new Set(), EXTRA_DONE = new Set();
+// phone battery (2027-01-02: runs had grown to 90 min and Termux used 79% of the battery): RUN_MIN = minutes for the
+// whole reading part of a run (0 = no limit); every reader stops at RUN_END, what is left waits for the next run
+const RUN_MIN = parseInt(process.env.RUN_MIN || '0', 10);
+const RUN_END = RUN_MIN > 0 ? Date.now() + RUN_MIN * 60000 : Infinity;
+const capEnd = (t) => Math.min(t, RUN_END);
 async function crawlCircleApi(srv, add, known) {
   if (circleDone) return true;
   const api = process.env.CIRCLE_API || 'http://new.circleftp.net:5000/api';
@@ -1639,7 +1644,7 @@ async function crawlCircleApi(srv, add, known) {
   circleDone = true;
   const label = 'CircleFTP', extra = { src: keyOf(origin + '/'), srcLabel: label };
   KEEP_SRC.add(extra.src); EXTRA_DONE.add(extra.src);
-  const until = Date.now() + 10 * 60000, posts = [];
+  const until = capEnd(Date.now() + 10 * 60000), posts = [];
   for (let p = 1, j = j0; p <= 2000 && Date.now() < until; ) {
     const l = listOf(j); if (!l || !l.length) break;
     l.forEach((x) => { if (x && x.id != null) posts.push(x); });
@@ -2114,12 +2119,23 @@ async function buildIndex(incremental, skipPosters) {
       });
       // live TV pages are not movie sites (live TV is in the owner's own app)
       ordered = ordered.filter((x) => x.kind !== 'site' || !/\/live-?tv\//i.test(x.url));
+      // FIRST_PER_RUN: only that many of the favourite sites per run, taking turns (each takes 5-12 minutes)
+      const perRun = parseInt(process.env.FIRST_PER_RUN || '0', 10);
+      if (perRun > 0) {
+        const firsts = ordered.filter((x) => FIRST_SITES.test(x.url));
+        const ftFile = path.join(path.dirname(CFG.indexFile), 'dhaka-first-turn.txt');
+        let ft = 0; try { ft = parseInt(fs.readFileSync(ftFile, 'utf8'), 10) || 0; } catch (e) {}
+        const pick = new Set(Array.from({ length: Math.min(perRun, firsts.length) }, (_, k) => firsts[(ft + k) % firsts.length]));
+        try { fs.writeFileSync(ftFile, String(ft + pick.size)); } catch (e) {}
+        ordered = ordered.filter((x) => !FIRST_SITES.test(x.url) || pick.has(x));
+        console.log('Favourite sites this run: ' + Array.from(pick).map((x) => x.label).join(', ') + ' (the others in the next runs)');
+      }
       let sitesUntil = Infinity;
       let readSites = 0;
       for (const srv of fast.concat(ordered)) {
         if (srv.kind === 'site') {
           if (sitesUntil === Infinity && !FIRST_SITES.test(srv.url)) sitesUntil = Date.now() + parseInt(process.env.SITES_MIN || '4', 10) * 60000;
-          if (Date.now() > sitesUntil) { console.log('Websites: time for this run used up; ' + (ordered.length - readSites) + ' left for the next runs.'); break; }
+          if (Date.now() > Math.min(sitesUntil, RUN_END)) { console.log('Websites: time for this run used up; ' + (ordered.length - readSites) + ' left for the next runs.'); break; }
           readSites++;
           try { fs.writeFileSync(turnFile, String(turn + readSites)); } catch (e) {}
         }
@@ -3129,7 +3145,7 @@ if (process.argv[2] === 'crawl') {
     const lfMark = path.join(os.homedir(), '.dhaka-lists-full');
     const lfFull = !!lfFlag && lfFlag !== (() => { try { return fs.readFileSync(lfMark, 'utf8').trim(); } catch (e) { return ''; } })();
     const week = 7 * 24 * 3600 * 1000, max = lfFull ? 4000 : parseInt(process.env.LIST_MAX || '250', 10);
-    const listUntil = Date.now() + (lfFull ? 20 : 15) * 60000;
+    const listUntil = Math.min(Date.now() + (lfFull ? 20 : 15) * 60000, RUN_END + 5 * 60000);
     const folder = (e) => String(e.url).indexOf('/#') < 0 && !/\/Items\/[^/]+$/.test(e.url);   // a folder on a file server
     const needs = index.filter((e) => !e.dup && folder(e) && (e.type === 'series'
         ? (!Array.isArray(e.eps) || Date.now() - (e.listedAt || 0) > week)
