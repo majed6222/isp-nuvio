@@ -45,6 +45,9 @@ fi
 # The full read of every server runs only when addon/rerun.txt changes. Nothing to type.
 
 LOG="$HOME/dhaka-auto.log"
+# "auto.sh now" = the owner tapped "Run now" (new-network notification or home-screen shortcut): the daily job runs on
+# this network at once, even if one ran today and even under 40% battery (still never on mobile data)
+NOWRUN=0; [ "$1" = now ] && NOWRUN=1
 # git that still works when the network cannot look up the name github.com (DNS): GitHub's address is asked
 # over HTTPS from 1.1.1.1 (no DNS needed) or a known GitHub address is used; the connection stays secure
 # every check leaves its time here (to see whether Android still starts it):  cat ~/.dhaka-auto-check
@@ -82,6 +85,10 @@ if [ ! -f "$HOME/.dhaka-light-repo" ]; then
   (cd "$HOME/repo" && git config remote.origin.promisor true && git config remote.origin.partialclonefilter blob:none \
     && git sparse-checkout set addon api providers data status research && touch "$HOME/.dhaka-light-repo") >/dev/null 2>&1
 fi
+# one-tap shortcut for the Termux:Widget home-screen widget (does nothing unless that app is installed)
+if [ ! -f "$HOME/.shortcuts/Dhaka-Movie-update" ]; then
+  mkdir -p "$HOME/.shortcuts" && printf '#!/data/data/com.termux/files/usr/bin/bash\nbash "$HOME/repo/addon/auto.sh" now\n' > "$HOME/.shortcuts/Dhaka-Movie-update" && chmod +x "$HOME/.shortcuts/Dhaka-Movie-update"
+fi
 # check every 30 minutes (battery, 2026-12-19; each network is read at most once in 48 h anyway)
 if [ ! -f "$HOME/.dhaka-auto-30min" ]; then
   termux-job-scheduler --job-id 6222 --script "$HOME/repo/addon/auto.sh" --period-ms 1800000 --network any --persisted true >/dev/null 2>&1 && touch "$HOME/.dhaka-auto-30min"
@@ -118,7 +125,17 @@ NETRUNS="$HOME/.dhaka-net-runs"
 ANY_LAST=$(cut -f1 "$NETRUNS" 2>/dev/null | sort -n | tail -1)
 [ -z "$ANY_LAST" ] && ANY_LAST=$LAST_RUN
 FULL=0; [ "$CODE" != "$LAST_CODE" ] && FULL=1
-if [ $FULL = 0 ] && [ -n "$ANY_LAST" ] && [ $((NOW - ANY_LAST)) -lt 86400 ]; then
+if [ $FULL = 0 ] && [ $NOWRUN = 0 ] && [ -n "$ANY_LAST" ] && [ $((NOW - ANY_LAST)) -lt 86400 ]; then
+  # a network never read (or not read for 7 days): ask once a day with a button instead of waiting for tomorrow
+  NET_LAST=$(grep -F "	$NET" "$NETRUNS" 2>/dev/null | tail -1 | cut -f1)
+  ASKF="$HOME/.dhaka-net-asked"; ASKED=$(grep -F "	$NET" "$ASKF" 2>/dev/null | tail -1 | cut -f1)
+  if { [ -z "$NET_LAST" ] || [ $((NOW - NET_LAST)) -gt 604800 ]; } && { [ -z "$ASKED" ] || [ $((NOW - ASKED)) -gt 86400 ]; }; then
+    termux-notification --id 6223 --title "নতুন নেটওয়ার্ক: $(echo "$NET" | sed 's/^AS[0-9]* //')" \
+      --content "এখানকার সার্ভার থেকে নতুন মুভি/পর্ব আনতে চাপুন (৫ মিনিট)" \
+      --button1 "এখন চালাও" --button1-action "termux-notification-remove 6223; bash $HOME/repo/addon/auto.sh now" >/dev/null 2>&1
+    { grep -vF "	$NET" "$ASKF" 2>/dev/null; printf '%s\t%s\n' "$NOW" "$NET"; } | tail -n 50 > "$ASKF.tmp"; mv "$ASKF.tmp" "$ASKF"
+    echo "$(date '+%m-%d %H:%M') new network $NET: asked with a button" >> "$LOG"
+  fi
   # new site samples asked (addon/sample-sites.txt changed): a one-minute job instead of a whole run
   SS=$(md5sum "$HOME/repo/addon/sample-sites.txt" 2>/dev/null | cut -d' ' -f1)
   if [ -n "$SS" ] && [ "$SS" != "$(cat "$HOME/.dhaka-samples2" 2>/dev/null)" ]; then
@@ -135,7 +152,7 @@ fi
 CORES=$(nproc 2>/dev/null || echo 4)
 LOAD=$(cut -d' ' -f1 /proc/loadavg 2>/dev/null || echo 0)
 BUSYF="$HOME/.dhaka-busy"
-if awk -v l="$LOAD" -v c="$CORES" 'BEGIN{exit !(l > c*0.7)}'; then
+if [ $NOWRUN = 0 ] && awk -v l="$LOAD" -v c="$CORES" 'BEGIN{exit !(l > c*0.7)}'; then
   B=$(( $(cat "$BUSYF" 2>/dev/null || echo 0) + 1 )); echo $B > "$BUSYF"
   [ $B -lt 6 ] && { echo "$(date '+%m-%d %H:%M') phone busy (load $LOAD, $CORES cores): run postponed" >> "$LOG"; exit 0; }
 fi
@@ -145,10 +162,12 @@ rm -f "$BUSYF"
 BAT=$(timeout 15 termux-battery-status 2>/dev/null)
 PCT=$(echo "$BAT" | grep -o '"percentage": *[0-9]*' | grep -o '[0-9]*$')
 PLUG=$(echo "$BAT" | grep -o '"plugged": *"[A-Z_]*"' | grep -o '"[A-Z_]*"$' | tr -d '"')
-if [ -n "$PCT" ] && [ "$PCT" -lt 40 ] && [ "${PLUG:-UNPLUGGED}" = "UNPLUGGED" ]; then
+if [ $NOWRUN = 0 ] && [ -n "$PCT" ] && [ "$PCT" -lt 40 ] && [ "${PLUG:-UNPLUGGED}" = "UNPLUGGED" ]; then
   echo "$(date '+%m-%d %H:%M') battery $PCT% and not charging: run postponed" > "$HOME/.dhaka-last-check"; exit 0
 fi
 
+termux-notification-remove 6223 >/dev/null 2>&1
+[ $NOWRUN = 1 ] && termux-notification --id 6222 --title "Dhaka Movie: আপডেট চলছে" --content "৫ মিনিট লাগবে। শেষ হলে জানাবে।" >/dev/null 2>&1
 RUN="$HOME/.dhaka-auto-run.txt"
 START=$(date +%s)
 {
