@@ -1,25 +1,8 @@
-Run: 2027-01-02 11:17   Network: First n Fast IT Ltd   Took: 87 minutes (started 09:49)
+Run: 2027-01-02 19:56   Network: Antaranga Dot Com Ltd   Took: 0 minutes (started 19:56)
 Memory: phone RAM 5394 MB, Node default limit 1120 MB, now 2157 MB
-Dhaka Movie: not reachable on this network. Its titles from last time are kept.
-Taltola FTP movies: 18388 titles
-Reading Taltola FTP series folders...
-Found 300 more server addresses through links on server pages.
-Answering here: 10581 of 20456. Open folder listings with videos: 19 (abnctg.net, ftp.ctgfun.com, beaconlink.net, movie.ctgfun.com, futurenet-bd.com, amaderftp.net/other, amaderftp.net/hindi, amaderftp.net/bangla, amaderftp.net/english, discoverynetbd.com, 103.161.151.126/movies, 103.77.252.113/ftpdata ...)
-Emby / Jellyfin servers with a public user: 1 (ctgscreen). Needing a password (skipped): 1
-Movie websites to read: 114 (Ibccl, Circle Network, CTG Fun, Cloudone Internet, CTG Movies, Radisson Technologies (Flixhub), Fastway, Halum, Khulna Plex, Mathanosto, nagordola.live, Sbnetwork ...)
-Problem while reading: fetch failed
-Titles in list: 278962. New since last time: 1
-File lists read for 250 titles.
-Packed 278962 titles (31 MB). Uploading...
-GitHub not reachable yet, trying again in 30 s...
-GitHub not reachable yet, trying again in 30 s...
-GitHub not reachable yet, trying again in 30 s...
-GitHub not reachable yet, trying again in 30 s...
-GitHub not reachable yet, trying again in 30 s...
-GitHub not reachable yet, trying again in 30 s...
-GitHub not reachable yet, trying again in 30 s...
-Upload failed. It tries again in 15 minutes. Upload error: git fetch: fatal: unable to access 'https://github.com/majed6222/isp-nuvio.git/': Failed to connect to github.com:443 after 0 ms: Could not connect to server
-Memory used at most: 713 MB of 2253 MB (32%)
-===== finished (code 3) 11:17
-Phone storage: repo 2.0G, its git folder 2.0G, all files 4.2G, free 49G
+Daily job on AS132298 Antaranga Dot Com Ltd: 73 of 92 folders and 75 of 75 running series read in 19 s.
+Series with new episodes: 0 (0 new episodes)
+Saved data/delta/20270102T1356-1f4a6a50dd.json (43 KB) for GitHub.
+===== finished (code 0) 19:56
+Phone storage: repo 2.1G, its git folder 2.1G, all files 4.3G, free 48G
 Phone script: history-safe
