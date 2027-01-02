@@ -1,16 +1,35 @@
 Episode files shown as one series card: 31 series from 589 files.
-Titles from the phone: 278403, known from last time: 278403
-  posters: 200 / 226
-Titles without a poster tried again with cleaned names: 16, poster now: 1.
-TMDB did not answer for 127 titles: they are asked again next run.
-Looking again for posters and details of 154 titles...
+Titles from the phone: 278404, known from last time: 278403
+  posters: 200 / 4163
+  posters: 400 / 4163
+  posters: 600 / 4163
+  posters: 800 / 4163
+  posters: 1000 / 4163
+  posters: 1200 / 4163
+  posters: 1400 / 4163
+  posters: 1600 / 4163
+  posters: 1800 / 4163
+  posters: 2000 / 4163
+  posters: 2200 / 4163
+  posters: 2400 / 4163
+  posters: 2600 / 4163
+  posters: 2800 / 4163
+  posters: 3000 / 4163
+  posters: 3200 / 4163
+  posters: 3400 / 4163
+  posters: 3600 / 4163
+  posters: 3800 / 4163
+  posters: 4000 / 4163
+Titles without a poster tried again with cleaned names: 116, poster now: 1.
+TMDB did not answer for 210 titles: they are asked again next run.
+Looking again for posters and details of 126 titles...
 Found 0 more.
 OMDb key: from the GitHub secret.
-OMDb: looked for 450 titles without a poster, found 24. (used today: 105 of 1000)
+OMDb: looked for 397 titles without a poster, found 41. (used today: 551 of 1000)
 Wikidata: 5-minute limit reached, the rest next run.
-Wikidata: looked for 500 titles without a poster, found 0 (Wikidata answered 40 searches, same name found for 12; answers: {"200":51,"429":45}).
-More posters: TVmaze 4, AniList 0, Jikan 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":4,"anilist200":204,"anilist429":52}).
-Details to fetch: 14
+Wikidata: looked for 500 titles without a poster, found 2 (Wikidata answered 56 searches, same name found for 5; answers: {"200":60,"429":46}).
+More posters: TVmaze 4, AniList 2, Jikan 0, Wikipedia 0 (Wikipedia same name 0; answers {"tvmaze200":7,"tvmaze404":1,"anilist200":265,"anilist429":51}).
+Details to fetch: 959
 Catalog pages written. Now reading every title for episodes and files...
-Links for the Nuvio plugin: 62670 titles (0 changed).
-Finished. 278403 titles written to docs
+Links for the Nuvio plugin: 62803 titles (14333 changed).
+Finished. 278404 titles written to docs
